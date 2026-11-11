@@ -5,7 +5,7 @@
  * Communicates with python3 -m qplus_native.bridge using stdin/stdout.
  */
 
-import { spawn, ChildProcessWithoutNullStreams } from 'child_process';
+import { spawn, type ChildProcessWithoutNullStreams } from 'child_process';
 import path from 'path';
 import readline from 'readline';
 

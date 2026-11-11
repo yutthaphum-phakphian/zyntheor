@@ -6,7 +6,7 @@
  */
 
 import { NativeNeuralLMProvider } from './providers';
-import { ToolGateway, CommandResult } from './ToolGateway';
+import { ToolGateway, type CommandResult } from './ToolGateway';
 import { AuditLedger } from './AuditLedger';
 
 export type AgentRole = 'PLANNER' | 'CODER' | 'REVIEWER' | 'TESTER';
