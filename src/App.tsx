@@ -4,13 +4,13 @@
  */
 
 import React, { useState, useEffect, useRef } from 'react';
-import { useAuditIntegrity } from './hooks/useAuditIntegrity';
 import { ModuleId, SystemStatusData, OrchestrationEvent } from './types';
 import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
 import { MobileNav } from './components/MobileNav';
 import { useLanguage } from './context/LanguageContext';
 import { useAuth } from './context/AuthContext';
+import { useAuditIntegrity } from './hooks/useAuditIntegrity';
 
 // 15 Ecosystem Modules
 import { CommandCenter } from './components/modules/CommandCenter';
@@ -103,15 +103,6 @@ export default function App() {
   const [selectedLogIndices, setSelectedLogIndices] = useState<number[]>([]);
   const [showPerfMetrics, setShowPerfMetrics] = useState(false);
   const [verificationHash, setVerificationHash] = useState<string | null>(null);
-  const { rollingHash, isTampered, setIsTampered } = useAuditIntegrity(quickLogs, verificationHash);
-  const [isRestoringLedger, setIsRestoringLedger] = useState(false);
-  const [toastAlert, setToastAlert] = useState<{
-    id: number;
-    title: string;
-    message: string;
-    severity: 'critical' | 'info';
-  } | null>(null);
-  const prevTamperedRef = useRef(false);
   const [totalExecMs, setTotalExecMs] = useState<number | null>(null);
   const execStartRef = useRef<number | null>(null);
   const [ttsVoices, setTtsVoices] = useState<SpeechSynthesisVoice[]>([]);
@@ -127,6 +118,17 @@ export default function App() {
   const logsContainerRef = useRef<HTMLDivElement | null>(null);
   const logsEndRef = useRef<HTMLDivElement | null>(null);
 
+  // Real-time Audit Hash reconciler (rolling SHA-256 of quickLogs vs sealed baseline)
+  const {
+    rollingHash,
+    fullHash,
+    integrityStatus,
+    isTampered,
+    sealBaseline,
+    recompute: recomputeIntegrity
+  } = useAuditIntegrity(quickLogs);
+
+
   useEffect(() => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
     const loadVoices = () => {
@@ -139,44 +141,6 @@ export default function App() {
       window.speechSynthesis.onvoiceschanged = null;
     };
   }, []);
-
-  useEffect(() => {
-    if (isTampered && !prevTamperedRef.current) {
-      setToastAlert({
-        id: Date.now(),
-        title: 'Security Alert: Session Integrity Tampered',
-        message: 'quickLogs rolling SHA-256 hash deviated from the expected ledger state.',
-        severity: 'critical',
-      });
-    }
-    prevTamperedRef.current = isTampered;
-  }, [isTampered]);
-
-  const handleRestoreFromLedger = async () => {
-    setIsRestoringLedger(true);
-    try {
-      const res = await fetch('/api/audit?limit=50');
-      const data = await res.json();
-      if (data.success && Array.isArray(data.records)) {
-        const restoredLogs = data.records.map(
-          (r: { timestamp: string; role: string; action: string; entry_hash: string }) =>
-            `[AUDIT] ${new Date(r.timestamp).toLocaleTimeString()} [${r.role}] ${r.action} (${r.entry_hash.slice(0, 8)})`
-        );
-        setQuickLogs(restoredLogs);
-        setIsTampered(false);
-        setToastAlert({
-          id: Date.now(),
-          title: 'Ledger Restored',
-          message: `Restored ${restoredLogs.length} verified entries from persistent AuditLedger.`,
-          severity: 'info',
-        });
-      }
-    } catch (err) {
-      console.error('Failed to restore from AuditLedger:', err);
-    } finally {
-      setIsRestoringLedger(false);
-    }
-  };
 
   useEffect(() => {
     logsEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -229,23 +193,18 @@ export default function App() {
     return () => clearInterval(timer);
   }, [quickLogs, logTagFilter, ttsRate, ttsPitch, ttsVolume, ttsVoiceUri, session.userId]);
 
-
+  // rolling hash now owned by useAuditIntegrity(quickLogs)
 
   useEffect(() => {
     if (!quickDone || quickLogs.length === 0) return;
-    if (typeof crypto !== 'undefined' && crypto.subtle) {
-      const buf = new TextEncoder().encode(quickLogs.join('\n'));
-      crypto.subtle.digest('SHA-256', buf).then((digest) => {
-        const hex = Array.from(new Uint8Array(digest))
-          .map((b) => b.toString(16).padStart(2, '0'))
-          .join('');
-        setVerificationHash(hex);
-      });
-    }
+    // Seal legitimate run as the trusted baseline for tamper detection
+    sealBaseline();
+    if (fullHash) setVerificationHash(fullHash);
     if (execStartRef.current !== null) {
       setTotalExecMs(Math.round(performance.now() - execStartRef.current));
     }
-  }, [quickDone, quickLogs]);
+  }, [quickDone, quickLogs, sealBaseline, fullHash]);
+
 
   const handleCopyLogs = async () => {
     if (quickLogs.length === 0) return;
@@ -456,7 +415,7 @@ export default function App() {
           <DevStudio />
         ) : (
           <div className="p-6 rounded-2xl bg-rose-950/30 border border-rose-500/40 text-rose-200 text-xs font-mono">
-            [RBAC_DENIED] DevStudio requires Developer or Administrator role (current: {role}).
+            [RBAC_DENIED] DevStudio requires Developer or Administrator role (current: {role}). Module is not rendered for this session.
           </div>
         );
       case 'research_lab':
@@ -466,11 +425,29 @@ export default function App() {
       case 'knowledge_hub':
         return <KnowledgeHub />;
       case 'model_laboratory':
-        return <ModelLaboratory />;
+        return role === 'Developer' || role === 'Administrator' ? (
+          <ModelLaboratory />
+        ) : (
+          <div className="p-6 rounded-2xl bg-rose-950/30 border border-rose-500/40 text-rose-200 text-xs font-mono">
+            [RBAC_DENIED] ModelLaboratory requires Developer or Administrator role (current: {role}). Module is not rendered for this session.
+          </div>
+        );
       case 'experiment_center':
-        return <ExperimentCenter />;
+        return role === 'Developer' || role === 'Administrator' ? (
+          <ExperimentCenter />
+        ) : (
+          <div className="p-6 rounded-2xl bg-rose-950/30 border border-rose-500/40 text-rose-200 text-xs font-mono">
+            [RBAC_DENIED] ExperimentCenter requires Developer or Administrator role (current: {role}). Module is not rendered for this session.
+          </div>
+        );
       case 'api_platform':
-        return <ApiPlatform />;
+        return role === 'Developer' || role === 'Administrator' ? (
+          <ApiPlatform />
+        ) : (
+          <div className="p-6 rounded-2xl bg-rose-950/30 border border-rose-500/40 text-rose-200 text-xs font-mono">
+            [RBAC_DENIED] ApiPlatform requires Developer or Administrator role (current: {role}). Module is not rendered for this session.
+          </div>
+        );
       case 'marketplace':
         return <Marketplace />;
       case 'subscription_billing':
@@ -478,7 +455,13 @@ export default function App() {
       case 'analytics_bi':
         return <AnalyticsBI statusData={statusData} />;
       case 'governance_security':
-        return <GovernanceSecurity />;
+        return role === 'Developer' || role === 'Administrator' ? (
+          <GovernanceSecurity />
+        ) : (
+          <div className="p-6 rounded-2xl bg-rose-950/30 border border-rose-500/40 text-rose-200 text-xs font-mono">
+            [RBAC_DENIED] GovernanceSecurity requires Developer or Administrator role (current: {role}). Module is not rendered for this session.
+          </div>
+        );
       case 'user_settings':
         return <UserSettings />;
       case 'admin_console':
@@ -486,7 +469,7 @@ export default function App() {
           <AdminConsole />
         ) : (
           <div className="p-6 rounded-2xl bg-rose-950/30 border border-rose-500/40 text-rose-200 text-xs font-mono">
-            [RBAC_DENIED] AdminConsole requires Administrator role (current: {role}).
+            [RBAC_DENIED] AdminConsole requires Administrator role (current: {role}). Module is not rendered for this session.
           </div>
         );
       default:
@@ -618,26 +601,26 @@ export default function App() {
                     <span
                       className={`flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-mono border ${
                         isTampered
-                          ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+                          ? 'bg-rose-500/30 text-rose-200 border-rose-400 animate-pulse'
+                          : integrityStatus === 'EMPTY'
+                          ? 'bg-zinc-500/10 text-zinc-400 border-zinc-500/30'
                           : 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30'
                       }`}
-                      title={`Session Integrity (${isTampered ? 'TAMPERED' : 'INTACT'}) · SHA-256: ${rollingHash || 'empty'}`}
+                      title={`Integrity Status: ${integrityStatus} · SHA-256: ${rollingHash || 'empty'}`}
                     >
                       {isTampered ? <ShieldAlert className="w-3 h-3" /> : <ShieldCheck className="w-3 h-3" />}
-                      {isTampered ? 'TAMPERED' : rollingHash ? `${rollingHash.slice(0, 8)}` : 'INTACT'}
+                      {isTampered ? 'TAMPERED' : rollingHash ? `${rollingHash.slice(0, 8)}` : integrityStatus}
                     </span>
-                    {isTampered && (
-                      <button
-                        type="button"
-                        onClick={handleRestoreFromLedger}
-                        disabled={isRestoringLedger}
-                        className="flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-rose-500 text-white hover:bg-rose-600 transition-colors cursor-pointer disabled:opacity-50"
-                      >
-                        <RotateCcw className={`w-3 h-3 ${isRestoringLedger ? 'animate-spin' : ''}`} />
-                        {isRestoringLedger ? 'Restoring...' : 'Restore from Last Valid Ledger'}
-                      </button>
-                    )}
                   </div>
+                  {isTampered && (
+                    <div className="mx-3 mt-2 px-3 py-2 rounded-lg bg-rose-950/80 border border-rose-500/60 text-rose-200 text-[11px] font-mono flex items-center gap-2 animate-pulse">
+                      <ShieldAlert className="w-4 h-4 shrink-0 text-rose-400" />
+                      <span>
+                        <strong>INTEGRITY ALARM:</strong> quickLogs hash no longer matches the sealed baseline.
+                        Session flagged as TAMPERED — possible unauthorized browser script mutation.
+                      </span>
+                    </div>
+                  )}
                   <div className="flex items-center gap-2">
                     {quickLogs.some((l) => l.includes('[ERROR]')) && !isQuickRunning && (
                       <button
@@ -1264,37 +1247,6 @@ export default function App() {
                 ))
               )}
             </div>
-          </div>
-        </div>
-      )}
-
-      {toastAlert && (
-        <div
-          role="alert"
-          className={`fixed bottom-5 right-5 z-[100] max-w-sm rounded-2xl border p-4 shadow-2xl backdrop-blur-md transition-all ${
-            toastAlert.severity === 'critical'
-              ? 'bg-rose-950/95 border-rose-500/60 text-rose-100'
-              : 'bg-[#0D211E]/95 border-[#10B981]/50 text-[#F0F7F3]'
-          }`}
-        >
-          <div className="flex items-start gap-3">
-            {toastAlert.severity === 'critical' ? (
-              <ShieldAlert className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
-            ) : (
-              <ShieldCheck className="w-5 h-5 text-[#10B981] shrink-0 mt-0.5" />
-            )}
-            <div className="flex-1 min-w-0">
-              <div className="text-xs font-bold">{toastAlert.title}</div>
-              <div className="text-[11px] opacity-85 mt-0.5 leading-relaxed">{toastAlert.message}</div>
-            </div>
-            <button
-              type="button"
-              onClick={() => setToastAlert(null)}
-              className="text-xs opacity-70 hover:opacity-100 px-1.5 py-0.5 rounded cursor-pointer"
-              aria-label="Dismiss notification"
-            >
-              ✕
-            </button>
           </div>
         </div>
       )}

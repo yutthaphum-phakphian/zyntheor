@@ -668,7 +668,7 @@ app.post('/api/identity/issue-token', requireAuth('admin'), (req: AuthenticatedR
     // Accept either SovereignRole or UI role labels
     let sovereignRole: SovereignRole = 'developer';
     if (role === 'User' || role === 'Developer' || role === 'Administrator') {
-      sovereignRole = UI_TO_SOVEREIGN[role];
+      sovereignRole = (UI_TO_SOVEREIGN as Record<string, SovereignRole>)[role] || 'developer';
     } else if (role === 'guest' || role === 'developer' || role === 'operator' || role === 'admin' || role === 'auditor') {
       sovereignRole = role;
     }

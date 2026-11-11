@@ -16,44 +16,36 @@ import { AuditLedger } from './lib/AuditLedger';
 import { ToolGateway } from './lib/ToolGateway';
 import { CommercialManager, LaunchPhase } from './lib/CommercialManager';
 import { NativeMemoryController } from './lib/NativeMemoryController';
-import { SovereignIdentity } from './lib/SovereignIdentity';
 import { KnowledgeWorkspace } from './lib/KnowledgeWorkspace';
+import { KnowledgeIntelligenceEngine, parseMultiFormat } from './lib/KnowledgeIntelligenceEngine';
+import {
+  requireAuth,
+  sealLogsServerSide,
+  verifyLogsAgainstSeal,
+  UI_TO_SOVEREIGN,
+  SOVEREIGN_TO_UI,
+  AuthenticatedRequest
+} from './lib/AuthMiddleware';
+import { SovereignIdentity, SovereignRole } from './lib/SovereignIdentity';
 
 const PORT = 3000;
 const app = express();
 
 app.use(express.json());
 
-type SovereignRole = 'User' | 'Developer' | 'Administrator';
-
-function requireRole(allowedRoles: SovereignRole[]) {
-  return (req: Request, res: Response, next: express.NextFunction) => {
-    const rawRole = (req.headers['x-zyntheor-role'] as string) || 'Administrator';
-    const role: SovereignRole =
-      rawRole === 'User' || rawRole === 'Developer' || rawRole === 'Administrator'
-        ? rawRole
-        : 'User';
-    const correlationId = (req.headers['x-correlation-id'] as string) || crypto.randomUUID();
-
-    if (!allowedRoles.includes(role)) {
-      AuditLedger.append('GOVERNANCE', 'RBAC_ACCESS_DENIED', {
-        role,
-        allowedRoles,
-        path: req.path,
-        method: req.method,
-        correlationId,
-        timestamp: new Date().toISOString()
-      });
-      return res.status(403).json({
-        success: false,
-        error: `Forbidden: role '${role}' is not authorized for ${req.path}`,
-        correlationId
-      });
-    }
-
-    (req as any).correlationId = correlationId;
-    next();
-  };
+/**
+ * Legacy name kept as alias — all authorization goes through requireAuth (Bearer token).
+ * allowedRoles uses UI labels mapped to SovereignRole hierarchy.
+ * Client x-zyntheor-role headers are NEVER trusted for authorization.
+ */
+function requireRole(allowedRoles: Array<'User' | 'Developer' | 'Administrator'>) {
+  const rank: Record<string, number> = { User: 1, Developer: 2, Administrator: 3 };
+  let highest: 'User' | 'Developer' | 'Administrator' = 'User';
+  for (const r of allowedRoles) {
+    if ((rank[r] || 0) > (rank[highest] || 0)) highest = r;
+  }
+  const minSovereign = UI_TO_SOVEREIGN[highest];
+  return requireAuth(minSovereign);
 }
 
 // Log server start in AuditLedger
@@ -311,7 +303,7 @@ app.post('/api/verify/language-integrity', async (_req: Request, res: Response) 
 });
 
 // 4. Self-Evolving Native Intelligence Loop (5 stages)
-app.post('/api/self-evolve/run', async (req: Request, res: Response) => {
+app.post('/api/self-evolve/run', requireRole(['Developer', 'Administrator']), async (req: Request, res: Response) => {
   try {
     const domain = req.body?.domain || 'algorithm_resilience';
     const provider = NativeNeuralLMProvider.getInstance();
@@ -330,7 +322,7 @@ app.post('/api/self-evolve/run', async (req: Request, res: Response) => {
 });
 
 // 5. Audit Ledger & SHA-256 Integrity Verification
-app.get('/api/audit', async (req: Request, res: Response) => {
+app.get('/api/audit', requireRole(['Developer', 'Administrator']), async (req: Request, res: Response) => {
   try {
     const limit = Math.min(Number(req.query.limit) || 50, 200);
     const records = AuditLedger.getRecent(limit);
@@ -379,7 +371,7 @@ app.get('/api/workspace/file', async (req: Request, res: Response) => {
   }
 });
 
-app.post('/api/workspace/file', async (req: Request, res: Response) => {
+app.post('/api/workspace/file', requireRole(['Developer', 'Administrator']), async (req: Request, res: Response) => {
   try {
     const { path: filePath, content } = req.body;
     if (!filePath || content === undefined) {
@@ -392,7 +384,7 @@ app.post('/api/workspace/file', async (req: Request, res: Response) => {
   }
 });
 
-app.delete('/api/workspace/file', async (req: Request, res: Response) => {
+app.delete('/api/workspace/file', requireRole(['Developer', 'Administrator']), async (req: Request, res: Response) => {
   try {
     const filePath = req.query.path as string || req.body?.path;
     if (!filePath) return res.status(400).json({ error: 'path parameter is required' });
@@ -403,7 +395,7 @@ app.delete('/api/workspace/file', async (req: Request, res: Response) => {
   }
 });
 
-app.post('/api/workspace/run', async (req: Request, res: Response) => {
+app.post('/api/workspace/run', requireRole(['Developer', 'Administrator']), async (req: Request, res: Response) => {
   try {
     const { command, args } = req.body;
     if (!command) return res.status(400).json({ error: 'command is required' });
@@ -415,7 +407,7 @@ app.post('/api/workspace/run', async (req: Request, res: Response) => {
 });
 
 // 6b. Sandbox Runtime Verification
-app.post('/api/sandbox/tamper-verify', async (_req: Request, res: Response) => {
+app.post('/api/sandbox/tamper-verify', requireAuth('developer'), async (_req: Request, res: Response) => {
   try {
     const result = await ToolGateway.runSandboxTamperVerification();
     res.json({ success: true, ...result });
@@ -425,19 +417,19 @@ app.post('/api/sandbox/tamper-verify', async (_req: Request, res: Response) => {
 });
 
 // 7. Commercial & Business Management
-app.get('/api/commercial/metrics', (_req: Request, res: Response) => {
+app.get('/api/commercial/metrics', requireAuth('developer'), (_req: Request, res: Response) => {
   const metrics = CommercialManager.getInstance().getMetrics();
   res.json({ success: true, metrics, plans: CommercialManager.PLANS });
 });
 
-app.post('/api/commercial/plan', (req: Request, res: Response) => {
+app.post('/api/commercial/plan', requireAuth('admin'), (req: Request, res: Response) => {
   const { planId } = req.body;
   if (!planId) return res.status(400).json({ error: 'planId is required' });
   CommercialManager.getInstance().setPlan(planId);
   res.json({ success: true, metrics: CommercialManager.getInstance().getMetrics() });
 });
 
-app.post('/api/commercial/phase', (req: Request, res: Response) => {
+app.post('/api/commercial/phase', requireRole(['Administrator']), (req: Request, res: Response) => {
   const { phase } = req.body;
   if (!phase) return res.status(400).json({ error: 'phase is required' });
   CommercialManager.getInstance().setPhase(phase as LaunchPhase);
@@ -518,6 +510,133 @@ app.delete('/api/memory/episodic/:key', (req: Request, res: Response) => {
 });
 
 // 9. Sovereign Identity & Security Simulation
+
+// ---------------------------------------------------------------------------
+// Identity & Trust Layer — session bootstrap + server-side log seals
+// ---------------------------------------------------------------------------
+
+/**
+ * Bootstrap / login: issues a real HS256 ZY-TOKEN.
+ * Local-first: accepts a role request for development seed accounts only.
+ * Production deployments MUST set ZYNTHEOR_MASTER_SECRET and gate this further.
+ * Client-supplied x-zyntheor-role headers are NOT used for subsequent API auth.
+ */
+app.post('/api/auth/login', (req: Request, res: Response) => {
+  try {
+    const body = req.body || {};
+    const requestedUiRole = (body.role as string) || 'User';
+    const allowedUi = ['User', 'Developer', 'Administrator'];
+    const uiRole = allowedUi.includes(requestedUiRole) ? requestedUiRole : 'User';
+    const sovereignRole = UI_TO_SOVEREIGN[uiRole as keyof typeof UI_TO_SOVEREIGN];
+    const userId = typeof body.userId === 'string' && body.userId.trim()
+      ? body.userId.trim()
+      : 'usr_sovereign_01';
+    const tenantId = typeof body.tenantId === 'string' && body.tenantId.trim()
+      ? body.tenantId.trim()
+      : 'Sovereign Enterprise Prime';
+    const ttlSeconds = Math.min(Math.max(Number(body.ttlSeconds) || 3600, 60), 86400);
+
+    const identity = SovereignIdentity.getInstance();
+    const { token, payload } = identity.signToken({
+      sub: userId,
+      tenantId,
+      role: sovereignRole,
+      ttlSeconds,
+      scope: ['workspace:read', 'workspace:execute', 'api:access']
+    });
+
+    AuditLedger.append('GOVERNANCE', 'AUTH_LOGIN_ISSUED', {
+      sub: payload.sub,
+      tenantId: payload.tenantId,
+      role: payload.role,
+      exp: payload.exp,
+      jti: payload.jti
+    });
+
+    res.json({
+      success: true,
+      token,
+      expiresAt: payload.exp,
+      session: {
+        userId: payload.sub,
+        tenantId: payload.tenantId,
+        role: SOVEREIGN_TO_UI[payload.role] || 'User',
+        sovereignRole: payload.role,
+        authenticatedAt: new Date(payload.iat * 1000).toISOString()
+      }
+    });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+/** Validate current Bearer token and return session claims (server-verified). */
+app.get('/api/auth/session', requireAuth('guest'), (req: AuthenticatedRequest, res: Response) => {
+  const p = req.tokenPayload!;
+  res.json({
+    success: true,
+    session: {
+      userId: p.sub,
+      tenantId: p.tenantId,
+      role: SOVEREIGN_TO_UI[p.role] || 'User',
+      sovereignRole: p.role,
+      exp: p.exp,
+      iat: p.iat,
+      jti: p.jti
+    }
+  });
+});
+
+/**
+ * Server-controlled seal of Quick Agent logs.
+ * Content hash is recorded in the append-only AuditLedger (not localStorage).
+ */
+app.post('/api/audit/seal-logs', requireAuth('guest'), (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const logs = Array.isArray(req.body?.logs) ? req.body.logs.map(String) : [];
+    if (logs.length === 0) {
+      return res.status(400).json({ success: false, error: 'logs array required' });
+    }
+    const seal = sealLogsServerSide(logs, {
+      userId: req.sovereignUserId || 'unknown',
+      tenantId: req.sovereignTenantId || 'unknown',
+      goal: req.body?.goal
+    });
+    res.json({ success: true, seal });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+/** Verify client-presented logs against a previously server-sealed content hash. */
+app.post('/api/audit/verify-logs', requireAuth('guest'), (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const logs = Array.isArray(req.body?.logs) ? req.body.logs.map(String) : [];
+    const expectedHash = String(req.body?.contentHash || '');
+    if (!expectedHash || logs.length === 0) {
+      return res.status(400).json({ success: false, error: 'logs and contentHash required' });
+    }
+    const result = verifyLogsAgainstSeal(logs, expectedHash);
+    if (!result.match) {
+      AuditLedger.append('GOVERNANCE', 'QUICK_LOGS_TAMPER_DETECTED', {
+        userId: req.sovereignUserId,
+        tenantId: req.sovereignTenantId,
+        expected: expectedHash.slice(0, 16),
+        actual: result.actualHash.slice(0, 16),
+        logCount: logs.length
+      });
+    }
+    res.json({
+      success: true,
+      match: result.match,
+      actualHash: result.actualHash,
+      status: result.match ? 'INTACT' : 'TAMPERED'
+    });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
 app.post('/api/identity/verify-security', (_req: Request, res: Response) => {
   try {
     const identity = SovereignIdentity.getInstance();
@@ -542,14 +661,31 @@ app.post('/api/identity/verify-security', (_req: Request, res: Response) => {
   }
 });
 
-app.post('/api/identity/issue-token', (req: Request, res: Response) => {
+app.post('/api/identity/issue-token', requireAuth('admin'), (req: AuthenticatedRequest, res: Response) => {
   try {
-    const { sub, tenantId, role, ttlSeconds, scope } = req.body;
+    const { sub, tenantId, role, ttlSeconds, scope } = req.body || {};
     const identity = SovereignIdentity.getInstance();
+    // Accept either SovereignRole or UI role labels
+    let sovereignRole: SovereignRole = 'developer';
+    if (role === 'User' || role === 'Developer' || role === 'Administrator') {
+      sovereignRole = (UI_TO_SOVEREIGN as Record<string, SovereignRole>)[role] || 'developer';
+    } else if (role === 'guest' || role === 'developer' || role === 'operator' || role === 'admin' || role === 'auditor') {
+      sovereignRole = role;
+    }
+    // Issuer cannot mint a higher role than themselves
+    const issuerLevel = req.tokenPayload?.role || 'guest';
+    const hierarchy: Record<string, number> = { guest: 1, developer: 2, operator: 3, auditor: 4, admin: 5 };
+    if ((hierarchy[sovereignRole] || 0) > (hierarchy[issuerLevel] || 0)) {
+      return res.status(403).json({
+        success: false,
+        error: `Cannot mint role '${sovereignRole}' — issuer is only '${issuerLevel}'.`,
+        code: 'PRIVILEGE_ESCALATION_BLOCKED'
+      });
+    }
     const result = identity.signToken({
-      sub: sub || 'usr_sovereign_prime',
-      tenantId: tenantId || 'tenant_sovereign_prime',
-      role: role || 'developer',
+      sub: sub || req.sovereignUserId || 'usr_sovereign_prime',
+      tenantId: tenantId || req.sovereignTenantId || 'tenant_sovereign_prime',
+      role: sovereignRole,
       ttlSeconds: ttlSeconds || 3600,
       scope
     });
@@ -759,7 +895,7 @@ app.post('/api/chat/message', async (req: Request, res: Response) => {
 // ==========================================
 // 11. KNOWLEDGE WORKSPACE ENDPOINTS
 // ==========================================
-app.get('/api/knowledge/documents', (req: Request, res: Response) => {
+app.get('/api/knowledge/documents', requireAuth('guest'), (req: AuthenticatedRequest, res: Response) => {
   try {
     const { collection, search, tag } = req.query;
     const kw = KnowledgeWorkspace.getInstance();
@@ -774,7 +910,7 @@ app.get('/api/knowledge/documents', (req: Request, res: Response) => {
   }
 });
 
-app.post('/api/knowledge/documents', (req: Request, res: Response) => {
+app.post('/api/knowledge/documents', requireRole(['Developer', 'Administrator']), (req: Request, res: Response) => {
   try {
     const { title, content, collection, tags, format, source, provenance, curatedForTraining } = req.body;
     if (!title || !content) {
@@ -797,25 +933,7 @@ app.post('/api/knowledge/documents', (req: Request, res: Response) => {
   }
 });
 
-app.post('/api/knowledge/parse-binary', async (req: Request, res: Response) => {
-  try {
-    const { contentBase64, format, filename } = req.body || {};
-    if (!contentBase64 || typeof contentBase64 !== 'string') {
-      return res.status(400).json({ success: false, error: 'Missing contentBase64' });
-    }
-    if (!['pdf', 'docx', 'image'].includes(format)) {
-      return res.status(400).json({ success: false, error: 'Invalid binary format. Expected pdf, docx, or image.' });
-    }
-    const { parseBinaryDocument } = await import('./lib/KnowledgeWorkspace');
-    const buffer = Buffer.from(contentBase64, 'base64');
-    const result = await parseBinaryDocument(buffer, format, filename);
-    res.json({ success: true, ...result });
-  } catch (err: any) {
-    res.status(400).json({ success: false, error: err.message || 'Binary parse failed' });
-  }
-});
-
-app.get('/api/knowledge/documents/:id', (req: Request, res: Response) => {
+app.get('/api/knowledge/documents/:id', requireAuth('guest'), (req: AuthenticatedRequest, res: Response) => {
   try {
     const kw = KnowledgeWorkspace.getInstance();
     const doc = kw.getDocument(req.params.id);
@@ -826,7 +944,7 @@ app.get('/api/knowledge/documents/:id', (req: Request, res: Response) => {
   }
 });
 
-app.put('/api/knowledge/documents/:id', (req: Request, res: Response) => {
+app.put('/api/knowledge/documents/:id', requireRole(['Developer', 'Administrator']), (req: Request, res: Response) => {
   try {
     const kw = KnowledgeWorkspace.getInstance();
     const updated = kw.updateDocument(req.params.id, req.body);
@@ -836,7 +954,7 @@ app.put('/api/knowledge/documents/:id', (req: Request, res: Response) => {
   }
 });
 
-app.delete('/api/knowledge/documents/:id', (req: Request, res: Response) => {
+app.delete('/api/knowledge/documents/:id', requireRole(['Developer', 'Administrator']), (req: Request, res: Response) => {
   try {
     const kw = KnowledgeWorkspace.getInstance();
     const deleted = kw.deleteDocument(req.params.id);
@@ -846,7 +964,7 @@ app.delete('/api/knowledge/documents/:id', (req: Request, res: Response) => {
   }
 });
 
-app.post('/api/knowledge/retrieve', (req: Request, res: Response) => {
+app.post('/api/knowledge/retrieve', requireAuth('guest'), (req: AuthenticatedRequest, res: Response) => {
   try {
     const { query, collection, limit } = req.body;
     if (!query) return res.status(400).json({ error: 'query is required' });
@@ -858,7 +976,7 @@ app.post('/api/knowledge/retrieve', (req: Request, res: Response) => {
   }
 });
 
-app.get('/api/knowledge/stats', (_req: Request, res: Response) => {
+app.get('/api/knowledge/stats', requireAuth('guest'), (_req: AuthenticatedRequest, res: Response) => {
   try {
     const kw = KnowledgeWorkspace.getInstance();
     res.json({ success: true, stats: kw.getStats() });
@@ -867,7 +985,7 @@ app.get('/api/knowledge/stats', (_req: Request, res: Response) => {
   }
 });
 
-app.post('/api/knowledge/curate-dataset', (req: Request, res: Response) => {
+app.post('/api/knowledge/curate-dataset', requireRole(['Developer', 'Administrator']), (req: Request, res: Response) => {
   try {
     const { name, documentIds, splitRatio } = req.body;
     if (!name || !Array.isArray(documentIds) || documentIds.length === 0) {
@@ -881,7 +999,7 @@ app.post('/api/knowledge/curate-dataset', (req: Request, res: Response) => {
   }
 });
 
-app.get('/api/knowledge/datasets', (_req: Request, res: Response) => {
+app.get('/api/knowledge/datasets', requireAuth('guest'), (_req: AuthenticatedRequest, res: Response) => {
   try {
     const kw = KnowledgeWorkspace.getInstance();
     res.json({ success: true, datasets: kw.getDatasets() });
@@ -890,7 +1008,7 @@ app.get('/api/knowledge/datasets', (_req: Request, res: Response) => {
   }
 });
 
-app.get('/api/knowledge/datasets/:id', (req: Request, res: Response) => {
+app.get('/api/knowledge/datasets/:id', requireAuth('guest'), (req: AuthenticatedRequest, res: Response) => {
   try {
     const kw = KnowledgeWorkspace.getInstance();
     const detail = kw.getDatasetDetail(req.params.id);
@@ -900,6 +1018,128 @@ app.get('/api/knowledge/datasets/:id', (req: Request, res: Response) => {
     res.status(500).json({ success: false, error: err.message });
   }
 });
+
+
+// ==========================================
+// Knowledge Intelligence Engine endpoints
+// ==========================================
+
+app.post('/api/knowledge/ingest/bulk', requireAuth('developer'), (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const items = Array.isArray(req.body?.items) ? req.body.items : [];
+    if (items.length === 0) {
+      return res.status(400).json({ success: false, error: 'items array required' });
+    }
+    if (items.length > 200) {
+      return res.status(400).json({ success: false, error: 'Max 200 items per job' });
+    }
+    const engine = KnowledgeIntelligenceEngine.getInstance();
+    const job = engine.startIngestionJob(items);
+    res.json({ success: true, job });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.get('/api/knowledge/ingest/jobs', requireAuth('developer'), (_req: AuthenticatedRequest, res: Response) => {
+  try {
+    const engine = KnowledgeIntelligenceEngine.getInstance();
+    res.json({ success: true, jobs: engine.listJobs() });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.get('/api/knowledge/ingest/jobs/:id', requireAuth('developer'), (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const engine = KnowledgeIntelligenceEngine.getInstance();
+    const job = engine.getJob(req.params.id);
+    if (!job) return res.status(404).json({ success: false, error: 'Job not found' });
+    res.json({ success: true, job });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.post('/api/knowledge/retrieve/hybrid', requireAuth('guest'), (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const { query, collection, limit, minScore } = req.body || {};
+    if (!query || typeof query !== 'string') {
+      return res.status(400).json({ success: false, error: 'query string required' });
+    }
+    const engine = KnowledgeIntelligenceEngine.getInstance();
+    const result = engine.hybridRetrieve(query, {
+      collection,
+      limit: limit ? Number(limit) : 5,
+      minScore: minScore !== undefined ? Number(minScore) : undefined
+    });
+    res.json({ success: true, ...result });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.post('/api/knowledge/analyze', requireAuth('developer'), (_req: AuthenticatedRequest, res: Response) => {
+  try {
+    const engine = KnowledgeIntelligenceEngine.getInstance();
+    const analysis = engine.analyzeCorpus();
+    res.json({
+      success: true,
+      analysis,
+      disclaimer:
+        'Indexed knowledge is separate from learned model weights. Analysis does not train the neural checkpoint.'
+    });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.get('/api/knowledge/duplicates', requireAuth('developer'), (_req: AuthenticatedRequest, res: Response) => {
+  try {
+    const engine = KnowledgeIntelligenceEngine.getInstance();
+    res.json({ success: true, duplicates: engine.findDuplicates() });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.get('/api/knowledge/graph', requireAuth('guest'), (_req: AuthenticatedRequest, res: Response) => {
+  try {
+    const engine = KnowledgeIntelligenceEngine.getInstance();
+    const edges = engine.buildGraphEdges();
+    res.json({ success: true, edgeCount: edges.length, edges: edges.slice(0, 500) });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.post('/api/knowledge/summarize', requireAuth('guest'), (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const documentIds = Array.isArray(req.body?.documentIds) ? req.body.documentIds : [];
+    if (documentIds.length === 0) {
+      return res.status(400).json({ success: false, error: 'documentIds required' });
+    }
+    const engine = KnowledgeIntelligenceEngine.getInstance();
+    const summary = engine.extractiveSummary(documentIds, Number(req.body?.maxSentences) || 5);
+    res.json({ success: true, ...summary, method: 'extractive' });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.post('/api/knowledge/parse-preview', requireAuth('developer'), (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const { content, format } = req.body || {};
+    if (typeof content !== 'string') {
+      return res.status(400).json({ success: false, error: 'content string required' });
+    }
+    const parsed = parseMultiFormat(content, format || 'txt');
+    res.json({ success: true, parsed });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
 
 // ==========================================
 // 12. NATIVE TRAINING & CHECKPOINT ENDPOINTS
@@ -956,7 +1196,7 @@ app.post('/api/model/export', requireRole(['Developer', 'Administrator']), async
   }
 });
 
-app.get('/api/model/inspect', async (_req: Request, res: Response) => {
+app.get('/api/model/inspect', requireRole(['Developer', 'Administrator']), async (_req: Request, res: Response) => {
   try {
     const provider = NativeNeuralLMProvider.getInstance();
     const inspectResult = await provider.inspectCheckpoint();

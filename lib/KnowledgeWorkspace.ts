@@ -18,114 +18,7 @@ import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 import { AuditLedger } from './AuditLedger';
-import * as pdfParseModule from 'pdf-parse';
-import mammoth from 'mammoth';
-import { createWorker } from 'tesseract.js';
-
-export const MAX_BINARY_FILE_BYTES = 15 * 1024 * 1024; // 15 MB
-export const MAX_PDF_PAGES = 200;
-
-export interface BinaryParseResult {
-  cleanText: string;
-  pages: Array<{ pageNumber: number; text: string }>;
-  metadata: {
-    parser: 'pdf-parse' | 'mammoth' | 'tesseract.js';
-    pageCount: number;
-    byteSize: number;
-    sha256: string;
-    filename?: string;
-    warnings?: string[];
-  };
-}
-
-export async function parseBinaryDocument(
-  buffer: Buffer,
-  format: 'pdf' | 'docx' | 'image',
-  filename?: string
-): Promise<BinaryParseResult> {
-  if (!Buffer.isBuffer(buffer) || buffer.length === 0) {
-    throw new Error('Malformed or empty binary file buffer.');
-  }
-  if (buffer.length > MAX_BINARY_FILE_BYTES) {
-    throw new Error(`File exceeds maximum allowed size of ${MAX_BINARY_FILE_BYTES / (1024 * 1024)} MB.`);
-  }
-  const sha256 = crypto.createHash('sha256').update(buffer).digest('hex');
-
-  if (format === 'pdf') {
-    const pages: Array<{ pageNumber: number; text: string }> = [];
-    const pdfParseFn: any = (pdfParseModule as any).default || (pdfParseModule as any).PDFParse || pdfParseModule;
-    const data = await pdfParseFn(buffer, {
-      max: MAX_PDF_PAGES,
-      pagerender: async (pageData: any) => {
-        const textContent = await pageData.getTextContent();
-        const pageText = (textContent.items || []).map((item: any) => item.str || '').join(' ').trim();
-        pages.push({ pageNumber: pages.length + 1, text: pageText });
-        return pageText;
-      },
-    });
-    const cleanText = (data.text || '').trim();
-    if (!cleanText) {
-      throw new Error('PDF contains no extractable text (may be scanned; use OCR image upload).');
-    }
-    return {
-      cleanText,
-      pages,
-      metadata: {
-        parser: 'pdf-parse',
-        pageCount: data.numpages || pages.length,
-        byteSize: buffer.length,
-        sha256,
-        filename,
-      },
-    };
-  }
-
-  if (format === 'docx') {
-    const result = await mammoth.extractRawText({ buffer });
-    const cleanText = (result.value || '').trim();
-    if (!cleanText) {
-      throw new Error('DOCX file contains no extractable text.');
-    }
-    return {
-      cleanText,
-      pages: [{ pageNumber: 1, text: cleanText }],
-      metadata: {
-        parser: 'mammoth',
-        pageCount: 1,
-        byteSize: buffer.length,
-        sha256,
-        filename,
-        warnings: result.messages?.map((m) => m.message) || [],
-      },
-    };
-  }
-
-  if (format === 'image') {
-    const worker = await createWorker('eng+tha');
-    try {
-      const { data } = await worker.recognize(buffer);
-      const cleanText = (data.text || '').trim();
-      if (!cleanText) {
-        throw new Error('OCR completed but no readable text was detected.');
-      }
-      return {
-        cleanText,
-        pages: [{ pageNumber: 1, text: cleanText }],
-        metadata: {
-          parser: 'tesseract.js',
-          pageCount: 1,
-          byteSize: buffer.length,
-          sha256,
-          filename,
-        },
-      };
-    } finally {
-      await worker.terminate();
-    }
-  }
-
-  throw new Error(`Unsupported binary format: ${format}`);
-}
+import { semanticChunk, detectLang } from './knowledgeUtils';
 
 export interface KnowledgeDocument {
   id: string;
@@ -404,45 +297,23 @@ export class KnowledgeWorkspace {
   }
 
   private chunkText(docId: string, docTitle: string, collection: string, text: string): KnowledgeChunk[] {
-    const paragraphs = text.split(/\n\s*\n/).filter((p) => p.trim().length > 0);
+    const pieces = semanticChunk(text, { targetSize: 500, maxSize: 900, overlap: 80 });
     const chunks: KnowledgeChunk[] = [];
-    let currentChunkText = '';
     let chunkIndex = 0;
-
-    for (const para of paragraphs) {
-      if ((currentChunkText + '\n\n' + para).length > 600 && currentChunkText.length > 0) {
-        const hash = crypto.createHash('sha256').update(currentChunkText).digest('hex');
-        chunks.push({
-          id: `chk_${docId}_${chunkIndex}`,
-          documentId: docId,
-          documentTitle: docTitle,
-          collection,
-          chunkIndex,
-          text: currentChunkText.trim(),
-          language: this.detectLanguage(currentChunkText),
-          hash
-        });
-        chunkIndex++;
-        currentChunkText = para;
-      } else {
-        currentChunkText = currentChunkText ? currentChunkText + '\n\n' + para : para;
-      }
-    }
-
-    if (currentChunkText.trim().length > 0) {
-      const hash = crypto.createHash('sha256').update(currentChunkText).digest('hex');
+    for (const piece of pieces) {
+      const hash = crypto.createHash('sha256').update(piece).digest('hex');
       chunks.push({
         id: `chk_${docId}_${chunkIndex}`,
         documentId: docId,
         documentTitle: docTitle,
         collection,
         chunkIndex,
-        text: currentChunkText.trim(),
-        language: this.detectLanguage(currentChunkText),
+        text: piece.trim(),
+        language: detectLang(piece),
         hash
       });
+      chunkIndex++;
     }
-
     return chunks;
   }
 
