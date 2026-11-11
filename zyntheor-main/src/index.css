@@ -1,0 +1,191 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    /* Emerald Amber Canonical Color System */
+    --color-main-bg: #071B18;
+    --color-secondary-bg: #0D211E;
+    --color-surface: #102B25;
+    --color-elevated-surface: #16372E;
+    --color-primary-emerald: #10B981;
+    --color-deep-emerald: #047857;
+    --color-accent-amber: #F59E0B;
+    --color-bright-amber: #FFB454;
+    --color-text-primary: #F0F7F3;
+    --color-text-secondary: #A7BDB2;
+    --color-border: #24483D;
+
+    /* Theme Design Tokens - Emerald Amber Default (Dark Sovereign) */
+    --app-bg: #071B18;
+    --app-bg-secondary: #0D211E;
+    --app-surface: #102B25;
+    --app-surface-elevated: #16372E;
+    --app-card: #102B25;
+    --app-card-border: #24483D;
+    --app-text-primary: #F0F7F3;
+    --app-text-secondary: #A7BDB2;
+    --app-input-bg: #0D211E;
+    --app-accent: #10B981;
+    --app-accent-deep: #047857;
+    --app-accent-glow: rgba(16, 185, 129, 0.22);
+    --app-amber: #F59E0B;
+    --app-amber-bright: #FFB454;
+    --app-amber-glow: rgba(245, 158, 11, 0.20);
+    --accent-intensity: 1;
+
+    /* Security & Governance Invariant Tokens (Protected) */
+    --status-verified: #10B981;
+    --status-blocked: #F43F5E;
+    --status-warning: #F59E0B;
+
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  /* Emerald Amber Default Dark & Variant */
+  [data-theme="emerald-amber"],
+  [data-theme="dark"],
+  html.dark {
+    --app-bg: #071B18;
+    --app-bg-secondary: #0D211E;
+    --app-surface: #102B25;
+    --app-surface-elevated: #16372E;
+    --app-card: #102B25;
+    --app-card-border: #24483D;
+    --app-text-primary: #F0F7F3;
+    --app-text-secondary: #A7BDB2;
+    --app-input-bg: #0D211E;
+    --app-accent: #10B981;
+    --app-accent-deep: #047857;
+    --app-accent-glow: rgba(16, 185, 129, 0.25);
+    --app-amber: #F59E0B;
+    --app-amber-bright: #FFB454;
+    --app-amber-glow: rgba(245, 158, 11, 0.22);
+  }
+
+  /* Emerald Amber Light Mode */
+  [data-theme="light"],
+  html:not(.dark)[data-theme="light"] {
+    --app-bg: #F0F7F4;
+    --app-bg-secondary: #E3ECE7;
+    --app-surface: #FFFFFF;
+    --app-surface-elevated: #F6FAF7;
+    --app-card: #FFFFFF;
+    --app-card-border: #CBDCD4;
+    --app-text-primary: #071B18;
+    --app-text-secondary: #405B51;
+    --app-input-bg: #F3F8F5;
+    --app-accent: #047857;
+    --app-accent-deep: #065F46;
+    --app-accent-glow: rgba(4, 120, 87, 0.15);
+    --app-amber: #D97706;
+    --app-amber-bright: #F59E0B;
+    --app-amber-glow: rgba(217, 119, 6, 0.15);
+  }
+
+  /* Midnight Obsidian Palette */
+  [data-theme="midnight-navy"] {
+    --app-bg: #051310;
+    --app-bg-secondary: #081C18;
+    --app-surface: #0C231E;
+    --app-surface-elevated: #112E27;
+    --app-card: #0C231E;
+    --app-card-border: #1B3C34;
+    --app-text-primary: #E9F4EE;
+    --app-text-secondary: #8BA89D;
+    --app-input-bg: #071814;
+    --app-accent: #10B981;
+    --app-accent-deep: #047857;
+    --app-accent-glow: rgba(16, 185, 129, 0.28);
+    --app-amber: #F59E0B;
+    --app-amber-bright: #FFB454;
+  }
+
+  /* Vivid Emerald Variant */
+  [data-theme="vivid-cyan"],
+  [data-theme="vivid-emerald"] {
+    --app-bg: #041411;
+    --app-bg-secondary: #081E19;
+    --app-surface: #0E2922;
+    --app-surface-elevated: #14372E;
+    --app-card: #0E2922;
+    --app-card-border: rgba(16, 185, 129, 0.35);
+    --app-text-primary: #F0FBF5;
+    --app-text-secondary: #90B8A6;
+    --app-input-bg: #071814;
+    --app-accent: #10B981;
+    --app-accent-deep: #047857;
+    --app-accent-glow: rgba(16, 185, 129, 0.35);
+    --app-amber: #F59E0B;
+    --app-amber-bright: #FFB454;
+  }
+
+  /* Amber Obsidian Variant */
+  [data-theme="royal-purple"],
+  [data-theme="amber-obsidian"] {
+    --app-bg: #121008;
+    --app-bg-secondary: #1C190D;
+    --app-surface: #242012;
+    --app-surface-elevated: #2E2918;
+    --app-card: #242012;
+    --app-card-border: #423B22;
+    --app-text-primary: #FFF9ED;
+    --app-text-secondary: #C4B999;
+    --app-input-bg: #17140B;
+    --app-accent: #F59E0B;
+    --app-accent-deep: #D97706;
+    --app-accent-glow: rgba(245, 158, 11, 0.32);
+    --app-amber: #FFB454;
+    --app-amber-bright: #FCD34D;
+  }
+  
+  body {
+    background-color: var(--app-bg);
+    color: var(--app-text-primary);
+    overflow-x: hidden;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  code, pre, kbd, samp {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Custom scrollbars with restrained emerald highlights */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(36, 72, 61, 0.7);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(16, 185, 129, 0.5);
+}
+
+/* Restrained Emerald Amber Badges & Gradients */
+.vivid-glow-emerald {
+  box-shadow: 0 0 20px -4px rgba(16, 185, 129, 0.22);
+}
+.vivid-glow-amber {
+  box-shadow: 0 0 20px -4px rgba(245, 158, 11, 0.20);
+}
+
+/* Restrained Brand Gradient: Primary Emerald with Controlled Amber Accent */
+.vivid-gradient-brand {
+  background: linear-gradient(135deg, #10B981 0%, #047857 70%, #F59E0B 100%);
+}
+.vivid-gradient-emerald {
+  background: linear-gradient(135deg, #10B981 0%, #047857 100%);
+}
+.vivid-gradient-amber {
+  background: linear-gradient(135deg, #FFB454 0%, #F59E0B 60%, #D97706 100%);
+}
+.vivid-gradient-dark-surface {
+  background: linear-gradient(180deg, #16372E 0%, #102B25 100%);
+}

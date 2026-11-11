@@ -1,0 +1,23 @@
+# STATUS: BLOCKED
+# Reason: No Dockerfile present in the repository. docker build will fail.
+name: ZYNTHEOR Container Security
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    name: Container Scan (BLOCKED)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Report BLOCKED status
+        run: |
+          echo "=== ZYNTHEOR Container Security ==="
+          echo "Status: BLOCKED"
+          echo "Reason: No Dockerfile exists in the repository root."
+          echo "Add a Dockerfile before enabling this workflow."
+          exit 0
