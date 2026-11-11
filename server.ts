@@ -142,6 +142,41 @@ app.get('/api/system/resources', (_req: Request, res: Response) => {
   });
 });
 
+// 1b. Direct Native Inference Endpoint
+app.post('/api/native/inference', async (req: Request, res: Response) => {
+  try {
+    const prompt = req.body?.prompt || 'ทดสอบ';
+    const role = req.body?.role || 'chat';
+    const provider = NativeNeuralLMProvider.getInstance();
+    const result = await provider.chat(prompt, role);
+
+    AuditLedger.append('SYSTEM', 'NATIVE_INFERENCE_EXECUTED', {
+      promptLength: prompt.length,
+      inputTokens: result.input_tokens_count,
+      outputTokens: result.output_tokens_count,
+      latencyMs: result.latency_ms,
+      tokensPerSec: result.tokens_per_sec
+    });
+
+    res.json({
+      success: true,
+      model: 'ZYNTHEOR Q+ Sovereign',
+      architecture: 'Transformer-33.7M',
+      totalParams: 33958400,
+      checkpointHash: result.checkpoint_hash,
+      prompt,
+      response: result.text,
+      inputTokens: result.input_tokens_count,
+      outputTokens: result.output_tokens_count,
+      latency_ms: result.latency_ms,
+      tokens_per_sec: result.tokens_per_sec,
+      latentNorm: result.latent_norm
+    });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
 // 2. NDJSON Agent Execution Stream (Planner -> Coder -> Reviewer -> Tester)
 app.post('/api/agent/execute', async (req: Request, res: Response) => {
   const { goal } = req.body;
