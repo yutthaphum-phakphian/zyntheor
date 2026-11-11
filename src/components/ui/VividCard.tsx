@@ -6,7 +6,7 @@ interface VividCardProps {
   headerAction?: React.ReactNode;
   title?: string;
   subtitle?: string;
-  gradientAccent?: 'cyan' | 'purple' | 'sunset' | 'energy' | 'none';
+  gradientAccent?: 'emerald' | 'amber' | 'emerald-amber' | 'cyan' | 'purple' | 'sunset' | 'energy' | 'none';
   variant?: 'white' | 'navy';
 }
 
@@ -21,14 +21,19 @@ export const VividCard: React.FC<VividCardProps> = ({
 }) => {
   const getGradientLine = () => {
     switch (gradientAccent) {
+      case 'emerald':
+        return 'h-1 w-full bg-gradient-to-r from-[#10B981] via-[#047857] to-[#10B981]';
+      case 'amber':
+        return 'h-1 w-full bg-gradient-to-r from-[#FFB454] via-[#F59E0B] to-[#D97706]';
+      case 'emerald-amber':
       case 'cyan':
-        return 'h-1 w-full bg-gradient-to-r from-[#00D9FF] via-[#397BFF] to-[#7957FF]';
+        return 'h-1 w-full bg-gradient-to-r from-[#10B981] via-[#047857] to-[#F59E0B]';
       case 'purple':
-        return 'h-1 w-full bg-gradient-to-r from-[#7957FF] via-[#A855F7] to-[#F044C8]';
+        return 'h-1 w-full bg-gradient-to-r from-[#10B981] via-[#F59E0B] to-[#FFB454]';
       case 'sunset':
-        return 'h-1 w-full bg-gradient-to-r from-[#F044C8] via-[#FF647C] to-[#FF9B42]';
+        return 'h-1 w-full bg-gradient-to-r from-[#FFB454] via-[#F59E0B] to-[#047857]';
       case 'energy':
-        return 'h-1 w-full bg-gradient-to-r from-[#A3E635] via-[#00D9FF] to-[#397BFF]';
+        return 'h-1 w-full bg-gradient-to-r from-[#10B981] via-[#34D399] to-[#FFB454]';
       default:
         return null;
     }

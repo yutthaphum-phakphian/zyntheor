@@ -103,10 +103,26 @@ export const StreamingTokenDisplay: React.FC<StreamingTokenDisplayProps> = ({
     });
   }, [thoughtContent, lang, isStreaming]);
 
+  // Extract and format grounding sources if present
+  const { cleanContent, groundingSources } = useMemo(() => {
+    if (!content) return { cleanContent: '', groundingSources: [] };
+    const match = content.match(/<grounding_sources>([\s\S]*?)<\/grounding_sources>/);
+    if (!match) return { cleanContent: content, groundingSources: [] };
+
+    const sourcesBlock = match[1].trim();
+    const sources = sourcesBlock
+      .split('\n')
+      .map((s) => s.replace(/^[•*-]\s*/, '').trim())
+      .filter(Boolean);
+
+    const withoutSources = content.replace(/<grounding_sources>[\s\S]*?<\/grounding_sources>/, '').trim();
+    return { cleanContent: withoutSources, groundingSources: sources };
+  }, [content]);
+
   // Split tokens or parse code blocks
   const formattedSections = useMemo(() => {
-    if (!content) return [];
-    const parts = content.split(/(```[\s\S]*?```)/g);
+    if (!cleanContent) return [];
+    const parts = cleanContent.split(/(```[\s\S]*?```)/g);
     return parts.map((part, idx) => {
       if (part.startsWith('```') && part.endsWith('```')) {
         const lines = part.slice(3, -3).trim().split('\n');
@@ -116,7 +132,7 @@ export const StreamingTokenDisplay: React.FC<StreamingTokenDisplayProps> = ({
       }
       return { type: 'text' as const, text: part, id: idx };
     });
-  }, [content]);
+  }, [cleanContent]);
 
   return (
     <div className="relative rounded-2xl bg-[var(--app-surface)] border border-[var(--app-card-border)] shadow-sm overflow-hidden transition-all duration-200">
@@ -228,6 +244,30 @@ export const StreamingTokenDisplay: React.FC<StreamingTokenDisplayProps> = ({
               </div>
             </div>
           )}
+        </div>
+      )}
+
+      {/* Knowledge Grounding Citations */}
+      {groundingSources.length > 0 && (
+        <div className="px-4 py-3 bg-[#102B25]/60 border-b border-[#24483D] flex flex-col gap-2">
+          <div className="flex items-center gap-2 text-xs font-bold text-[#10B981]">
+            <Layers className="w-3.5 h-3.5 text-[#F59E0B]" />
+            <span>{lang === 'th' ? 'แหล่งข้อมูลอ้างอิงจาก Knowledge Workspace (Grounding)' : 'Knowledge Grounded Citations'}</span>
+            <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-[#F59E0B]/20 text-[#FFB454] border border-[#F59E0B]/40">
+              {groundingSources.length} {lang === 'th' ? 'แหล่งอ้างอิง' : 'Sources'}
+            </span>
+          </div>
+          <div className="flex flex-wrap gap-2 pt-1">
+            {groundingSources.map((source, sIdx) => (
+              <div
+                key={sIdx}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#071B18] border border-[#24483D] text-[11px] text-[#A7BDB2] max-w-full font-mono"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] shrink-0" />
+                <span className="truncate">{source}</span>
+              </div>
+            ))}
+          </div>
         </div>
       )}
 

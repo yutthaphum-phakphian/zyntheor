@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
 export type ThemeMode =
+  | 'emerald-amber'
   | 'light'
   | 'dark'
   | 'system'
@@ -10,7 +11,7 @@ export type ThemeMode =
 
 export interface ThemeContextType {
   theme: ThemeMode;
-  resolvedTheme: 'light' | 'dark' | 'midnight-navy' | 'vivid-cyan' | 'royal-purple';
+  resolvedTheme: 'emerald-amber' | 'light' | 'dark' | 'midnight-navy' | 'vivid-cyan' | 'royal-purple';
   setTheme: (theme: ThemeMode) => void;
   customAccent: string;
   setCustomAccent: (color: string) => void;
@@ -25,13 +26,13 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [theme, setThemeState] = useState<ThemeMode>(() => {
     try {
       const saved = localStorage.getItem('zyntheor_theme_mode') as ThemeMode;
-      if (['light', 'dark', 'system', 'midnight-navy', 'vivid-cyan', 'royal-purple'].includes(saved)) {
+      if (['emerald-amber', 'light', 'dark', 'system', 'midnight-navy', 'vivid-cyan', 'royal-purple'].includes(saved)) {
         return saved;
       }
     } catch {
       // ignore
     }
-    return 'light'; // Default to Vivid Light Mode
+    return 'emerald-amber'; // Default to Flagship Emerald Amber
   });
 
   const [customAccent, setCustomAccentState] = useState<string>(() => {
@@ -56,10 +57,10 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   });
 
   // Calculate resolved theme (if 'system', check prefers-color-scheme)
-  const getResolvedTheme = (mode: ThemeMode): 'light' | 'dark' | 'midnight-navy' | 'vivid-cyan' | 'royal-purple' => {
+  const getResolvedTheme = (mode: ThemeMode): 'emerald-amber' | 'light' | 'dark' | 'midnight-navy' | 'vivid-cyan' | 'royal-purple' => {
     if (mode === 'system') {
       const isDark = typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches;
-      return isDark ? 'dark' : 'light';
+      return isDark ? 'emerald-amber' : 'light';
     }
     return mode;
   };
@@ -74,7 +75,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const root = document.documentElement;
     root.setAttribute('data-theme', resolved);
 
-    if (resolved === 'dark' || resolved === 'midnight-navy' || resolved === 'vivid-cyan' || resolved === 'royal-purple') {
+    if (resolved === 'emerald-amber' || resolved === 'dark' || resolved === 'midnight-navy' || resolved === 'vivid-cyan' || resolved === 'royal-purple') {
       root.classList.add('dark');
     } else {
       root.classList.remove('dark');
@@ -142,7 +143,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   const resetThemeDefaults = () => {
-    setTheme('light');
+    setTheme('emerald-amber');
     setCustomAccent('');
     setAccentIntensity(1.0);
     try {

@@ -233,21 +233,21 @@ export const ConversationalIntelligence: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Top Sovereignty Header */}
-      <VividCard gradientAccent="cyan" className="!p-4">
+      <VividCard gradientAccent="emerald" className="!p-4">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl vivid-gradient-brand flex items-center justify-center text-white font-black shadow-md shadow-blue-500/20">
-              <Brain className="w-5 h-5" />
+            <div className="w-10 h-10 rounded-2xl vivid-gradient-brand flex items-center justify-center text-white font-black shadow-md shadow-emerald-500/20">
+              <Brain className="w-5 h-5 text-emerald-300" />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="font-bold text-slate-900 text-base">{t('chat.title')}</h2>
+                <h2 className="font-bold text-[var(--app-text-primary)] text-base">{t('chat.title')}</h2>
                 <StatusBadge status="VERIFIED" />
-                <span className="px-2 py-0.5 rounded-md bg-indigo-50 border border-indigo-200 text-indigo-700 text-[10px] font-bold">
+                <span className="px-2 py-0.5 rounded-md bg-[#102B25] border border-[#24483D] text-[#10B981] text-[10px] font-bold">
                   TH / EN DUAL ENGINE
                 </span>
               </div>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-[var(--app-text-secondary)] mt-0.5">
                 {t('chat.subtitle')}
               </p>
             </div>
@@ -257,15 +257,15 @@ export const ConversationalIntelligence: React.FC = () => {
             {/* Quick Language Toggle */}
             <button
               onClick={() => setLang(lang === 'th' ? 'en' : 'th')}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200/80 border border-slate-200 text-xs font-semibold text-slate-700 transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#102B25] hover:bg-[#16372E] border border-[#24483D] text-xs font-semibold text-[var(--app-text-primary)] transition-colors cursor-pointer"
               title="Toggle Thai / English"
             >
-              <Languages className="w-3.5 h-3.5 text-[#397BFF]" />
+              <Languages className="w-3.5 h-3.5 text-[#10B981]" />
               <span>{lang === 'th' ? 'ไทย (TH)' : 'English (EN)'}</span>
             </button>
 
-            <div className="hidden sm:flex items-center gap-2 text-xs font-mono text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200">
-              <ShieldCheck className="w-4 h-4 text-emerald-600" />
+            <div className="hidden sm:flex items-center gap-2 text-xs font-mono text-emerald-400 bg-[#102B25] px-3 py-1.5 rounded-xl border border-[#24483D]">
+              <ShieldCheck className="w-4 h-4 text-emerald-400" />
               <span>Sovereign Localhost</span>
             </div>
           </div>
@@ -296,15 +296,15 @@ export const ConversationalIntelligence: React.FC = () => {
                   onClick={() => setActiveSessionId(sess.id)}
                   className={`w-full flex items-center justify-between p-2.5 rounded-xl text-left text-xs transition-colors ${
                     activeSession.id === sess.id
-                      ? 'bg-blue-50 text-[#397BFF] font-bold border border-blue-200/60'
-                      : 'text-slate-600 hover:bg-slate-50'
+                      ? 'bg-[#16372E] text-[#10B981] font-bold border border-[#10B981]/40'
+                      : 'text-[var(--app-text-secondary)] hover:bg-[#102B25]'
                   }`}
                 >
                   <div className="flex items-center gap-2 truncate">
-                    <MessageSquare className="w-3.5 h-3.5 shrink-0 text-slate-400" />
+                    <MessageSquare className="w-3.5 h-3.5 shrink-0 text-[#10B981]/70" />
                     <span className="truncate">{sess.title}</span>
                   </div>
-                  <span className="text-[10px] text-slate-400 font-mono shrink-0">
+                  <span className="text-[10px] text-[var(--app-text-secondary)] font-mono shrink-0">
                     {sess.messages.length}
                   </span>
                 </button>
@@ -326,7 +326,7 @@ export const ConversationalIntelligence: React.FC = () => {
               >
                 {msg.sender === 'assistant' && (
                   <div className="w-8 h-8 rounded-xl vivid-gradient-brand flex items-center justify-center text-white shrink-0 mt-0.5 shadow-sm">
-                    <Brain className="w-4 h-4" />
+                    <Brain className="w-4 h-4 text-emerald-300" />
                   </div>
                 )}
 
@@ -340,7 +340,7 @@ export const ConversationalIntelligence: React.FC = () => {
                       tokensPerSec={42500}
                     />
                   ) : (
-                    <div className="p-4 rounded-2xl bg-slate-900 text-white font-medium rounded-tr-sm shadow-md whitespace-pre-wrap">
+                    <div className="p-4 rounded-2xl bg-[#102B25] border border-[#24483D] text-[#F0F7F3] font-medium rounded-tr-sm shadow-md whitespace-pre-wrap">
                       {msg.content}
                     </div>
                   )}

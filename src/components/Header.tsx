@@ -124,9 +124,9 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Primary Action Button */}
         <button
           onClick={onOpenQuickTask}
-          className="flex items-center gap-2 px-4 py-2 text-xs font-bold text-white vivid-gradient-brand rounded-xl shadow-md shadow-blue-500/20 hover:opacity-95 transition-all whitespace-nowrap cursor-pointer"
+          className="flex items-center gap-2 px-4 py-2 text-xs font-bold text-white vivid-gradient-brand rounded-xl shadow-md shadow-emerald-950/40 hover:opacity-95 transition-all whitespace-nowrap cursor-pointer border border-emerald-400/20"
         >
-          <Terminal className="w-4 h-4" />
+          <Terminal className="w-4 h-4 text-[#FFB454]" />
           <span className="hidden sm:inline">{t('btn.run_agent')}</span>
           <span className="sm:hidden">{t('btn.run')}</span>
         </button>

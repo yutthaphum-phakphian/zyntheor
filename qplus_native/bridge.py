@@ -16,6 +16,11 @@ from typing import Dict, Any
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from qplus_native.model import NativeNeuralModel, MODEL_CHECKPOINT_PATH, MEMORY_STORE_PATH
+from qplus_native.trainer import NativeTrainer
+from qplus_native.checkpoint import CheckpointManager
+
+# Initialize shared trainer instance for online gradient descent
+shared_trainer = NativeTrainer()
 
 def run_verification_suite(model: NativeNeuralModel) -> Dict[str, Any]:
     """Runs the 8 mandatory Real-World Execution Verification tests."""
@@ -364,6 +369,31 @@ def main():
                     "id": req_id,
                     "memory": model.memory_cache
                 }) + "\n")
+                sys.stdout.flush()
+
+            elif cmd == "train_step":
+                text = params.get("text", "ZYNTHEOR Sovereign Intelligence Native Architecture")
+                epochs = params.get("epochs", 2)
+                train_out = shared_trainer.train_on_text(text, epochs=epochs)
+                train_out["id"] = req_id
+                train_out["success"] = True
+                sys.stdout.write(json.dumps(train_out) + "\n")
+                sys.stdout.flush()
+
+            elif cmd == "export_checkpoint":
+                step = params.get("step", shared_trainer.optimizer.step_count)
+                loss = params.get("loss", shared_trainer.training_history[-1]["loss_after"] if shared_trainer.training_history else 0.42)
+                exp_res = CheckpointManager.export_full_tensor_checkpoint(training_step=step, loss=loss)
+                # Reload model checkpoint
+                model.load_checkpoint()
+                exp_res["id"] = req_id
+                sys.stdout.write(json.dumps(exp_res) + "\n")
+                sys.stdout.flush()
+
+            elif cmd == "inspect_checkpoint":
+                insp_res = CheckpointManager.inspect_checkpoint()
+                insp_res["id"] = req_id
+                sys.stdout.write(json.dumps(insp_res) + "\n")
                 sys.stdout.flush()
 
             else:

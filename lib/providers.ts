@@ -262,4 +262,16 @@ export class NativeNeuralLMProvider {
   public async getMemory(): Promise<any> {
     return this.sendCommand<any>('get_memory');
   }
+
+  public async trainStep(text: string, epochs: number = 2): Promise<any> {
+    return this.sendCommand<any>('train_step', { text, epochs });
+  }
+
+  public async exportCheckpoint(step?: number, loss?: number): Promise<any> {
+    return this.sendCommand<any>('export_checkpoint', { step, loss });
+  }
+
+  public async inspectCheckpoint(): Promise<any> {
+    return this.sendCommand<any>('inspect_checkpoint');
+  }
 }

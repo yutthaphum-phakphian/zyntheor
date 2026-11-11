@@ -1,0 +1,107 @@
+[
+  {
+    "datasetId": "ds_1794398472240",
+    "name": "Sovereign Verification Dataset",
+    "version": "1.0.0",
+    "createdAt": "2026-11-11T12:01:12.240Z",
+    "sourceDocIds": [
+      "doc_1794398039736_umc9j",
+      "doc_1794398039735_aph6y",
+      "doc_1794398039734_igy57",
+      "doc_1794398039733_p78a9"
+    ],
+    "totalSamples": 5,
+    "trainSamples": 2,
+    "valSamples": 1,
+    "evalSamples": 2,
+    "totalTokensEstimate": 553,
+    "thaiScriptRatio": 0.317,
+    "englishScriptRatio": 0.683,
+    "datasetHash": "ec7e150241bb55a92e88d12723e00bdcfae7445f451973f04e24a99e41a43e45",
+    "status": "VERIFIED_READY"
+  },
+  {
+    "datasetId": "ds_1794398416518",
+    "name": "Sovereign Verification Dataset",
+    "version": "1.0.0",
+    "createdAt": "2026-11-11T12:00:16.518Z",
+    "sourceDocIds": [
+      "doc_1794398039736_umc9j",
+      "doc_1794398039735_aph6y",
+      "doc_1794398039734_igy57",
+      "doc_1794398039733_p78a9"
+    ],
+    "totalSamples": 5,
+    "trainSamples": 2,
+    "valSamples": 1,
+    "evalSamples": 2,
+    "totalTokensEstimate": 553,
+    "thaiScriptRatio": 0.317,
+    "englishScriptRatio": 0.683,
+    "datasetHash": "50edd5addb9dc37f926071d5502f855b5b37e589751bd32826d7741375a11a31",
+    "status": "VERIFIED_READY"
+  },
+  {
+    "datasetId": "ds_1794398246633",
+    "name": "Sovereign Verification Dataset",
+    "version": "1.0.0",
+    "createdAt": "2026-11-11T11:57:26.634Z",
+    "sourceDocIds": [
+      "doc_1794398039736_umc9j",
+      "doc_1794398039735_aph6y",
+      "doc_1794398039734_igy57",
+      "doc_1794398039733_p78a9"
+    ],
+    "totalSamples": 5,
+    "trainSamples": 2,
+    "valSamples": 1,
+    "evalSamples": 2,
+    "totalTokensEstimate": 553,
+    "thaiScriptRatio": 0.317,
+    "englishScriptRatio": 0.683,
+    "datasetHash": "5127b7ebb352e94eceae898fab932029094399218a262ac979b0167438fc1777",
+    "status": "VERIFIED_READY"
+  },
+  {
+    "datasetId": "ds_1794398214895",
+    "name": "Sovereign Verification Dataset",
+    "version": "1.0.0",
+    "createdAt": "2026-11-11T11:56:54.895Z",
+    "sourceDocIds": [
+      "doc_1794398039736_umc9j",
+      "doc_1794398039735_aph6y",
+      "doc_1794398039734_igy57",
+      "doc_1794398039733_p78a9"
+    ],
+    "totalSamples": 5,
+    "trainSamples": 2,
+    "valSamples": 1,
+    "evalSamples": 2,
+    "totalTokensEstimate": 553,
+    "thaiScriptRatio": 0.317,
+    "englishScriptRatio": 0.683,
+    "datasetHash": "2d7d572910df72f52a54e95d81b4c465ba1a034d4294934c12a719f8ed03a6cc",
+    "status": "VERIFIED_READY"
+  },
+  {
+    "datasetId": "ds_1794398193413",
+    "name": "Sovereign Verification Dataset",
+    "version": "1.0.0",
+    "createdAt": "2026-11-11T11:56:33.414Z",
+    "sourceDocIds": [
+      "doc_1794398039736_umc9j",
+      "doc_1794398039735_aph6y",
+      "doc_1794398039734_igy57",
+      "doc_1794398039733_p78a9"
+    ],
+    "totalSamples": 5,
+    "trainSamples": 2,
+    "valSamples": 1,
+    "evalSamples": 2,
+    "totalTokensEstimate": 553,
+    "thaiScriptRatio": 0.317,
+    "englishScriptRatio": 0.683,
+    "datasetHash": "c8fe3adc9e18b55242afdaf4c9baa3552357cdaa64328765896641dc83b6fade",
+    "status": "VERIFIED_READY"
+  }
+]

@@ -29,15 +29,26 @@ export const ThemeSwitcher: React.FC = () => {
     accentPreview: string;
   }> = [
     {
+      id: 'emerald-amber',
+      labelTh: 'Emerald Amber (มรกตอำพัน Flagship)',
+      labelEn: 'Emerald Amber (Flagship)',
+      subTh: 'Emerald Graphite & Amber Obsidian',
+      subEn: 'Emerald Graphite & Amber Obsidian',
+      icon: <Sparkles className="w-4 h-4 text-[#10B981]" />,
+      bgPreview: '#071B18',
+      borderPreview: '#24483D',
+      accentPreview: '#10B981'
+    },
+    {
       id: 'light',
-      labelTh: 'Light Mode (สว่างสดใส)',
-      labelEn: 'Light Mode',
-      subTh: 'Clean · Bright · Vivid',
-      subEn: 'Clean · Bright · Vivid',
+      labelTh: 'Emerald Light (สว่างสดใส)',
+      labelEn: 'Emerald Light',
+      subTh: 'Clean · Bright · Emerald',
+      subEn: 'Clean · Bright · Emerald',
       icon: <Sun className="w-4 h-4 text-amber-500" />,
-      bgPreview: '#F5F7FF',
-      borderPreview: '#CBD5E1',
-      accentPreview: '#397BFF'
+      bgPreview: '#F0F7F4',
+      borderPreview: '#CBDCD4',
+      accentPreview: '#047857'
     },
     {
       id: 'dark',

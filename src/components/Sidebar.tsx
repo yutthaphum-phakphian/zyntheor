@@ -52,42 +52,42 @@ export const Sidebar: React.FC<SidebarProps> = ({
     {
       groupKey: 'group.operations',
       items: [
-        { id: 'command_center', labelKey: 'nav.command_center', icon: LayoutDashboard, accentColor: '#00D9FF' },
-        { id: 'conversational_intelligence', labelKey: 'nav.conversational_intelligence', icon: Sparkles, accentColor: '#A855F7' },
-        { id: 'intelligence_core', labelKey: 'nav.intelligence_core', icon: Cpu, accentColor: '#397BFF' },
-        { id: 'model_laboratory', labelKey: 'nav.model_laboratory', icon: Binary, accentColor: '#7957FF' }
+        { id: 'command_center', labelKey: 'nav.command_center', icon: LayoutDashboard, accentColor: '#10B981' },
+        { id: 'conversational_intelligence', labelKey: 'nav.conversational_intelligence', icon: Sparkles, accentColor: '#F59E0B' },
+        { id: 'intelligence_core', labelKey: 'nav.intelligence_core', icon: Cpu, accentColor: '#34D399' },
+        { id: 'model_laboratory', labelKey: 'nav.model_laboratory', icon: Binary, accentColor: '#10B981' }
       ]
     },
     {
       groupKey: 'group.engineering',
       items: [
-        { id: 'dev_studio', labelKey: 'nav.dev_studio', icon: Code2, accentColor: '#00D9FF' },
-        { id: 'automation_center', labelKey: 'nav.automation_center', icon: Zap, accentColor: '#FF9B42' },
-        { id: 'api_platform', labelKey: 'nav.api_platform', icon: Terminal, accentColor: '#A3E635' }
+        { id: 'dev_studio', labelKey: 'nav.dev_studio', icon: Code2, accentColor: '#10B981' },
+        { id: 'automation_center', labelKey: 'nav.automation_center', icon: Zap, accentColor: '#FFB454' },
+        { id: 'api_platform', labelKey: 'nav.api_platform', icon: Terminal, accentColor: '#34D399' }
       ]
     },
     {
       groupKey: 'group.reasoning',
       items: [
-        { id: 'research_lab', labelKey: 'nav.research_lab', icon: FlaskConical, accentColor: '#F044C8' },
-        { id: 'knowledge_hub', labelKey: 'nav.knowledge_hub', icon: BookOpen, accentColor: '#397BFF' },
-        { id: 'experiment_center', labelKey: 'nav.experiment_center', icon: Microscope, accentColor: '#A855F7' }
+        { id: 'research_lab', labelKey: 'nav.research_lab', icon: FlaskConical, accentColor: '#F59E0B' },
+        { id: 'knowledge_hub', labelKey: 'nav.knowledge_hub', icon: BookOpen, accentColor: '#10B981' },
+        { id: 'experiment_center', labelKey: 'nav.experiment_center', icon: Microscope, accentColor: '#FFB454' }
       ]
     },
     {
       groupKey: 'group.business',
       items: [
-        { id: 'marketplace', labelKey: 'nav.marketplace', icon: ShoppingBag, accentColor: '#FF647C' },
-        { id: 'subscription_billing', labelKey: 'nav.subscription_billing', icon: CreditCard, accentColor: '#FF9B42' },
-        { id: 'analytics_bi', labelKey: 'nav.analytics_bi', icon: BarChart3, accentColor: '#00D9FF' }
+        { id: 'marketplace', labelKey: 'nav.marketplace', icon: ShoppingBag, accentColor: '#10B981' },
+        { id: 'subscription_billing', labelKey: 'nav.subscription_billing', icon: CreditCard, accentColor: '#F59E0B' },
+        { id: 'analytics_bi', labelKey: 'nav.analytics_bi', icon: BarChart3, accentColor: '#34D399' }
       ]
     },
     {
       groupKey: 'group.trust',
       items: [
-        { id: 'governance_security', labelKey: 'nav.governance_security', icon: ShieldCheck, accentColor: '#A3E635' },
-        { id: 'admin_console', labelKey: 'nav.admin_console', icon: Sliders, accentColor: '#7957FF' },
-        { id: 'user_settings', labelKey: 'nav.user_settings', icon: Settings, accentColor: '#64748B' }
+        { id: 'governance_security', labelKey: 'nav.governance_security', icon: ShieldCheck, accentColor: '#10B981' },
+        { id: 'admin_console', labelKey: 'nav.admin_console', icon: Sliders, accentColor: '#F59E0B' },
+        { id: 'user_settings', labelKey: 'nav.user_settings', icon: Settings, accentColor: '#A7BDB2' }
       ]
     }
   ];
@@ -125,14 +125,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
             style={{ borderBottom: '1px solid var(--app-card-border)' }}
           >
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl vivid-gradient-brand flex items-center justify-center text-white font-black text-lg shadow-md shadow-blue-500/20">
+              <div className="w-9 h-9 rounded-xl vivid-gradient-brand flex items-center justify-center text-white font-black text-lg shadow-md shadow-emerald-950/40 border border-emerald-400/30">
                 Z
               </div>
               <div>
-                <span className="font-extrabold text-base tracking-tight bg-gradient-to-r from-blue-400 via-indigo-400 to-cyan-300 bg-clip-text text-transparent">
+                <span className="font-extrabold text-base tracking-tight bg-gradient-to-r from-[#10B981] via-[#34D399] to-[#FFB454] bg-clip-text text-transparent">
                   ZYNTHEOR
                 </span>
-                <div className="text-[10px] font-bold tracking-widest text-[#7957FF] uppercase">
+                <div className="text-[10px] font-bold tracking-widest text-[#F59E0B] uppercase">
                   Vivid Intelligence
                 </div>
               </div>

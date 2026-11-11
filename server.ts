@@ -16,6 +16,7 @@ import { ToolGateway } from './lib/ToolGateway';
 import { CommercialManager, LaunchPhase } from './lib/CommercialManager';
 import { NativeMemoryController } from './lib/NativeMemoryController';
 import { SovereignIdentity } from './lib/SovereignIdentity';
+import { KnowledgeWorkspace } from './lib/KnowledgeWorkspace';
 
 const PORT = 3000;
 const app = express();
@@ -582,11 +583,30 @@ app.post('/api/chat/message', async (req: Request, res: Response) => {
     timestamp: new Date().toISOString()
   });
 
+  // Query Knowledge Workspace for authentic grounded context
+  const kw = KnowledgeWorkspace.getInstance();
+  const retrievedChunks = kw.retrieve(message, { limit: 2 });
+  let effectivePrompt = message;
+  const citations = retrievedChunks.map((c) => ({
+    docTitle: c.documentTitle,
+    collection: c.collection,
+    chunkIndex: c.chunkIndex,
+    score: c.score,
+    snippet: c.text.slice(0, 160) + '...'
+  }));
+
+  if (retrievedChunks.length > 0) {
+    const contextPassages = retrievedChunks
+      .map((c) => `[DOCUMENT: "${c.documentTitle}" (Collection: ${c.collection})]\n${c.text}`)
+      .join('\n\n');
+    effectivePrompt = `[KNOWLEDGE_WORKSPACE_GROUNDING_PASSAGES]:\n${contextPassages}\n\n[USER_QUERY]:\n${message}`;
+  }
+
   const provider = NativeNeuralLMProvider.getInstance();
   let accumulated = '';
 
   try {
-    await provider.chatStream(message, 'chat', (chunk) => {
+    await provider.chatStream(effectivePrompt, 'chat', (chunk) => {
       accumulated += chunk;
       res.write(JSON.stringify({ type: 'chunk', text: chunk }) + '\n');
     });
@@ -614,19 +634,213 @@ app.post('/api/chat/message', async (req: Request, res: Response) => {
       sessionId,
       promptChars: message.length,
       responseChars: cleanContent.length,
-      hasThought: Boolean(thoughtText)
+      hasThought: Boolean(thoughtText),
+      retrievedKnowledgeCount: retrievedChunks.length
     });
 
     res.write(JSON.stringify({
       type: 'done',
       fullText: cleanContent,
       thought: thoughtText,
+      citations,
       timestamp: new Date().toISOString()
     }) + '\n');
     res.end();
   } catch (err: any) {
     res.write(JSON.stringify({ type: 'error', error: err.message }) + '\n');
     res.end();
+  }
+});
+
+// ==========================================
+// 11. KNOWLEDGE WORKSPACE ENDPOINTS
+// ==========================================
+app.get('/api/knowledge/documents', (req: Request, res: Response) => {
+  try {
+    const { collection, search, tag } = req.query;
+    const kw = KnowledgeWorkspace.getInstance();
+    const docs = kw.listDocuments({
+      collection: collection as string,
+      search: search as string,
+      tag: tag as string
+    });
+    res.json({ success: true, count: docs.length, documents: docs });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.post('/api/knowledge/documents', (req: Request, res: Response) => {
+  try {
+    const { title, content, collection, tags, format, source, provenance, curatedForTraining } = req.body;
+    if (!title || !content) {
+      return res.status(400).json({ error: 'title and content are required' });
+    }
+    const kw = KnowledgeWorkspace.getInstance();
+    const doc = kw.createDocument({
+      title,
+      content,
+      collection,
+      tags,
+      format,
+      source,
+      provenance,
+      curatedForTraining
+    });
+    res.json({ success: true, document: doc });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.get('/api/knowledge/documents/:id', (req: Request, res: Response) => {
+  try {
+    const kw = KnowledgeWorkspace.getInstance();
+    const doc = kw.getDocument(req.params.id);
+    if (!doc) return res.status(404).json({ success: false, error: 'Document not found' });
+    res.json({ success: true, document: doc });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.put('/api/knowledge/documents/:id', (req: Request, res: Response) => {
+  try {
+    const kw = KnowledgeWorkspace.getInstance();
+    const updated = kw.updateDocument(req.params.id, req.body);
+    res.json({ success: true, document: updated });
+  } catch (err: any) {
+    res.status(400).json({ success: false, error: err.message });
+  }
+});
+
+app.delete('/api/knowledge/documents/:id', (req: Request, res: Response) => {
+  try {
+    const kw = KnowledgeWorkspace.getInstance();
+    const deleted = kw.deleteDocument(req.params.id);
+    res.json({ success: true, deleted });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.post('/api/knowledge/retrieve', (req: Request, res: Response) => {
+  try {
+    const { query, collection, limit } = req.body;
+    if (!query) return res.status(400).json({ error: 'query is required' });
+    const kw = KnowledgeWorkspace.getInstance();
+    const results = kw.retrieve(query, { collection, limit: limit ? Number(limit) : 5 });
+    res.json({ success: true, count: results.length, query, results });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.get('/api/knowledge/stats', (_req: Request, res: Response) => {
+  try {
+    const kw = KnowledgeWorkspace.getInstance();
+    res.json({ success: true, stats: kw.getStats() });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.post('/api/knowledge/curate-dataset', (req: Request, res: Response) => {
+  try {
+    const { name, documentIds, splitRatio } = req.body;
+    if (!name || !Array.isArray(documentIds) || documentIds.length === 0) {
+      return res.status(400).json({ error: 'name and non-empty documentIds array are required' });
+    }
+    const kw = KnowledgeWorkspace.getInstance();
+    const manifest = kw.curateDataset(name, documentIds, splitRatio);
+    res.json({ success: true, manifest });
+  } catch (err: any) {
+    res.status(400).json({ success: false, error: err.message });
+  }
+});
+
+app.get('/api/knowledge/datasets', (_req: Request, res: Response) => {
+  try {
+    const kw = KnowledgeWorkspace.getInstance();
+    res.json({ success: true, datasets: kw.getDatasets() });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.get('/api/knowledge/datasets/:id', (req: Request, res: Response) => {
+  try {
+    const kw = KnowledgeWorkspace.getInstance();
+    const detail = kw.getDatasetDetail(req.params.id);
+    if (!detail) return res.status(404).json({ success: false, error: 'Dataset not found' });
+    res.json({ success: true, ...detail });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// ==========================================
+// 12. NATIVE TRAINING & CHECKPOINT ENDPOINTS
+// ==========================================
+app.post('/api/model/train', async (req: Request, res: Response) => {
+  try {
+    const { text, epochs = 2, datasetId } = req.body;
+    let trainingText = text;
+
+    if (datasetId) {
+      const kw = KnowledgeWorkspace.getInstance();
+      const datasetDetail = kw.getDatasetDetail(datasetId);
+      if (datasetDetail && Array.isArray(datasetDetail.items)) {
+        trainingText = datasetDetail.items.map((i: any) => i.text).join('\n\n');
+      }
+    }
+
+    if (!trainingText) {
+      trainingText = "ZYNTHEOR Native Transformer Model 33.7M parameters sovereign inference. ภาษาไทยและอังกฤษ";
+    }
+
+    const provider = NativeNeuralLMProvider.getInstance();
+    const trainResult = await provider.trainStep(trainingText, epochs);
+
+    AuditLedger.append('SYSTEM', 'NATIVE_TRAINING_STEP_COMMITTED', {
+      trainingStep: trainResult.training_step,
+      lossBefore: trainResult.loss_before,
+      lossAfter: trainResult.loss_after,
+      lossReductionPct: trainResult.loss_reduction_pct,
+      paramMutationDelta: trainResult.param_mutation_delta
+    });
+
+    res.json({ success: true, ...trainResult });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.post('/api/model/export', async (req: Request, res: Response) => {
+  try {
+    const { step, loss } = req.body;
+    const provider = NativeNeuralLMProvider.getInstance();
+    const exportResult = await provider.exportCheckpoint(step, loss);
+
+    AuditLedger.append('SYSTEM', 'FULL_TENSOR_CHECKPOINT_EXPORTED', {
+      fileSize: exportResult.file_size,
+      totalParams: exportResult.total_params,
+      payloadSha256: exportResult.payload_sha256
+    });
+
+    res.json({ success: true, ...exportResult });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.get('/api/model/inspect', async (_req: Request, res: Response) => {
+  try {
+    const provider = NativeNeuralLMProvider.getInstance();
+    const inspectResult = await provider.inspectCheckpoint();
+    res.json({ success: true, ...inspectResult });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err.message });
   }
 });
 

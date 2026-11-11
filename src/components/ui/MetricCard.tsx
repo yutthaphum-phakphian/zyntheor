@@ -9,7 +9,7 @@ interface MetricCardProps {
     value: string;
     isPositive: boolean;
   };
-  accentColor?: 'cyan' | 'blue' | 'purple' | 'violet' | 'magenta' | 'coral' | 'orange' | 'lime';
+  accentColor?: 'emerald' | 'amber' | 'cyan' | 'blue' | 'purple' | 'violet' | 'magenta' | 'coral' | 'orange' | 'lime';
 }
 
 export const MetricCard: React.FC<MetricCardProps> = ({
@@ -18,28 +18,29 @@ export const MetricCard: React.FC<MetricCardProps> = ({
   subtitle,
   icon,
   trend,
-  accentColor = 'blue'
+  accentColor = 'emerald'
 }) => {
   const getIconContainerStyle = () => {
     switch (accentColor) {
+      case 'emerald':
+        return 'bg-emerald-500/15 text-[#10B981] border-emerald-500/30';
+      case 'amber':
+        return 'bg-amber-500/15 text-[#F59E0B] border-amber-500/30';
       case 'cyan':
-        return 'bg-cyan-50 text-[#00D9FF] border-cyan-100';
       case 'blue':
-        return 'bg-blue-50 text-[#397BFF] border-blue-100';
+        return 'bg-emerald-500/15 text-[#10B981] border-emerald-500/30';
       case 'purple':
-        return 'bg-purple-50 text-[#7957FF] border-purple-100';
       case 'violet':
-        return 'bg-fuchsia-50 text-[#A855F7] border-fuchsia-100';
+        return 'bg-emerald-500/15 text-[#34D399] border-emerald-500/30';
       case 'magenta':
-        return 'bg-pink-50 text-[#F044C8] border-pink-100';
       case 'coral':
-        return 'bg-rose-50 text-[#FF647C] border-rose-100';
+        return 'bg-amber-500/15 text-[#FFB454] border-amber-500/30';
       case 'orange':
-        return 'bg-amber-50 text-[#FF9B42] border-amber-100';
+        return 'bg-amber-500/15 text-[#F59E0B] border-amber-500/30';
       case 'lime':
-        return 'bg-lime-50 text-[#65A30D] border-lime-100';
+        return 'bg-emerald-500/15 text-[#10B981] border-emerald-500/30';
       default:
-        return 'bg-slate-50 text-slate-700 border-slate-100';
+        return 'bg-emerald-500/15 text-[#10B981] border-emerald-500/30';
     }
   };
 
