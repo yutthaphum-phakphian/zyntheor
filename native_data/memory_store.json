@@ -1,0 +1,29 @@
+{
+  "sessions": [
+    {
+      "key": "proof_key_1794387406",
+      "val": "verified_sovereign_state"
+    },
+    {
+      "key": "proof_key_1794388020",
+      "val": "verified_sovereign_state"
+    }
+  ],
+  "verified_knowledge": {
+    "architecture": "ZYNTHEOR Q+ Sovereign 33.7M Parameter Transformer",
+    "sovereignty_rule": "100% Native neural inference with zero third-party cloud APIs",
+    "sandbox_root": "/workspace"
+  },
+  "episodic": {
+    "sovereignty_doctrine": {
+      "key": "sovereignty_doctrine",
+      "value": "100% First-Party Native Brain, Zero Cloud AI APIs",
+      "category": "user_preference",
+      "createdAt": "2026-11-11T09:41:30.217Z",
+      "updatedAt": "2026-11-11T09:41:30.217Z",
+      "readCount": 0,
+      "contentDigest": "acf9cff51b8589c4c3b1c54e54c2d30e670a2a362b4b1a6f2a99b08caa9d5475"
+    }
+  },
+  "lastPersisted": "2026-11-11T09:41:30.217Z"
+}
