@@ -3,6 +3,7 @@ import { VividCard } from '../ui/VividCard';
 import { MetricCard } from '../ui/MetricCard';
 import { StatusBadge } from '../ui/StatusBadge';
 import { useLanguage } from '../../context/LanguageContext';
+import { useAuth } from '../../context/AuthContext';
 import {
   BookOpen,
   Search,
@@ -82,7 +83,8 @@ interface DatasetManifest {
 
 export const KnowledgeHub: React.FC = () => {
   const { lang } = useLanguage();
-  const [activeTab, setActiveTab] = useState<'documents' | 'retrieval' | 'curation' | 'architecture' | 'graph'>('documents');
+  const { authHeaders, authReady, isAuthenticated } = useAuth();
+  const [activeTab, setActiveTab] = useState<'documents' | 'retrieval' | 'curation' | 'architecture' | 'graph' | 'intelligence'>('documents');
   const [graphReport, setGraphReport] = useState<null | {
     nodeCount: number;
     edgeCount: number;
@@ -92,6 +94,25 @@ export const KnowledgeHub: React.FC = () => {
     rebuiltAt?: string;
   }>(null);
   const [isRebuilding, setIsRebuilding] = useState(false);
+  const [hybridQuery, setHybridQuery] = useState('sovereign audit ledger');
+  const [hybridResults, setHybridResults] = useState<any>(null);
+  const [hybridLoading, setHybridLoading] = useState(false);
+  const [hybridError, setHybridError] = useState<string | null>(null);
+  const [ingestText, setIngestText] = useState('{"title":"Demo Note","content":"Sovereign knowledge test document about audit ledgers and Thai tokenizer.\n\nเอกสารทดสอบเกี่ยวกับบัญชีตรวจสอบ","format":"markdown","collection":"Tests"}');
+  const [ingestJobs, setIngestJobs] = useState<any[]>([]);
+  const [ingestBusy, setIngestBusy] = useState(false);
+  const [ingestError, setIngestError] = useState<string | null>(null);
+  const [analysis, setAnalysis] = useState<any>(null);
+  const [analysisBusy, setAnalysisBusy] = useState(false);
+  const [summaryOut, setSummaryOut] = useState<string | null>(null);
+  const [parserCaps, setParserCaps] = useState<any>(null);
+  const [parsePreviewOut, setParsePreviewOut] = useState<string | null>(null);
+  const [binaryFile, setBinaryFile] = useState<File | null>(null);
+  const [binaryParsing, setBinaryParsing] = useState(false);
+  const [binaryPreview, setBinaryPreview] = useState<any>(null);
+  const [binaryError, setBinaryError] = useState<string | null>(null);
+  const [showBinaryModal, setShowBinaryModal] = useState(false);
+
   const [documents, setDocuments] = useState<KnowledgeDoc[]>([]);
   const [datasets, setDatasets] = useState<DatasetManifest[]>([]);
   const [stats, setStats] = useState<any>(null);
@@ -134,10 +155,11 @@ export const KnowledgeHub: React.FC = () => {
   const fetchKnowledgeData = async () => {
     setIsLoading(true);
     try {
+      const h = authHeaders();
       const [docsRes, statsRes, dsRes] = await Promise.all([
-        fetch('/api/knowledge/documents').then((r) => r.json()),
-        fetch('/api/knowledge/stats').then((r) => r.json()),
-        fetch('/api/knowledge/datasets').then((r) => r.json())
+        fetch('/api/knowledge/documents', { headers: h }).then((r) => r.json()),
+        fetch('/api/knowledge/stats', { headers: h }).then((r) => r.json()),
+        fetch('/api/knowledge/datasets', { headers: h }).then((r) => r.json())
       ]);
 
       if (docsRes.success) {
@@ -157,8 +179,8 @@ export const KnowledgeHub: React.FC = () => {
   };
 
   useEffect(() => {
-    fetchKnowledgeData();
-  }, []);
+    if (authReady && isAuthenticated) fetchKnowledgeData();
+  }, [authReady, isAuthenticated]);
 
   const handleCreateDocument = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -169,7 +191,7 @@ export const KnowledgeHub: React.FC = () => {
       const tagsArray = newTags.split(',').map((t) => t.trim()).filter(Boolean);
       const res = await fetch('/api/knowledge/documents', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders(),
         body: JSON.stringify({
           title: newTitle,
           content: newContent,
@@ -196,7 +218,7 @@ export const KnowledgeHub: React.FC = () => {
   const handleDeleteDocument = async (id: string) => {
     if (!confirm(lang === 'th' ? 'ยืนยันการลบเอกสารความรู้นี้?' : 'Delete this knowledge document?')) return;
     try {
-      const res = await fetch(`/api/knowledge/documents/${id}`, { method: 'DELETE' });
+      const res = await fetch(`/api/knowledge/documents/${id}`, { method: 'DELETE', headers: authHeaders() });
       if (res.ok) {
         if (viewingDoc?.id === id) setViewingDoc(null);
         fetchKnowledgeData();
@@ -231,7 +253,7 @@ export const KnowledgeHub: React.FC = () => {
     try {
       const res = await fetch('/api/knowledge/retrieve', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders(),
         body: JSON.stringify({ query: retrievalQuery, limit: 4 })
       });
       const data = await res.json();
@@ -250,7 +272,7 @@ export const KnowledgeHub: React.FC = () => {
     setIsCurating(true);
     setCurationSuccess(null);
     try {
-      const res = await fetch('/api/knowledge/curate-dataset', {
+      const res = await fetch('/api/knowledge/curate-dataset' /* auth below */, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -276,7 +298,7 @@ export const KnowledgeHub: React.FC = () => {
     try {
       const res = await fetch('/api/model/train', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: authHeaders(),
         body: JSON.stringify({
           datasetId: datasetId || datasets[0]?.datasetId,
           epochs: 2
@@ -294,6 +316,188 @@ export const KnowledgeHub: React.FC = () => {
   };
 
   const collections = stats?.collections || ['Architecture', 'Bilingual Language', 'Security Invariants', 'Governance'];
+
+
+  const runHybridRetrieve = async () => {
+    setHybridLoading(true);
+    setHybridError(null);
+    try {
+      const res = await fetch('/api/knowledge/retrieve/hybrid', {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify({ query: hybridQuery, limit: 5 })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.error || data.code || 'Hybrid retrieve failed');
+      setHybridResults(data);
+    } catch (e: any) {
+      setHybridError(e.message || String(e));
+      setHybridResults(null);
+    } finally {
+      setHybridLoading(false);
+    }
+  };
+
+  const runBulkIngest = async () => {
+    setIngestBusy(true);
+    setIngestError(null);
+    try {
+      let items: any[];
+      try {
+        const parsed = JSON.parse(ingestText);
+        items = Array.isArray(parsed) ? parsed : [parsed];
+      } catch {
+        items = [{ title: 'Pasted Text', content: ingestText, format: 'txt', collection: 'Tests' }];
+      }
+      const res = await fetch('/api/knowledge/ingest/bulk', {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify({ items })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.error || 'Ingest failed');
+      setIngestJobs((prev) => [data.job, ...prev]);
+      fetchKnowledgeData();
+    } catch (e: any) {
+      setIngestError(e.message || String(e));
+    } finally {
+      setIngestBusy(false);
+    }
+  };
+
+  const refreshJobs = async () => {
+    try {
+      const res = await fetch('/api/knowledge/ingest/jobs', { headers: authHeaders() });
+      const data = await res.json();
+      if (data.success) setIngestJobs(data.jobs || []);
+    } catch { /* ignore */ }
+  };
+
+  const resumeJob = async (jobId: string) => {
+    try {
+      const res = await fetch(`/api/knowledge/ingest/jobs/${jobId}/resume`, {
+        method: 'POST',
+        headers: authHeaders()
+      });
+      const data = await res.json();
+      if (data.success) {
+        setIngestJobs((prev) => prev.map((j) => (j.jobId === jobId ? data.job : j)));
+        fetchKnowledgeData();
+      }
+    } catch { /* ignore */ }
+  };
+
+  const runAnalysis = async () => {
+    setAnalysisBusy(true);
+    try {
+      const res = await fetch('/api/knowledge/analyze', { method: 'POST', headers: authHeaders() });
+      const data = await res.json();
+      if (data.success) setAnalysis(data.analysis);
+    } catch { /* ignore */ }
+    finally { setAnalysisBusy(false); }
+  };
+
+  const parseBinaryFile = async (file: File) => {
+    setBinaryParsing(true);
+    setBinaryError(null);
+    setBinaryPreview(null);
+    try {
+      const lower = file.name.toLowerCase();
+      const format = lower.endsWith('.pdf') ? 'pdf' : lower.endsWith('.docx') ? 'docx' : null;
+      if (!format) throw new Error('Only .pdf and .docx are supported');
+      const form = new FormData();
+      form.append('file', file);
+      form.append('format', format);
+      form.append('title', file.name);
+      form.append('collection', 'Imports');
+      form.append('ingest', 'false');
+      const headers = authHeaders();
+      // Let browser set multipart boundary — do not force Content-Type
+      const res = await fetch('/api/knowledge/parse-binary', {
+        method: 'POST',
+        headers: { Authorization: headers.Authorization || '' },
+        body: form
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Parse failed');
+      }
+      setBinaryPreview(data);
+      setShowBinaryModal(true);
+    } catch (e: any) {
+      setBinaryError(e.message || String(e));
+    } finally {
+      setBinaryParsing(false);
+    }
+  };
+
+  const confirmBinaryIngest = async () => {
+    if (!binaryFile || !binaryPreview) return;
+    setBinaryParsing(true);
+    setBinaryError(null);
+    try {
+      const lower = binaryFile.name.toLowerCase();
+      const format = lower.endsWith('.pdf') ? 'pdf' : 'docx';
+      const form = new FormData();
+      form.append('file', binaryFile);
+      form.append('format', format);
+      form.append('title', binaryFile.name);
+      form.append('collection', 'Imports');
+      form.append('ingest', 'true');
+      const headers = authHeaders();
+      const res = await fetch('/api/knowledge/parse-binary', {
+        method: 'POST',
+        headers: { Authorization: headers.Authorization || '' },
+        body: form
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.error || 'Ingest failed');
+      setShowBinaryModal(false);
+      setBinaryPreview(null);
+      setBinaryFile(null);
+      fetchKnowledgeData();
+    } catch (e: any) {
+      setBinaryError(e.message || String(e));
+    } finally {
+      setBinaryParsing(false);
+    }
+  };
+
+  const loadParserCaps = async () => {
+    try {
+      const res = await fetch('/api/knowledge/parsers', { headers: authHeaders() });
+      const data = await res.json();
+      if (data.success) setParserCaps(data);
+    } catch { /* ignore */ }
+  };
+
+  const runParsePreview = async () => {
+    try {
+      const res = await fetch('/api/knowledge/parse-preview', {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify({ content: ingestText, format: 'markdown' })
+      });
+      const data = await res.json();
+      setParsePreviewOut(JSON.stringify(data.parsed || data, null, 2));
+    } catch (e: any) {
+      setParsePreviewOut(String(e.message || e));
+    }
+  };
+
+  const runSummary = async () => {
+    const ids = documents.slice(0, 3).map((d) => d.id);
+    if (ids.length === 0) return;
+    try {
+      const res = await fetch('/api/knowledge/summarize', {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify({ documentIds: ids, maxSentences: 5 })
+      });
+      const data = await res.json();
+      if (data.success) setSummaryOut(data.summary);
+    } catch { /* ignore */ }
+  };
 
   const filteredDocs = documents.filter((doc) => {
     const matchesCol = selectedCollection === 'all' || doc.collection.toLowerCase() === selectedCollection.toLowerCase();
@@ -427,6 +631,18 @@ export const KnowledgeHub: React.FC = () => {
           >
             <Hash className="w-4 h-4" />
             <span>{lang === 'th' ? 'ตรวจสอบกราฟความรู้' : 'Graph Verification'}</span>
+          </button>
+
+          <button
+            onClick={() => { setActiveTab('intelligence'); refreshJobs(); loadParserCaps(); }}
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
+              activeTab === 'intelligence'
+                ? 'bg-[#10B981] text-[#071B18] shadow-md shadow-emerald-950/30'
+                : 'text-[var(--app-text-secondary)] hover:text-[var(--app-text-primary)] hover:bg-[var(--app-bg-secondary)]'
+            }`}
+          >
+            <Cpu className="w-4 h-4" />
+            <span>{lang === 'th' ? 'Intelligence Engine' : 'Intelligence Engine'}</span>
           </button>
         </div>
 
@@ -1446,6 +1662,141 @@ export const KnowledgeHub: React.FC = () => {
           </div>
         </div>
       )}
+
+      {activeTab === 'intelligence' && (
+        <div className="space-y-4 mt-4">
+          {!isAuthenticated && (
+            <div className="p-3 rounded-xl bg-rose-950/40 border border-rose-500/40 text-rose-200 text-xs font-mono">
+              Authentication required. Waiting for server session…
+            </div>
+          )}
+          <div className="p-5 rounded-2xl border border-[var(--app-card-border)] bg-[var(--app-card)] space-y-3">
+            <h3 className="text-sm font-bold">Hybrid Retrieval + Grounded Citations</h3>
+            <div className="flex gap-2">
+              <input value={hybridQuery} onChange={(e) => setHybridQuery(e.target.value)}
+                className="flex-1 px-3 py-2 rounded-lg text-xs bg-[var(--app-surface)] border border-[var(--app-card-border)]"
+                placeholder="Query (Thai or English)" />
+              <button type="button" disabled={hybridLoading || !isAuthenticated} onClick={runHybridRetrieve}
+                className="px-3 py-2 rounded-lg text-xs font-bold bg-[#10B981] text-[#071B18] disabled:opacity-50 cursor-pointer">
+                {hybridLoading ? 'Searching…' : 'Search'}
+              </button>
+            </div>
+            {hybridError && <div className="text-xs text-rose-300 font-mono">{hybridError}</div>}
+            {hybridResults && (
+              <div className="space-y-2">
+                <div className="text-[10px] font-mono opacity-70">
+                  mode={hybridResults.mode} found={String(hybridResults.found)} latency={hybridResults.latencyMs}ms
+                </div>
+                {(hybridResults.results || []).map((r: any, i: number) => (
+                  <div key={i} className="p-3 rounded-xl bg-[var(--app-surface)] border border-[var(--app-card-border)] text-xs">
+                    <div className="font-bold">{r.documentTitle} score={r.score}</div>
+                    <div className="mt-1 opacity-80">{r.citation?.snippet || r.text?.slice(0, 240)}</div>
+                    <div className="mt-1 text-[10px] font-mono opacity-60">
+                      hash={(r.citation?.contentHash || '').slice(0, 16)} rel={r.citation?.sourceReliability}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+          <div className="p-5 rounded-2xl border border-[var(--app-card-border)] bg-[var(--app-card)] space-y-3">
+            <h3 className="text-sm font-bold">Binary PDF/DOCX Upload</h3>
+            <input
+              type="file"
+              accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+              onChange={(e) => {
+                const f = e.target.files?.[0] || null;
+                setBinaryFile(f);
+                if (f) parseBinaryFile(f);
+              }}
+              className="block w-full text-xs"
+            />
+            {binaryParsing && <div className="text-xs text-amber-300 font-mono">Parsing binary document…</div>}
+            {binaryError && <div className="text-xs text-rose-300 font-mono">{binaryError}</div>}
+            {showBinaryModal && binaryPreview && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+                <div className="max-w-lg w-full rounded-2xl border border-[var(--app-card-border)] bg-[var(--app-card)] p-5 space-y-3 shadow-xl">
+                  <h4 className="text-sm font-bold">Parsed document preview</h4>
+                  <div className="text-[11px] font-mono opacity-80">
+                    status={binaryPreview.status} pages={binaryPreview.pageCount} chars={binaryPreview.textLength}
+                  </div>
+                  <pre className="text-[11px] max-h-48 overflow-auto p-2 rounded-lg bg-[var(--app-surface)] border border-[var(--app-card-border)] whitespace-pre-wrap">
+                    {(binaryPreview.text || '').slice(0, 2000)}
+                  </pre>
+                  <div className="flex gap-2 justify-end">
+                    <button type="button" onClick={() => { setShowBinaryModal(false); }}
+                      className="px-3 py-1.5 rounded-lg text-xs border border-[var(--app-card-border)] cursor-pointer">Cancel</button>
+                    <button type="button" disabled={binaryParsing} onClick={confirmBinaryIngest}
+                      className="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#10B981] text-[#071B18] cursor-pointer disabled:opacity-50">
+                      Confirm Index
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <h3 className="text-sm font-bold">Bulk Ingestion + Job Monitor</h3>
+            <textarea value={ingestText} onChange={(e) => setIngestText(e.target.value)} rows={4}
+              className="w-full px-3 py-2 rounded-lg text-xs font-mono bg-[var(--app-surface)] border border-[var(--app-card-border)]" />
+            <div className="flex gap-2 flex-wrap">
+              <button type="button" disabled={ingestBusy || !isAuthenticated} onClick={runBulkIngest}
+                className="px-3 py-2 rounded-lg text-xs font-bold bg-[#10B981] text-[#071B18] disabled:opacity-50 cursor-pointer">
+                {ingestBusy ? 'Ingesting…' : 'Run Bulk Ingest'}
+              </button>
+              <button type="button" onClick={refreshJobs}
+                className="px-3 py-2 rounded-lg text-xs font-bold border border-[var(--app-card-border)] cursor-pointer">Refresh Jobs</button>
+            </div>
+            {ingestError && <div className="text-xs text-rose-300 font-mono">{ingestError}</div>}
+            {ingestJobs.slice(0, 5).map((j) => (
+              <div key={j.jobId} className="flex items-center justify-between text-[11px] font-mono p-2 rounded-lg bg-[var(--app-surface)] border border-[var(--app-card-border)]">
+                <span>{j.jobId.slice(0, 20)} {j.status} {j.succeeded}/{j.totalItems}</span>
+                <button type="button" onClick={() => resumeJob(j.jobId)} className="text-[#10B981] cursor-pointer">Resume</button>
+              </div>
+            ))}
+          </div>
+          <div className="p-5 rounded-2xl border border-[var(--app-card-border)] bg-[var(--app-card)] space-y-3">
+            <h3 className="text-sm font-bold">Parsers / Parse Preview</h3>
+            <div className="text-[11px] font-mono">
+              {parserCaps ? (
+                <span>
+                  pdf={String(parserCaps.parsers?.pdf)} ({parserCaps.parsers?.engines?.pdf || parserCaps.notes?.pdf})
+                  {' '}docx={String(parserCaps.parsers?.docx)}
+                  {' '}ocr={String(parserCaps.parsers?.ocr)} — OCR scanned PDFs: not implemented
+                </span>
+              ) : (
+                <span className="opacity-60">Load Intelligence tab to probe parser capabilities from server.</span>
+              )}
+            </div>
+            <button type="button" onClick={runParsePreview}
+              className="px-3 py-2 rounded-lg text-xs font-bold border border-[var(--app-card-border)] cursor-pointer">
+              Parse Preview (text formats)
+            </button>
+            {parsePreviewOut && (
+              <pre className="text-[10px] font-mono p-2 rounded-lg bg-[var(--app-surface)] border border-[var(--app-card-border)] overflow-auto max-h-40 whitespace-pre-wrap">{parsePreviewOut}</pre>
+            )}
+          </div>
+
+          <div className="p-5 rounded-2xl border border-[var(--app-card-border)] bg-[var(--app-card)] space-y-3">
+            <h3 className="text-sm font-bold">Corpus Analysis / Summary</h3>
+            <div className="flex gap-2">
+              <button type="button" disabled={analysisBusy} onClick={runAnalysis}
+                className="px-3 py-2 rounded-lg text-xs font-bold bg-[#10B981] text-[#071B18] disabled:opacity-50 cursor-pointer">
+                {analysisBusy ? 'Analyzing…' : 'Run Analysis'}
+              </button>
+              <button type="button" onClick={runSummary}
+                className="px-3 py-2 rounded-lg text-xs font-bold border border-[var(--app-card-border)] cursor-pointer">Summarize</button>
+            </div>
+            {analysis && (
+              <div className="text-[11px] font-mono">
+                docs={analysis.documentCount} chunks={analysis.chunkCount} entities={analysis.entities?.length ?? 0}{' '}
+                contradictions={analysis.contradictions?.length ?? 0} dups={analysis.duplicates?.length ?? 0}
+              </div>
+            )}
+            {summaryOut && <div className="text-xs p-3 rounded-xl bg-[var(--app-surface)] border border-[var(--app-card-border)]">{summaryOut}</div>}
+          </div>
+        </div>
+      )}
+
 
     </div>
   );

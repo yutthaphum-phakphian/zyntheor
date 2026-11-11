@@ -1,0 +1,25 @@
+{
+  "suite": "binary-parser",
+  "timestamp": "2026-11-11T16:36:10.992Z",
+  "evidence": [
+    "PASS: PDF engine available | {\"pdf\":\"pypdf\",\"docx\":\"python-docx\",\"ocr\":\"not-implemented\"}",
+    "PASS: DOCX engine available",
+    "PASS: OCR honestly not claimed",
+    "PASS: PDF extract success | Hello ZYNTHEOR",
+    "PASS: PDF page provenance | pages=1",
+    "PASS: DOCX extract success",
+    "PASS: DOCX Thai/EN content | ZYNTHEOR DOCX Test\n\nSovereign knowledge document in English.\n\nเอกสารทดสอบภาษาไทย",
+    "PASS: Malformed PDF rejected",
+    "PASS: Size limit enforced"
+  ],
+  "caps": {
+    "pdf": true,
+    "docx": true,
+    "ocr": false,
+    "engines": {
+      "pdf": "pypdf",
+      "docx": "python-docx",
+      "ocr": "not-implemented"
+    }
+  }
+}

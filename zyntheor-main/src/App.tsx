@@ -125,6 +125,7 @@ export default function App() {
     integrityStatus,
     isTampered,
     sealBaseline,
+    restoreFromLedger,
     recompute: recomputeIntegrity
   } = useAuditIntegrity(quickLogs);
 
@@ -337,6 +338,18 @@ export default function App() {
     const interval = setInterval(fetchStatus, 30000);
     return () => clearInterval(interval);
   }, []);
+
+  const handleIntegrityAutoRecovery = async () => {
+    const result = await restoreFromLedger();
+    if (result.ok && result.logs) {
+      setQuickLogs(result.logs);
+      try {
+        localStorage.setItem('zyntheor_quick_logs', JSON.stringify(result.logs));
+      } catch { /* ignore */ }
+    } else {
+      console.error('Integrity Auto-Recovery failed', result.error);
+    }
+  };
 
   const handleRunQuickAgent = async () => {
     if (!quickGoal || isQuickRunning) return;
@@ -613,12 +626,21 @@ export default function App() {
                     </span>
                   </div>
                   {isTampered && (
-                    <div className="mx-3 mt-2 px-3 py-2 rounded-lg bg-rose-950/80 border border-rose-500/60 text-rose-200 text-[11px] font-mono flex items-center gap-2 animate-pulse">
-                      <ShieldAlert className="w-4 h-4 shrink-0 text-rose-400" />
-                      <span>
-                        <strong>INTEGRITY ALARM:</strong> quickLogs hash no longer matches the sealed baseline.
-                        Session flagged as TAMPERED — possible unauthorized browser script mutation.
-                      </span>
+                    <div className="mx-3 mt-2 px-3 py-2 rounded-lg bg-rose-950/80 border border-rose-500/60 text-rose-200 text-[11px] font-mono flex flex-col gap-2 animate-pulse">
+                      <div className="flex items-center gap-2">
+                        <ShieldAlert className="w-4 h-4 shrink-0 text-rose-400" />
+                        <span>
+                          <strong>INTEGRITY ALARM:</strong> quickLogs hash no longer matches the sealed baseline.
+                          Session flagged as TAMPERED — possible unauthorized browser script mutation.
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleIntegrityAutoRecovery}
+                        className="self-start px-3 py-1.5 rounded-md text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/50 hover:bg-emerald-500/30 cursor-pointer"
+                      >
+                        Integrity Auto-Recovery
+                      </button>
                     </div>
                   )}
                   <div className="flex items-center gap-2">

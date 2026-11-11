@@ -20,6 +20,8 @@ export interface AuditIntegrityResult {
   recompute: () => void;
   /** Request a server-side seal of the current logs (authoritative). */
   sealBaseline: () => Promise<void>;
+  /** Restore logs from last server-sealed snapshot (Integrity Auto-Recovery). */
+  restoreFromLedger: () => Promise<{ ok: boolean; logs?: string[]; error?: string }>;
 }
 
 const SEAL_CACHE_KEY = 'zyntheor_server_seal_content_hash';
@@ -150,7 +152,41 @@ export function useAuditIntegrity(quickLogs: string[]): AuditIntegrityResult {
     return () => clearInterval(id);
   }, [isAuthenticated, quickLogs, baselineHash, authHeaders]);
 
-  return {
+  
+  const restoreFromLedger = useCallback(async (): Promise<{ ok: boolean; logs?: string[]; error?: string }> => {
+    if (!isAuthenticated) {
+      return { ok: false, error: 'Not authenticated' };
+    }
+    try {
+      setIntegrityStatus('CHECKING');
+      const res = await fetch('/api/audit/restore-logs', {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify({
+          confirmTampered: true,
+          currentHash: fullHash || rollingHash,
+          currentLogs: quickLogs
+        })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success || !Array.isArray(data.logs)) {
+        setIntegrityStatus('TAMPERED');
+        return { ok: false, error: data.error || 'Restore failed' };
+      }
+      if (typeof window !== 'undefined' && data.contentHash) {
+        localStorage.setItem(SEAL_CACHE_KEY, data.contentHash);
+      }
+      setBaselineHash(data.contentHash || null);
+      setIntegrityStatus('INTACT');
+      setLastCheckedAt(new Date().toISOString());
+      return { ok: true, logs: data.logs.map(String) };
+    } catch (e: any) {
+      setIntegrityStatus('TAMPERED');
+      return { ok: false, error: e.message || String(e) };
+    }
+  }, [isAuthenticated, authHeaders, fullHash, rollingHash, quickLogs]);
+
+return {
     rollingHash,
     fullHash,
     baselineHash,
@@ -158,6 +194,7 @@ export function useAuditIntegrity(quickLogs: string[]): AuditIntegrityResult {
     isTampered: integrityStatus === 'TAMPERED',
     lastCheckedAt,
     recompute,
-    sealBaseline
+    sealBaseline,
+    restoreFromLedger
   };
 }
