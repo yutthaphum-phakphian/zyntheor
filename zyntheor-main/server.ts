@@ -27,7 +27,6 @@ import {
   AuthenticatedRequest
 } from './lib/AuthMiddleware';
 import { SovereignIdentity, SovereignRole } from './lib/SovereignIdentity';
-import { TokenRevocation } from './lib/TokenRevocation';
 
 const PORT = 3000;
 const app = express();
@@ -572,20 +571,6 @@ app.post('/api/auth/login', (req: Request, res: Response) => {
 });
 
 /** Validate current Bearer token and return session claims (server-verified). */
-
-/** Revoke current token (persistent jti denylist). */
-app.post('/api/auth/logout', requireAuth('guest'), (req: AuthenticatedRequest, res: Response) => {
-  try {
-    const jti = req.tokenPayload?.jti;
-    if (jti) {
-      TokenRevocation.revoke(jti, { sub: req.sovereignUserId, reason: 'logout' });
-    }
-    res.json({ success: true, revoked: Boolean(jti), denylistSize: TokenRevocation.size() });
-  } catch (err: any) {
-    res.status(500).json({ success: false, error: err.message });
-  }
-});
-
 app.get('/api/auth/session', requireAuth('guest'), (req: AuthenticatedRequest, res: Response) => {
   const p = req.tokenPayload!;
   res.json({
@@ -919,24 +904,15 @@ app.get('/api/knowledge/documents', requireAuth('guest'), (req: AuthenticatedReq
       search: search as string,
       tag: tag as string
     });
-    const tenantId = req.sovereignTenantId;
-    const filtered = docs.filter((d: any) => {
-      if (d.tenantId && tenantId && d.tenantId !== tenantId) return false;
-      if (d.readRoles && Array.isArray(d.readRoles) && d.readRoles.length > 0) {
-        const role = req.sovereignRole || 'guest';
-        if (!d.readRoles.includes(role) && role !== 'admin') return false;
-      }
-      return true;
-    });
-    res.json({ success: true, count: filtered.length, documents: filtered });
+    res.json({ success: true, count: docs.length, documents: docs });
   } catch (err: any) {
     res.status(500).json({ success: false, error: err.message });
   }
 });
 
-app.post('/api/knowledge/documents', requireRole(['Developer', 'Administrator']), (req: AuthenticatedRequest, res: Response) => {
+app.post('/api/knowledge/documents', requireRole(['Developer', 'Administrator']), (req: Request, res: Response) => {
   try {
-    const { title, content, collection, tags, format, source, provenance, curatedForTraining, readRoles } = req.body;
+    const { title, content, collection, tags, format, source, provenance, curatedForTraining } = req.body;
     if (!title || !content) {
       return res.status(400).json({ error: 'title and content are required' });
     }
@@ -949,9 +925,7 @@ app.post('/api/knowledge/documents', requireRole(['Developer', 'Administrator'])
       format,
       source,
       provenance,
-      curatedForTraining,
-      tenantId: req.sovereignTenantId,
-      readRoles
+      curatedForTraining
     });
     res.json({ success: true, document: doc });
   } catch (err: any) {
@@ -1086,17 +1060,6 @@ app.get('/api/knowledge/ingest/jobs/:id', requireAuth('developer'), (req: Authen
     res.status(500).json({ success: false, error: err.message });
   }
 });
-
-app.post('/api/knowledge/ingest/jobs/:id/resume', requireAuth('developer'), (req: AuthenticatedRequest, res: Response) => {
-  try {
-    const engine = KnowledgeIntelligenceEngine.getInstance();
-    const job = engine.resumeJob(req.params.id);
-    res.json({ success: true, job });
-  } catch (err: any) {
-    res.status(400).json({ success: false, error: err.message });
-  }
-});
-
 
 app.post('/api/knowledge/retrieve/hybrid', requireAuth('guest'), (req: AuthenticatedRequest, res: Response) => {
   try {

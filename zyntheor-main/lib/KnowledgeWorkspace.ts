@@ -20,14 +20,6 @@ import crypto from 'crypto';
 import { AuditLedger } from './AuditLedger';
 import { semanticChunk, detectLang } from './knowledgeUtils';
 
-function atomicWrite(filePath: string, data: string): void {
-  const dir = path.dirname(filePath);
-  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-  const tmp = filePath + '.tmp.' + crypto.randomBytes(4).toString('hex');
-  fs.writeFileSync(tmp, data, 'utf8');
-  fs.renameSync(tmp, filePath);
-}
-
 export interface KnowledgeDocument {
   id: string;
   title: string;
@@ -47,10 +39,6 @@ export interface KnowledgeDocument {
   provenance: string;
   curatedForTraining: boolean;
   parsedMetadata?: Record<string, any>;
-  /** Tenant isolation boundary */
-  tenantId?: string;
-  /** Simple ACL: roles allowed to read; empty/undefined = any authenticated */
-  readRoles?: string[];
 }
 
 export interface KnowledgeChunk {
@@ -292,9 +280,9 @@ export class KnowledgeWorkspace {
     try {
       this.ensureDirs();
       const docsArray = Array.from(this.documents.values());
-      atomicWrite(this.docsFile, JSON.stringify(docsArray, null, 2));
-      atomicWrite(this.chunksFile, JSON.stringify(this.chunks, null, 2));
-      atomicWrite(this.datasetManifestFile, JSON.stringify(this.datasets, null, 2));
+      fs.writeFileSync(this.docsFile, JSON.stringify(docsArray, null, 2), 'utf8');
+      fs.writeFileSync(this.chunksFile, JSON.stringify(this.chunks, null, 2), 'utf8');
+      fs.writeFileSync(this.datasetManifestFile, JSON.stringify(this.datasets, null, 2), 'utf8');
     } catch (err) {
       console.error('[KnowledgeWorkspace] Error saving to disk:', err);
     }
@@ -424,8 +412,6 @@ Each token payload enforces strict tenantId validation, role hierarchy checks, a
     language?: 'th' | 'en' | 'mixed';
     provenance?: string;
     curatedForTraining?: boolean;
-    tenantId?: string;
-    readRoles?: string[];
   }): KnowledgeDocument {
     const id = `doc_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
     const format = data.format || 'markdown';
@@ -452,9 +438,7 @@ Each token payload enforces strict tenantId validation, role hierarchy checks, a
       byteSize: Buffer.byteLength(cleanContent, 'utf8'),
       provenance: data.provenance || 'User imported knowledge note',
       curatedForTraining: Boolean(data.curatedForTraining),
-      parsedMetadata: parsed.metadata,
-      tenantId: data.tenantId,
-      readRoles: data.readRoles
+      parsedMetadata: parsed.metadata
     };
 
     // Generate Chunks

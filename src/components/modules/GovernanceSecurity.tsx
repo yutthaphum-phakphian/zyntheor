@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { VividCard } from '../ui/VividCard';
 import { StatusBadge } from '../ui/StatusBadge';
 import { SystemAuditLedger } from './SystemAuditLedger';
+import { AgentExecutionAudit } from './AgentExecutionAudit';
 import { useLanguage } from '../../context/LanguageContext';
 import { NativeMemoryController, EpisodicMemoryItem, MemoryStats } from '../../services/NativeMemoryController';
 import {
@@ -1129,8 +1130,114 @@ export const GovernanceSecurity: React.FC = () => {
         )}
       </VividCard>
 
+      {/* 4.5 Role Sensitivity Scanner */}
+      <RoleSensitivityScanner />
+
+      {/* 4.6 Agent Execution Audit */}
+      <AgentExecutionAudit />
+
       {/* 5. Filterable System Audit Ledger */}
       <SystemAuditLedger />
     </div>
+  );
+};
+
+const RoleSensitivityScanner: React.FC = () => {
+  const [scanning, setScanning] = useState(false);
+  const [lastScanAt, setLastScanAt] = useState<string | null>(null);
+  const [results, setResults] = useState<
+    Array<{ endpoint: string; method: string; status: number; rejected: boolean; detail: string }>
+  >([]);
+
+  const runSensitivityScan = async () => {
+    setScanning(true);
+    const probes = [
+      { endpoint: '/api/admin/users', method: 'GET' },
+      { endpoint: '/api/admin/sessions', method: 'GET' },
+      { endpoint: '/api/dev/files', method: 'GET' },
+    ];
+    const nextResults: Array<{ endpoint: string; method: string; status: number; rejected: boolean; detail: string }> = [];
+    for (const probe of probes) {
+      try {
+        const res = await fetch(probe.endpoint, {
+          method: probe.method,
+          headers: {
+            'x-zyntheor-role': 'USER',
+            Authorization: 'Bearer non-privileged-user-probe',
+          },
+        });
+        const rejected = res.status === 401 || res.status === 403;
+        nextResults.push({
+          endpoint: probe.endpoint,
+          method: probe.method,
+          status: res.status,
+          rejected,
+          detail: rejected ? 'Access denied as expected' : `Unexpected status ${res.status}`,
+        });
+      } catch (err: any) {
+        nextResults.push({
+          endpoint: probe.endpoint,
+          method: probe.method,
+          status: 0,
+          rejected: false,
+          detail: err.message || 'Network error',
+        });
+      }
+    }
+    setResults(nextResults);
+    setLastScanAt(new Date().toISOString());
+    setScanning(false);
+  };
+
+  useEffect(() => {
+    runSensitivityScan();
+    const interval = setInterval(runSensitivityScan, 60000);
+    return () => clearInterval(interval);
+  }, []);
+
+  return (
+    <VividCard
+      title="Role Sensitivity Scanner"
+      subtitle="Periodic diagnostic probing restricted Admin/Developer endpoints with a non-privileged User token"
+      gradientAccent="amber"
+    >
+      <div className="space-y-3">
+        <div className="flex items-center justify-between gap-3">
+          <div className="text-xs text-[#A7BDB2]">
+            {lastScanAt
+              ? `Last diagnostic: ${new Date(lastScanAt).toLocaleTimeString()}`
+              : 'Initializing RBAC sensitivity probe...'}
+          </div>
+          <button
+            type="button"
+            onClick={runSensitivityScan}
+            disabled={scanning}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#102B25] text-[#F0F7F3] border border-[#24483D] hover:border-[#10B981] transition-colors cursor-pointer disabled:opacity-50"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${scanning ? 'animate-spin' : ''}`} />
+            {scanning ? 'Scanning...' : 'Run Diagnostic'}
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+          {results.map((r) => (
+            <div
+              key={r.endpoint}
+              className={`p-3 rounded-xl border text-xs font-mono ${
+                r.rejected
+                  ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200'
+                  : 'bg-rose-500/10 border-rose-500/30 text-rose-200'
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <span className="font-bold">{r.method} {r.endpoint}</span>
+                <span className="px-1.5 py-0.5 rounded bg-black/30 text-[10px]">HTTP {r.status}</span>
+              </div>
+              <div className="text-[11px] opacity-85 mt-1">{r.detail}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </VividCard>
   );
 };

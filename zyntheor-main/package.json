@@ -12,9 +12,8 @@
     "lint": "tsc --noEmit",
     "test": "tsx tests/sovereignty.test.ts",
     "test:identity": "node tests/identity-trust.run.mjs",
-    "test:all": "node tests/identity-trust.run.mjs && node tests/knowledge-intelligence.run.mjs && node tests/knowledge-live-http.run.mjs",
-    "test:knowledge": "node tests/knowledge-intelligence.run.mjs",
-    "test:live": "node tests/knowledge-live-http.run.mjs"
+    "test:all": "node tests/identity-trust.run.mjs && node tests/knowledge-intelligence.run.mjs",
+    "test:knowledge": "node tests/knowledge-intelligence.run.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",

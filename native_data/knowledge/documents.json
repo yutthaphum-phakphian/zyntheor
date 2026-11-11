@@ -241,5 +241,77 @@
     "parsedMetadata": {
       "headingCount": 0
     }
+  },
+  {
+    "id": "doc_1794414649957_2jj2v",
+    "title": "Synthetic Test Benchmark Generation",
+    "content": "Synthetic machine generated data for testing quarantine protocol.",
+    "source": "Knowledge Workspace Upload",
+    "format": "markdown",
+    "collection": "Synthetic_Test",
+    "tags": [
+      "general"
+    ],
+    "language": "en",
+    "version": 1,
+    "createdAt": "2026-11-11T16:30:49.957Z",
+    "updatedAt": "2026-11-11T16:30:49.957Z",
+    "contentHash": "0b4108ada959d6d29bb00f639ea294fa8e934d1cbadc93bac0768aabaf05c5c6",
+    "status": "indexed",
+    "chunksCount": 1,
+    "byteSize": 65,
+    "provenance": "Synthetic LLM generation",
+    "curatedForTraining": false,
+    "parsedMetadata": {
+      "headingCount": 0
+    }
+  },
+  {
+    "id": "doc_1794414734741_j01sl",
+    "title": "Synthetic Test Benchmark Generation",
+    "content": "Synthetic machine generated data for testing quarantine protocol.",
+    "source": "Knowledge Workspace Upload",
+    "format": "markdown",
+    "collection": "Synthetic_Test",
+    "tags": [
+      "general"
+    ],
+    "language": "en",
+    "version": 1,
+    "createdAt": "2026-11-11T16:32:14.741Z",
+    "updatedAt": "2026-11-11T16:32:14.741Z",
+    "contentHash": "0b4108ada959d6d29bb00f639ea294fa8e934d1cbadc93bac0768aabaf05c5c6",
+    "status": "indexed",
+    "chunksCount": 1,
+    "byteSize": 65,
+    "provenance": "Synthetic LLM generation",
+    "curatedForTraining": false,
+    "parsedMetadata": {
+      "headingCount": 0
+    }
+  },
+  {
+    "id": "doc_1794414892642_2scvc",
+    "title": "Synthetic Test Benchmark Generation",
+    "content": "Synthetic machine generated data for testing quarantine protocol.",
+    "source": "Knowledge Workspace Upload",
+    "format": "markdown",
+    "collection": "Synthetic_Test",
+    "tags": [
+      "general"
+    ],
+    "language": "en",
+    "version": 1,
+    "createdAt": "2026-11-11T16:34:52.642Z",
+    "updatedAt": "2026-11-11T16:34:52.642Z",
+    "contentHash": "0b4108ada959d6d29bb00f639ea294fa8e934d1cbadc93bac0768aabaf05c5c6",
+    "status": "indexed",
+    "chunksCount": 1,
+    "byteSize": 65,
+    "provenance": "Synthetic LLM generation",
+    "curatedForTraining": false,
+    "parsedMetadata": {
+      "headingCount": 0
+    }
   }
 ]

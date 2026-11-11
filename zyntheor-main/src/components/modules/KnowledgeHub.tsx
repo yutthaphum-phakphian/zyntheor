@@ -3,7 +3,6 @@ import { VividCard } from '../ui/VividCard';
 import { MetricCard } from '../ui/MetricCard';
 import { StatusBadge } from '../ui/StatusBadge';
 import { useLanguage } from '../../context/LanguageContext';
-import { useAuth } from '../../context/AuthContext';
 import {
   BookOpen,
   Search,
@@ -83,8 +82,7 @@ interface DatasetManifest {
 
 export const KnowledgeHub: React.FC = () => {
   const { lang } = useLanguage();
-  const { authHeaders, authReady, isAuthenticated } = useAuth();
-  const [activeTab, setActiveTab] = useState<'documents' | 'retrieval' | 'curation' | 'architecture' | 'graph' | 'intelligence'>('documents');
+  const [activeTab, setActiveTab] = useState<'documents' | 'retrieval' | 'curation' | 'architecture' | 'graph'>('documents');
   const [graphReport, setGraphReport] = useState<null | {
     nodeCount: number;
     edgeCount: number;
@@ -94,18 +92,6 @@ export const KnowledgeHub: React.FC = () => {
     rebuiltAt?: string;
   }>(null);
   const [isRebuilding, setIsRebuilding] = useState(false);
-  const [hybridQuery, setHybridQuery] = useState('sovereign audit ledger');
-  const [hybridResults, setHybridResults] = useState<any>(null);
-  const [hybridLoading, setHybridLoading] = useState(false);
-  const [hybridError, setHybridError] = useState<string | null>(null);
-  const [ingestText, setIngestText] = useState('{"title":"Demo Note","content":"Sovereign knowledge test document about audit ledgers and Thai tokenizer.\n\nเอกสารทดสอบเกี่ยวกับบัญชีตรวจสอบ","format":"markdown","collection":"Tests"}');
-  const [ingestJobs, setIngestJobs] = useState<any[]>([]);
-  const [ingestBusy, setIngestBusy] = useState(false);
-  const [ingestError, setIngestError] = useState<string | null>(null);
-  const [analysis, setAnalysis] = useState<any>(null);
-  const [analysisBusy, setAnalysisBusy] = useState(false);
-  const [summaryOut, setSummaryOut] = useState<string | null>(null);
-
   const [documents, setDocuments] = useState<KnowledgeDoc[]>([]);
   const [datasets, setDatasets] = useState<DatasetManifest[]>([]);
   const [stats, setStats] = useState<any>(null);
@@ -148,11 +134,10 @@ export const KnowledgeHub: React.FC = () => {
   const fetchKnowledgeData = async () => {
     setIsLoading(true);
     try {
-      const h = authHeaders();
       const [docsRes, statsRes, dsRes] = await Promise.all([
-        fetch('/api/knowledge/documents', { headers: h }).then((r) => r.json()),
-        fetch('/api/knowledge/stats', { headers: h }).then((r) => r.json()),
-        fetch('/api/knowledge/datasets', { headers: h }).then((r) => r.json())
+        fetch('/api/knowledge/documents').then((r) => r.json()),
+        fetch('/api/knowledge/stats').then((r) => r.json()),
+        fetch('/api/knowledge/datasets').then((r) => r.json())
       ]);
 
       if (docsRes.success) {
@@ -172,8 +157,8 @@ export const KnowledgeHub: React.FC = () => {
   };
 
   useEffect(() => {
-    if (authReady && isAuthenticated) fetchKnowledgeData();
-  }, [authReady, isAuthenticated]);
+    fetchKnowledgeData();
+  }, []);
 
   const handleCreateDocument = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -184,7 +169,7 @@ export const KnowledgeHub: React.FC = () => {
       const tagsArray = newTags.split(',').map((t) => t.trim()).filter(Boolean);
       const res = await fetch('/api/knowledge/documents', {
         method: 'POST',
-        headers: authHeaders(),
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           title: newTitle,
           content: newContent,
@@ -211,7 +196,7 @@ export const KnowledgeHub: React.FC = () => {
   const handleDeleteDocument = async (id: string) => {
     if (!confirm(lang === 'th' ? 'ยืนยันการลบเอกสารความรู้นี้?' : 'Delete this knowledge document?')) return;
     try {
-      const res = await fetch(`/api/knowledge/documents/${id}`, { method: 'DELETE', headers: authHeaders() });
+      const res = await fetch(`/api/knowledge/documents/${id}`, { method: 'DELETE' });
       if (res.ok) {
         if (viewingDoc?.id === id) setViewingDoc(null);
         fetchKnowledgeData();
@@ -246,7 +231,7 @@ export const KnowledgeHub: React.FC = () => {
     try {
       const res = await fetch('/api/knowledge/retrieve', {
         method: 'POST',
-        headers: authHeaders(),
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ query: retrievalQuery, limit: 4 })
       });
       const data = await res.json();
@@ -265,7 +250,7 @@ export const KnowledgeHub: React.FC = () => {
     setIsCurating(true);
     setCurationSuccess(null);
     try {
-      const res = await fetch('/api/knowledge/curate-dataset' /* auth below */, {
+      const res = await fetch('/api/knowledge/curate-dataset', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -291,7 +276,7 @@ export const KnowledgeHub: React.FC = () => {
     try {
       const res = await fetch('/api/model/train', {
         method: 'POST',
-        headers: authHeaders(),
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           datasetId: datasetId || datasets[0]?.datasetId,
           epochs: 2
@@ -309,100 +294,6 @@ export const KnowledgeHub: React.FC = () => {
   };
 
   const collections = stats?.collections || ['Architecture', 'Bilingual Language', 'Security Invariants', 'Governance'];
-
-
-  const runHybridRetrieve = async () => {
-    setHybridLoading(true);
-    setHybridError(null);
-    try {
-      const res = await fetch('/api/knowledge/retrieve/hybrid', {
-        method: 'POST',
-        headers: authHeaders(),
-        body: JSON.stringify({ query: hybridQuery, limit: 5 })
-      });
-      const data = await res.json();
-      if (!res.ok || !data.success) throw new Error(data.error || data.code || 'Hybrid retrieve failed');
-      setHybridResults(data);
-    } catch (e: any) {
-      setHybridError(e.message || String(e));
-      setHybridResults(null);
-    } finally {
-      setHybridLoading(false);
-    }
-  };
-
-  const runBulkIngest = async () => {
-    setIngestBusy(true);
-    setIngestError(null);
-    try {
-      let items: any[];
-      try {
-        const parsed = JSON.parse(ingestText);
-        items = Array.isArray(parsed) ? parsed : [parsed];
-      } catch {
-        items = [{ title: 'Pasted Text', content: ingestText, format: 'txt', collection: 'Tests' }];
-      }
-      const res = await fetch('/api/knowledge/ingest/bulk', {
-        method: 'POST',
-        headers: authHeaders(),
-        body: JSON.stringify({ items })
-      });
-      const data = await res.json();
-      if (!res.ok || !data.success) throw new Error(data.error || 'Ingest failed');
-      setIngestJobs((prev) => [data.job, ...prev]);
-      fetchKnowledgeData();
-    } catch (e: any) {
-      setIngestError(e.message || String(e));
-    } finally {
-      setIngestBusy(false);
-    }
-  };
-
-  const refreshJobs = async () => {
-    try {
-      const res = await fetch('/api/knowledge/ingest/jobs', { headers: authHeaders() });
-      const data = await res.json();
-      if (data.success) setIngestJobs(data.jobs || []);
-    } catch { /* ignore */ }
-  };
-
-  const resumeJob = async (jobId: string) => {
-    try {
-      const res = await fetch(`/api/knowledge/ingest/jobs/${jobId}/resume`, {
-        method: 'POST',
-        headers: authHeaders()
-      });
-      const data = await res.json();
-      if (data.success) {
-        setIngestJobs((prev) => prev.map((j) => (j.jobId === jobId ? data.job : j)));
-        fetchKnowledgeData();
-      }
-    } catch { /* ignore */ }
-  };
-
-  const runAnalysis = async () => {
-    setAnalysisBusy(true);
-    try {
-      const res = await fetch('/api/knowledge/analyze', { method: 'POST', headers: authHeaders() });
-      const data = await res.json();
-      if (data.success) setAnalysis(data.analysis);
-    } catch { /* ignore */ }
-    finally { setAnalysisBusy(false); }
-  };
-
-  const runSummary = async () => {
-    const ids = documents.slice(0, 3).map((d) => d.id);
-    if (ids.length === 0) return;
-    try {
-      const res = await fetch('/api/knowledge/summarize', {
-        method: 'POST',
-        headers: authHeaders(),
-        body: JSON.stringify({ documentIds: ids, maxSentences: 5 })
-      });
-      const data = await res.json();
-      if (data.success) setSummaryOut(data.summary);
-    } catch { /* ignore */ }
-  };
 
   const filteredDocs = documents.filter((doc) => {
     const matchesCol = selectedCollection === 'all' || doc.collection.toLowerCase() === selectedCollection.toLowerCase();
@@ -536,18 +427,6 @@ export const KnowledgeHub: React.FC = () => {
           >
             <Hash className="w-4 h-4" />
             <span>{lang === 'th' ? 'ตรวจสอบกราฟความรู้' : 'Graph Verification'}</span>
-          </button>
-
-          <button
-            onClick={() => { setActiveTab('intelligence'); refreshJobs(); }}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
-              activeTab === 'intelligence'
-                ? 'bg-[#10B981] text-[#071B18] shadow-md shadow-emerald-950/30'
-                : 'text-[var(--app-text-secondary)] hover:text-[var(--app-text-primary)] hover:bg-[var(--app-bg-secondary)]'
-            }`}
-          >
-            <Cpu className="w-4 h-4" />
-            <span>{lang === 'th' ? 'Intelligence Engine' : 'Intelligence Engine'}</span>
           </button>
         </div>
 
@@ -1567,84 +1446,6 @@ export const KnowledgeHub: React.FC = () => {
           </div>
         </div>
       )}
-
-      {activeTab === 'intelligence' && (
-        <div className="space-y-4 mt-4">
-          {!isAuthenticated && (
-            <div className="p-3 rounded-xl bg-rose-950/40 border border-rose-500/40 text-rose-200 text-xs font-mono">
-              Authentication required. Waiting for server session…
-            </div>
-          )}
-          <div className="p-5 rounded-2xl border border-[var(--app-card-border)] bg-[var(--app-card)] space-y-3">
-            <h3 className="text-sm font-bold">Hybrid Retrieval + Grounded Citations</h3>
-            <div className="flex gap-2">
-              <input value={hybridQuery} onChange={(e) => setHybridQuery(e.target.value)}
-                className="flex-1 px-3 py-2 rounded-lg text-xs bg-[var(--app-surface)] border border-[var(--app-card-border)]"
-                placeholder="Query (Thai or English)" />
-              <button type="button" disabled={hybridLoading || !isAuthenticated} onClick={runHybridRetrieve}
-                className="px-3 py-2 rounded-lg text-xs font-bold bg-[#10B981] text-[#071B18] disabled:opacity-50 cursor-pointer">
-                {hybridLoading ? 'Searching…' : 'Search'}
-              </button>
-            </div>
-            {hybridError && <div className="text-xs text-rose-300 font-mono">{hybridError}</div>}
-            {hybridResults && (
-              <div className="space-y-2">
-                <div className="text-[10px] font-mono opacity-70">
-                  mode={hybridResults.mode} found={String(hybridResults.found)} latency={hybridResults.latencyMs}ms
-                </div>
-                {(hybridResults.results || []).map((r: any, i: number) => (
-                  <div key={i} className="p-3 rounded-xl bg-[var(--app-surface)] border border-[var(--app-card-border)] text-xs">
-                    <div className="font-bold">{r.documentTitle} score={r.score}</div>
-                    <div className="mt-1 opacity-80">{r.citation?.snippet || r.text?.slice(0, 240)}</div>
-                    <div className="mt-1 text-[10px] font-mono opacity-60">
-                      hash={(r.citation?.contentHash || '').slice(0, 16)} rel={r.citation?.sourceReliability}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-          <div className="p-5 rounded-2xl border border-[var(--app-card-border)] bg-[var(--app-card)] space-y-3">
-            <h3 className="text-sm font-bold">Bulk Ingestion + Job Monitor</h3>
-            <textarea value={ingestText} onChange={(e) => setIngestText(e.target.value)} rows={4}
-              className="w-full px-3 py-2 rounded-lg text-xs font-mono bg-[var(--app-surface)] border border-[var(--app-card-border)]" />
-            <div className="flex gap-2 flex-wrap">
-              <button type="button" disabled={ingestBusy || !isAuthenticated} onClick={runBulkIngest}
-                className="px-3 py-2 rounded-lg text-xs font-bold bg-[#10B981] text-[#071B18] disabled:opacity-50 cursor-pointer">
-                {ingestBusy ? 'Ingesting…' : 'Run Bulk Ingest'}
-              </button>
-              <button type="button" onClick={refreshJobs}
-                className="px-3 py-2 rounded-lg text-xs font-bold border border-[var(--app-card-border)] cursor-pointer">Refresh Jobs</button>
-            </div>
-            {ingestError && <div className="text-xs text-rose-300 font-mono">{ingestError}</div>}
-            {ingestJobs.slice(0, 5).map((j) => (
-              <div key={j.jobId} className="flex items-center justify-between text-[11px] font-mono p-2 rounded-lg bg-[var(--app-surface)] border border-[var(--app-card-border)]">
-                <span>{j.jobId.slice(0, 20)} {j.status} {j.succeeded}/{j.totalItems}</span>
-                <button type="button" onClick={() => resumeJob(j.jobId)} className="text-[#10B981] cursor-pointer">Resume</button>
-              </div>
-            ))}
-          </div>
-          <div className="p-5 rounded-2xl border border-[var(--app-card-border)] bg-[var(--app-card)] space-y-3">
-            <h3 className="text-sm font-bold">Corpus Analysis / Summary</h3>
-            <div className="flex gap-2">
-              <button type="button" disabled={analysisBusy} onClick={runAnalysis}
-                className="px-3 py-2 rounded-lg text-xs font-bold bg-[#10B981] text-[#071B18] disabled:opacity-50 cursor-pointer">
-                {analysisBusy ? 'Analyzing…' : 'Run Analysis'}
-              </button>
-              <button type="button" onClick={runSummary}
-                className="px-3 py-2 rounded-lg text-xs font-bold border border-[var(--app-card-border)] cursor-pointer">Summarize</button>
-            </div>
-            {analysis && (
-              <div className="text-[11px] font-mono">
-                docs={analysis.documentCount} chunks={analysis.chunkCount} entities={analysis.entities?.length ?? 0}{' '}
-                contradictions={analysis.contradictions?.length ?? 0} dups={analysis.duplicates?.length ?? 0}
-              </div>
-            )}
-            {summaryOut && <div className="text-xs p-3 rounded-xl bg-[var(--app-surface)] border border-[var(--app-card-border)]">{summaryOut}</div>}
-          </div>
-        </div>
-      )}
-
 
     </div>
   );

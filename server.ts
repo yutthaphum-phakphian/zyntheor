@@ -797,6 +797,24 @@ app.post('/api/knowledge/documents', (req: Request, res: Response) => {
   }
 });
 
+app.post('/api/knowledge/parse-binary', async (req: Request, res: Response) => {
+  try {
+    const { contentBase64, format, filename } = req.body || {};
+    if (!contentBase64 || typeof contentBase64 !== 'string') {
+      return res.status(400).json({ success: false, error: 'Missing contentBase64' });
+    }
+    if (!['pdf', 'docx', 'image'].includes(format)) {
+      return res.status(400).json({ success: false, error: 'Invalid binary format. Expected pdf, docx, or image.' });
+    }
+    const { parseBinaryDocument } = await import('./lib/KnowledgeWorkspace');
+    const buffer = Buffer.from(contentBase64, 'base64');
+    const result = await parseBinaryDocument(buffer, format, filename);
+    res.json({ success: true, ...result });
+  } catch (err: any) {
+    res.status(400).json({ success: false, error: err.message || 'Binary parse failed' });
+  }
+});
+
 app.get('/api/knowledge/documents/:id', (req: Request, res: Response) => {
   try {
     const kw = KnowledgeWorkspace.getInstance();

@@ -94,15 +94,6 @@ export interface IngestionJob {
   errors: Array<{ item: string; error: string }>;
   documentIds: string[];
   resumable: boolean;
-  /** Items not yet successfully processed — enables true resume */
-  pendingItems?: Array<{
-    title: string;
-    content: string;
-    format?: string;
-    collection?: string;
-    tags?: string[];
-    provenance?: string;
-  }>;
 }
 
 export interface ParsedIngest {
@@ -589,28 +580,13 @@ export class KnowledgeIntelligenceEngine {
       failed: 0,
       errors: [],
       documentIds: [],
-      resumable: true,
-      pendingItems: items.map((it) => ({ ...it }))
+      resumable: true
     };
-    this.jobs.set(jobId, job);
-    this.saveJobs();
-
-    return this.processJobQueue(jobId);
-  }
-
-  /** Process or resume a job from remaining pendingItems */
-  public processJobQueue(jobId: string): IngestionJob {
-    const job = this.jobs.get(jobId);
-    if (!job) throw new Error('Job not found');
-    const items = job.pendingItems || [];
-    job.status = 'RUNNING';
-    job.updatedAt = new Date().toISOString();
     this.jobs.set(jobId, job);
     this.saveJobs();
 
     const kw = KnowledgeWorkspace.getInstance();
     const existingHashes = new Set(kw.listDocuments().map((d) => d.contentHash));
-    const remaining: typeof items = [];
 
     for (const item of items) {
       try {
@@ -644,12 +620,10 @@ export class KnowledgeIntelligenceEngine {
       }
       job.processedItems += 1;
       job.updatedAt = new Date().toISOString();
-      // Only keep failed non-duplicate items for potential retry? Duplicates are terminal.
       this.jobs.set(jobId, job);
       this.saveJobs();
     }
 
-    job.pendingItems = [];
     job.status =
       job.failed === 0 ? 'COMPLETED' : job.succeeded === 0 ? 'FAILED' : 'PARTIAL';
     job.updatedAt = new Date().toISOString();
@@ -664,16 +638,6 @@ export class KnowledgeIntelligenceEngine {
     });
 
     return job;
-  }
-
-  public resumeJob(jobId: string): IngestionJob {
-    const job = this.jobs.get(jobId);
-    if (!job) throw new Error('Job not found');
-    if (!job.pendingItems || job.pendingItems.length === 0) {
-      // Nothing left — return current status
-      return job;
-    }
-    return this.processJobQueue(jobId);
   }
 
   public getJob(jobId: string): IngestionJob | undefined {

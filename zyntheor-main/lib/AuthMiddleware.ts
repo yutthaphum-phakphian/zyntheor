@@ -7,7 +7,6 @@ import { Request, Response, NextFunction } from 'express';
 import crypto from 'crypto';
 import { SovereignIdentity, SovereignRole, TokenPayload } from './SovereignIdentity';
 import { AuditLedger } from './AuditLedger';
-import { TokenRevocation } from './TokenRevocation';
 
 /** UI-facing role labels mapped to SovereignIdentity roles */
 export type UiRole = 'User' | 'Developer' | 'Administrator';
@@ -118,25 +117,6 @@ export function requireAuth(minRole: SovereignRole = 'guest') {
     }
 
     const payload = verification.payload;
-
-    if (payload.jti && TokenRevocation.isRevoked(payload.jti)) {
-      AuditLedger.append('GOVERNANCE', 'RBAC_ACCESS_DENIED', {
-        reason: 'TOKEN_REVOKED',
-        jti: payload.jti,
-        sub: payload.sub,
-        path: req.path,
-        method: req.method,
-        correlationId,
-        timestamp
-      });
-      return res.status(401).json({
-        success: false,
-        error: 'Token has been revoked.',
-        code: 'TOKEN_REVOKED',
-        correlationId
-      });
-    }
-
 
     // Tenant isolation: if request declares a tenant, it must match token
     const requestedTenant =

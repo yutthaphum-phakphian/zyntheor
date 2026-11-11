@@ -18,6 +18,15 @@ import {
   Layers,
   Activity
 } from 'lucide-react';
+import {
+  ResponsiveContainer,
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  Tooltip,
+  CartesianGrid,
+} from 'recharts';
 
 interface SystemAuditLedgerProps {
   className?: string;
@@ -69,6 +78,23 @@ export const SystemAuditLedger: React.FC<SystemAuditLedgerProps> = ({ className 
       return true;
     });
   }, [records, roleFilter, searchQuery]);
+
+  const integrityTimelineData = useMemo(() => {
+    const sorted = [...records].sort((a, b) => a.index - b.index);
+    return sorted.map((rec) => {
+      const prefixNum = parseInt(rec.entry_hash.slice(0, 4), 16);
+      const hashVariation = Number.isFinite(prefixNum) ? Number(((prefixNum / 65535) * 100).toFixed(1)) : 0;
+      return {
+        block: `#${rec.index}`,
+        role: rec.role,
+        action: rec.action,
+        hashPrefix: rec.entry_hash.slice(0, 8),
+        hashVariation,
+        chainValid: integrity?.valid !== false ? 100 : 0,
+        timestamp: new Date(rec.timestamp).toLocaleTimeString(),
+      };
+    });
+  }, [records, integrity]);
 
   const roles = ['ALL', 'SYSTEM', 'PLANNER', 'CODER', 'REVIEWER', 'TESTER', 'EVOLVER', 'COMMERCIAL'];
 
@@ -135,6 +161,59 @@ export const SystemAuditLedger: React.FC<SystemAuditLedgerProps> = ({ className 
           accentColor="blue"
         />
       </div>
+
+      {/* Integrity Timeline (Recharts) */}
+      <VividCard
+        title="Integrity Timeline"
+        subtitle="Session-by-session SHA-256 hash variation and chain continuity across audit blocks"
+        gradientAccent="emerald"
+      >
+        {integrityTimelineData.length === 0 ? (
+          <div className="h-44 flex items-center justify-center text-xs text-slate-500">
+            No audit blocks available to plot integrity timeline.
+          </div>
+        ) : (
+          <div className="h-56 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={integrityTimelineData} margin={{ top: 10, right: 16, left: -16, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="hashVariationGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#10B981" stopOpacity={0.35} />
+                    <stop offset="95%" stopColor="#10B981" stopOpacity={0.02} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                <XAxis dataKey="block" tick={{ fontSize: 10, fill: '#64748b' }} />
+                <YAxis domain={[0, 100]} tick={{ fontSize: 10, fill: '#64748b' }} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: '#0f172a',
+                    borderColor: '#334155',
+                    borderRadius: '0.75rem',
+                    fontSize: '11px',
+                    color: '#f8fafc',
+                  }}
+                  formatter={(value: unknown, name: unknown) => [
+                    name === 'hashVariation' ? `${value ?? 0}% (SHA-256 entropy)` : `${value ?? 0}%`,
+                    name === 'hashVariation' ? 'Hash Variation' : 'Chain Validity',
+                  ]}
+                  labelFormatter={(label, payload) => {
+                    const item = payload?.[0]?.payload;
+                    return item ? `${label} · ${item.role} · ${item.hashPrefix}` : String(label);
+                  }}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="hashVariation"
+                  stroke="#10B981"
+                  strokeWidth={2}
+                  fill="url(#hashVariationGrad)"
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+        )}
+      </VividCard>
 
       {/* Main Filterable Ledger View */}
       <VividCard
