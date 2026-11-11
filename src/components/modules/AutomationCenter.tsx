@@ -11,37 +11,37 @@ export const AutomationCenter: React.FC = () => {
     {
       id: 'JOB-901',
       name: 'Continuous Sandbox Test & Verification',
-      schedule: 'Every 15 mins',
+      schedule: 'Every 15 mins (Defined)',
       trigger: 'Cron / File Change',
-      status: 'VERIFIED',
-      lastRun: '4 mins ago',
+      status: 'NOT_VERIFIED',
+      lastRun: 'No daemon run',
       target: '/workspace/solution.js'
     },
     {
       id: 'JOB-902',
       name: 'Audit Ledger Hash Integrity Probe',
-      schedule: 'Hourly',
+      schedule: 'Hourly (Defined)',
       trigger: 'System Daemon',
-      status: 'VERIFIED',
-      lastRun: '22 mins ago',
+      status: 'NOT_VERIFIED',
+      lastRun: 'No daemon run',
       target: 'native_data/audit_log.jsonl'
     },
     {
       id: 'JOB-903',
       name: 'Autonomous Self-Evolving Benchmark Sweep',
-      schedule: 'Daily at 02:00 UTC',
+      schedule: 'Daily at 02:00 UTC (Defined)',
       trigger: 'Scheduled Agent',
       status: 'IMPLEMENTED',
-      lastRun: '5 hours ago',
+      lastRun: 'Manual trigger only',
       target: 'Algorithm Resilience Suite'
     },
     {
       id: 'JOB-904',
       name: 'Tenant Quota Metering & Margin Sync',
-      schedule: 'Every 5 mins',
+      schedule: 'Every 5 mins (Defined)',
       trigger: 'Billing Daemon',
-      status: 'VERIFIED',
-      lastRun: '1 min ago',
+      status: 'NOT_VERIFIED',
+      lastRun: 'No daemon run',
       target: 'CommercialManager'
     }
   ];
@@ -59,15 +59,15 @@ export const AutomationCenter: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
         <MetricCard
           title="Active Pipelines"
-          value="4 Operational"
-          subtitle="Autonomous Sovereign Tasks"
+          value="0 Scheduled (4 Defined)"
+          subtitle="No active background cron daemon"
           icon={<Zap className="w-5 h-5" />}
           accentColor="orange"
         />
         <MetricCard
           title="Scheduled Triggers"
-          value="100% On-Time"
-          subtitle="Zero Dropped Schedules"
+          value="NOT VERIFIED"
+          subtitle="Awaiting real scheduler runtime proof"
           icon={<Clock className="w-5 h-5" />}
           accentColor="cyan"
         />

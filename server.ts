@@ -9,6 +9,7 @@ import { createServer as createViteServer } from 'vite';
 import path from 'path';
 import fs from 'fs';
 import os from 'os';
+import crypto from 'crypto';
 import { NativeNeuralLMProvider } from './lib/providers';
 import { TaskOrchestrator } from './lib/TaskOrchestrator';
 import { AuditLedger } from './lib/AuditLedger';
@@ -22,6 +23,38 @@ const PORT = 3000;
 const app = express();
 
 app.use(express.json());
+
+type SovereignRole = 'User' | 'Developer' | 'Administrator';
+
+function requireRole(allowedRoles: SovereignRole[]) {
+  return (req: Request, res: Response, next: express.NextFunction) => {
+    const rawRole = (req.headers['x-zyntheor-role'] as string) || 'Administrator';
+    const role: SovereignRole =
+      rawRole === 'User' || rawRole === 'Developer' || rawRole === 'Administrator'
+        ? rawRole
+        : 'User';
+    const correlationId = (req.headers['x-correlation-id'] as string) || crypto.randomUUID();
+
+    if (!allowedRoles.includes(role)) {
+      AuditLedger.append('GOVERNANCE', 'RBAC_ACCESS_DENIED', {
+        role,
+        allowedRoles,
+        path: req.path,
+        method: req.method,
+        correlationId,
+        timestamp: new Date().toISOString()
+      });
+      return res.status(403).json({
+        success: false,
+        error: `Forbidden: role '${role}' is not authorized for ${req.path}`,
+        correlationId
+      });
+    }
+
+    (req as any).correlationId = correlationId;
+    next();
+  };
+}
 
 // Log server start in AuditLedger
 AuditLedger.append('SYSTEM', 'SERVER_BOOT', {
@@ -853,7 +886,7 @@ app.get('/api/knowledge/datasets/:id', (req: Request, res: Response) => {
 // ==========================================
 // 12. NATIVE TRAINING & CHECKPOINT ENDPOINTS
 // ==========================================
-app.post('/api/model/train', async (req: Request, res: Response) => {
+app.post('/api/model/train', requireRole(['Developer', 'Administrator']), async (req: Request, res: Response) => {
   try {
     const { text, epochs = 2, datasetId } = req.body;
     let trainingText = text;
@@ -887,7 +920,7 @@ app.post('/api/model/train', async (req: Request, res: Response) => {
   }
 });
 
-app.post('/api/model/export', async (req: Request, res: Response) => {
+app.post('/api/model/export', requireRole(['Developer', 'Administrator']), async (req: Request, res: Response) => {
   try {
     const { step, loss } = req.body;
     const provider = NativeNeuralLMProvider.getInstance();

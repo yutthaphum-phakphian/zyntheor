@@ -98,6 +98,9 @@ export const KnowledgeHub: React.FC = () => {
   const [newTags, setNewTags] = useState('sovereign, manual');
   const [newProvenance, setNewProvenance] = useState('Internal First-Party Document');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [bulkFiles, setBulkFiles] = useState<Array<{ name: string; size: number; format: string; reliability: number; provenance: string; content: string; status: 'QUEUED' | 'PARSING' | 'VALIDATING' | 'INDEXING' | 'INDEXED' | 'FAILED'; error?: string }>>([]);
+  const [isBulkImporting, setIsBulkImporting] = useState(false);
+  const [isMetadataModalOpen, setIsMetadataModalOpen] = useState(false);
 
   // Document Viewing / Editing
   const [viewingDoc, setViewingDoc] = useState<KnowledgeDoc | null>(null);
@@ -1068,7 +1071,7 @@ export const KnowledgeHub: React.FC = () => {
                 </div>
                 <div className="font-bold text-xs text-[var(--app-text-primary)]">Model Weights</div>
                 <p className="text-[11px] text-[var(--app-text-secondary)] leading-relaxed">
-                  ค่าน้ำหนัก 33.7M Float32 parameters ที่ผ่านการฝึกด้วย Backpropagation จริงในระดับ Tensor
+                  ค่าน้ำหนักที่ผ่านการฝึกจริง 231,168 parameters (การฝึกครบ 33.9M ยังเป็นสถานะ PARTIAL)
                 </p>
                 <div className="text-[10px] font-mono text-[#FFB454]">model_checkpoint.pt</div>
               </div>
@@ -1085,6 +1088,191 @@ export const KnowledgeHub: React.FC = () => {
             </div>
           </div>
         </VividCard>
+      )}
+
+      {/* Bulk Knowledge Import Wizard */}
+      <VividCard
+        title={lang === 'th' ? 'นำเข้าคลังความรู้แบบกลุ่ม (Bulk Knowledge Import)' : 'Bulk Knowledge Import Wizard'}
+        subtitle="Drag-and-drop or batch select PDF, DOCX, Markdown, and source code with Validation & Provenance scoring"
+        gradientAccent="emerald"
+      >
+        <div className="space-y-4 text-xs">
+          <label className="block p-6 rounded-xl border-2 border-dashed border-[#24483D] bg-[#071B18] text-center cursor-pointer hover:border-[#10B981] transition-colors">
+            <input
+              type="file"
+              multiple
+              accept=".pdf,.docx,.md,.txt,.js,.ts,.tsx,.py,.json,.csv,.html,.xml"
+              className="hidden"
+              onChange={async (e) => {
+                const files = Array.from(e.target.files || []);
+                const parsed = await Promise.all(
+                  files.map(async (f) => {
+                    const ext = f.name.split('.').pop()?.toLowerCase() || 'txt';
+                    const text = await f.text().catch(() => '');
+                    return {
+                      name: f.name,
+                      size: f.size,
+                      format: ext,
+                      reliability: ext === 'md' || ext === 'ts' || ext === 'py' ? 0.95 : 0.8,
+                      provenance: 'BulkImport First-Party',
+                      content: text.slice(0, 8000),
+                      status: 'QUEUED' as const
+                    };
+                  })
+                );
+                setBulkFiles(parsed);
+              }}
+            />
+            <div className="font-bold text-[#F0F7F3]">
+              {lang === 'th' ? 'คลิกหรือลากไฟล์มาวางที่นี่เพื่อตรวจสอบและนำเข้า' : 'Click or drop files here for Validation & Provenance'}
+            </div>
+            <div className="text-[11px] text-[#A7BDB2] mt-1">
+              Supported: PDF, DOCX, Markdown, TXT, CSV, JSON, HTML, XML, Source Code
+            </div>
+          </label>
+
+          {bulkFiles.length > 0 && (
+            <div className="space-y-3">
+              <div className="text-[11px] font-bold text-[#10B981]">
+                Validation & Provenance ({bulkFiles.length} file(s) staged)
+              </div>
+              <div className="overflow-x-auto rounded-xl border border-[#24483D]">
+                <table className="w-full text-left text-[11px] font-mono">
+                  <thead className="bg-[#0D211E] text-[#A7BDB2] border-b border-[#24483D]">
+                    <tr>
+                      <th className="p-2.5">File</th>
+                      <th className="p-2.5">Format / Size</th>
+                      <th className="p-2.5">Reliability (0.1–1.0)</th>
+                      <th className="p-2.5">Source Provenance</th>
+                      <th className="p-2.5">Job State</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#24483D] bg-[#071B18]">
+                    {bulkFiles.map((bf, idx) => (
+                      <tr key={idx}>
+                        <td className="p-2.5 text-[#F0F7F3] font-semibold truncate max-w-[180px]">{bf.name}</td>
+                        <td className="p-2.5 text-[#A7BDB2]">{bf.format.toUpperCase()} · {bf.size} B</td>
+                        <td className="p-2.5">
+                          <input
+                            type="number"
+                            min="0.1"
+                            max="1.0"
+                            step="0.05"
+                            value={bf.reliability}
+                            onChange={(e) => {
+                              const val = Math.min(1, Math.max(0.1, parseFloat(e.target.value) || 0.5));
+                              setBulkFiles((prev) =>
+                                prev.map((item, i) => (i === idx ? { ...item, reliability: val } : item))
+                              );
+                            }}
+                            className="w-20 px-2 py-1 rounded bg-[#0D211E] border border-[#24483D] text-[#FFB454]"
+                          />
+                        </td>
+                        <td className="p-2.5">
+                          <input
+                            type="text"
+                            value={bf.provenance}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              setBulkFiles((prev) =>
+                                prev.map((item, i) => (i === idx ? { ...item, provenance: val } : item))
+                              );
+                            }}
+                            className="w-full px-2 py-1 rounded bg-[#0D211E] border border-[#24483D] text-[#F0F7F3]"
+                          />
+                        </td>
+                        <td className="p-2.5">
+                          <span
+                            className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                              bf.status === 'INDEXED'
+                                ? 'bg-emerald-500/20 text-emerald-300'
+                                : bf.status === 'FAILED'
+                                ? 'bg-rose-500/20 text-rose-300'
+                                : 'bg-amber-500/20 text-amber-300'
+                            }`}
+                          >
+                            {bf.status}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <button
+                type="button"
+                disabled={isBulkImporting}
+                onClick={() => setIsMetadataModalOpen(true)}
+                className="px-4 py-2 rounded-xl text-xs font-bold text-white vivid-gradient-brand cursor-pointer disabled:opacity-50"
+              >
+                {isBulkImporting ? 'Committing Chunks...' : 'Review & Confirm Metadata'}
+              </button>
+            </div>
+          )}
+        </div>
+      </VividCard>
+
+      {/* Mandatory Metadata Verification Modal */}
+      {isMetadataModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-lg rounded-2xl bg-[#0D211E] border border-[#24483D] shadow-2xl overflow-hidden">
+            <div className="px-5 py-4 border-b border-[#24483D] bg-[#102B25] flex items-center justify-between">
+              <h3 className="text-sm font-bold text-[#F0F7F3]">Metadata Verification</h3>
+              <span className="text-[10px] font-mono text-[#FFB454]">{bulkFiles.length} file(s)</span>
+            </div>
+            <div className="p-5 space-y-3 max-h-[60vh] overflow-y-auto text-xs font-mono">
+              {bulkFiles.map((bf, i) => (
+                <div key={i} className="p-3 rounded-xl bg-[#071B18] border border-[#24483D] space-y-1">
+                  <div className="text-[#F0F7F3] font-bold">{bf.name}</div>
+                  <div className="text-[#A7BDB2]">Provenance: {bf.provenance}</div>
+                  <div className="text-[#10B981]">Reliability: {(bf.reliability * 100).toFixed(0)}% · Timestamp: {new Date().toISOString()}</div>
+                </div>
+              ))}
+            </div>
+            <div className="px-5 py-3 border-t border-[#24483D] bg-[#102B25] flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setIsMetadataModalOpen(false)}
+                className="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-[#A7BDB2] cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  setIsMetadataModalOpen(false);
+                  setIsBulkImporting(true);
+                  for (let idx = 0; idx < bulkFiles.length; idx++) {
+                    const bf = bulkFiles[idx];
+                    setBulkFiles((prev) => prev.map((it, i) => (i === idx ? { ...it, status: 'INDEXING' } : it)));
+                    try {
+                      const res = await fetch('/api/knowledge/documents', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                          title: bf.name,
+                          content: bf.content || `Imported ${bf.name}`,
+                          format: bf.format,
+                          collection: 'BulkImport',
+                          provenance: `${bf.provenance} (Reliability ${(bf.reliability * 100).toFixed(0)}%)`
+                        })
+                      });
+                      setBulkFiles((prev) =>
+                        prev.map((it, i) => (i === idx ? { ...it, status: res.ok ? 'INDEXED' : 'FAILED' } : it))
+                      );
+                    } catch {
+                      setBulkFiles((prev) => prev.map((it, i) => (i === idx ? { ...it, status: 'FAILED' } : it)));
+                    }
+                  }
+                  setIsBulkImporting(false);
+                }}
+                className="px-4 py-1.5 rounded-lg text-xs font-bold text-white vivid-gradient-brand cursor-pointer"
+              >
+                Confirm Accuracy & Index
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

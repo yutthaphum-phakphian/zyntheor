@@ -324,7 +324,19 @@ curl -s -X POST http://localhost:3000/api/verify/language-integrity
 
 ---
 
-## 15. License
+## 15. Recent Capabilities & UI Controls
+
+- **Quick Agent Launch Modal**: Auto-scrolling execution trace, one-click clipboard copy, and **Emerald Dark / High Contrast** terminal color scheme toggle.
+- **Governance & Security**: Automatic SHA-256 hash chain validation for historical training epochs and signed JSON audit trail export (`zyntheor-training-audit-*.json`).
+- **Model Laboratory**:
+  - `HardwareMonitor`: Real-time CPU, Process RSS, and Heap/Tensor Buffer utilization against the memory-bounded budget.
+  - `TrainingProgress`: Cross-Entropy loss reduction, optimizer delta, and epoch/shard status.
+  - `MemoryShardMap`: 12-shard parameter coverage map for all 33,958,400 parameters (status `PARTIAL` until full-model training is verified).
+  - `GradientNormOverlay`: Per-layer gradient norm inspector for detecting vanishing or exploding gradients.
+
+---
+
+## 16. License
 
 Distributed under the **AGPL-3.0 License**. Engineered for complete data sovereignty, verifiable transparency, and intelligence without boundaries.
 

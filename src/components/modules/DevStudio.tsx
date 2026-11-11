@@ -680,7 +680,7 @@ export const DevStudio: React.FC = () => {
               <div className="p-0 bg-[#071B18] flex flex-col min-h-[460px]">
                 <div className="px-4 py-1.5 bg-[#0D211E] border-b border-[#24483D] text-[11px] font-mono text-[#A7BDB2] flex items-center justify-between">
                   <span>Target: /workspace/{selectedFile || 'solution.js'}</span>
-                  <span>{fileContent.split('\n').length} lines · {Buffer.byteLength(fileContent, 'utf8')} bytes</span>
+                  <span>{fileContent.split('\n').length} lines · {new TextEncoder().encode(fileContent).length} bytes</span>
                 </div>
                 <textarea
                   value={fileContent}

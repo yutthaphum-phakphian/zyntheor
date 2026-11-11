@@ -1,52 +1,53 @@
-// ZYNTHEOR Sovereign In-Memory LRU Cache with TTL
-class LRUCache {
-  constructor(capacity = 5, defaultTTLMs = 60000) {
-    this.capacity = capacity;
-    this.defaultTTLMs = defaultTTLMs;
-    this.cache = new Map();
-  }
+/**
+ * ZYNTHEOR Sovereign High-Performance Float64 Matrix Multiplication
+ * Validated typed-array implementation with dimension & finite-value assertions.
+ */
 
-  get(key) {
-    if (!this.cache.has(key)) return null;
-    const item = this.cache.get(key);
-    if (Date.now() > item.expiry) {
-      this.cache.delete(key);
-      return null;
+function assertValidMatrix(data, rows, cols, name) {
+  if (!(data instanceof Float64Array)) {
+    throw new TypeError(`${name} must be a Float64Array`);
+  }
+  if (!Number.isInteger(rows) || rows <= 0 || !Number.isInteger(cols) || cols <= 0) {
+    throw new RangeError(`${name} dimensions must be positive integers`);
+  }
+  if (data.length !== rows * cols) {
+    throw new RangeError(`${name} length ${data.length} does not match ${rows}x${cols}`);
+  }
+  for (let i = 0; i < data.length; i++) {
+    if (!Number.isFinite(data[i])) {
+      throw new RangeError(`${name}[${i}] is not finite`);
     }
-    // Refresh LRU order
-    this.cache.delete(key);
-    this.cache.set(key, item);
-    return item.value;
-  }
-
-  set(key, value, ttlMs = this.defaultTTLMs) {
-    if (this.cache.has(key)) {
-      this.cache.delete(key);
-    } else if (this.cache.size >= this.capacity) {
-      // Evict least recently used (first key in map)
-      const oldestKey = this.cache.keys().next().value;
-      this.cache.delete(oldestKey);
-    }
-    this.cache.set(key, {
-      value,
-      expiry: Date.now() + ttlMs
-    });
-    return true;
-  }
-
-  size() {
-    return this.cache.size;
   }
 }
 
-// Test Suite Execution
-const cache = new LRUCache(3);
-cache.set('token_a', { role: 'admin' });
-cache.set('token_b', { role: 'engineer' });
-cache.set('token_c', { role: 'auditor' });
-console.log('Size after 3 inserts:', cache.size());
-cache.get('token_a'); // Access token_a
-cache.set('token_d', { role: 'guest' }); // Should evict token_b
-console.log('token_b present:', cache.get('token_b') !== null);
-console.log('token_a present:', cache.get('token_a') !== null);
-console.log('SUCCESS: LRU Cache verified in sandbox.');
+function multiplyFloat64Matrices(A, rowsA, colsA, B, rowsB, colsB) {
+  assertValidMatrix(A, rowsA, colsA, 'MatrixA');
+  assertValidMatrix(B, rowsB, colsB, 'MatrixB');
+  if (colsA !== rowsB) {
+    throw new RangeError(`Dimension mismatch: colsA (${colsA}) !== rowsB (${rowsB})`);
+  }
+
+  const C = new Float64Array(rowsA * colsB);
+  // Cache-friendly i-k-j loop order
+  for (let i = 0; i < rowsA; i++) {
+    const rowOffsetA = i * colsA;
+    const rowOffsetC = i * colsB;
+    for (let k = 0; k < colsA; k++) {
+      const a_ik = A[rowOffsetA + k];
+      const rowOffsetB = k * colsB;
+      for (let j = 0; j < colsB; j++) {
+        C[rowOffsetC + j] += a_ik * B[rowOffsetB + j];
+      }
+    }
+  }
+  return C;
+}
+
+// Self-verification: 2x2 test
+const a = new Float64Array([1, 2, 3, 4]);
+const b = new Float64Array([5, 6, 7, 8]);
+const c = multiplyFloat64Matrices(a, 2, 2, b, 2, 2);
+if (c[0] !== 19 || c[3] !== 50) {
+  throw new Error(`Unexpected result: [${Array.from(c).join(', ')}]`);
+}
+console.log(JSON.stringify({ status: 'PASS', product_0_0: c[0], product_1_1: c[3] }));

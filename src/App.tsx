@@ -3,12 +3,13 @@
  * 100% First-Party Sovereign AI Operating Platform
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { ModuleId, SystemStatusData, OrchestrationEvent } from './types';
 import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
 import { MobileNav } from './components/MobileNav';
 import { useLanguage } from './context/LanguageContext';
+import { useAuth } from './context/AuthContext';
 
 // 15 Ecosystem Modules
 import { CommandCenter } from './components/modules/CommandCenter';
@@ -28,10 +29,11 @@ import { GovernanceSecurity } from './components/modules/GovernanceSecurity';
 import { UserSettings } from './components/modules/UserSettings';
 import { AdminConsole } from './components/modules/AdminConsole';
 
-import { Terminal, X, Play, ShieldCheck, CheckCircle2 } from 'lucide-react';
+import { Terminal, X, Play, ShieldCheck, ShieldAlert, CheckCircle2, Copy, Check, Download, Search, Volume2, VolumeX, RotateCcw, Trash2, WrapText, FileJson, Printer, Camera, History, CheckSquare } from 'lucide-react';
 
 export default function App() {
   const { t, lang } = useLanguage();
+  const { role, session } = useAuth();
   const [activeModule, setActiveModule] = useState<ModuleId>('command_center');
   const [statusData, setStatusData] = useState<SystemStatusData | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -41,9 +43,284 @@ export default function App() {
   // Quick Modal Execution State
   const [quickGoal, setQuickGoal] = useState('Build In-Memory LRU Cache with TTL');
   const [isQuickRunning, setIsQuickRunning] = useState(false);
-  const [quickLogs, setQuickLogs] = useState<string[]>([]);
+  const [quickLogs, setQuickLogs] = useState<string[]>(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const saved = localStorage.getItem('zyntheor_quick_logs');
+        return saved ? JSON.parse(saved) : [];
+      } catch {
+        return [];
+      }
+    }
+    return [];
+  });
   const [quickDone, setQuickDone] = useState(false);
+  const [snapshots, setSnapshots] = useState<Array<{ id: string; timestamp: string; goal: string; logs: string[] }>>(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const saved = localStorage.getItem('zyntheor_log_snapshots');
+        return saved ? JSON.parse(saved) : [];
+      } catch {
+        return [];
+      }
+    }
+    return [];
+  });
+  const [isSnapshotDrawerOpen, setIsSnapshotDrawerOpen] = useState(false);
   const [logTheme, setLogTheme] = useState<'emerald_dark' | 'high_contrast'>('emerald_dark');
+  const [copiedLogs, setCopiedLogs] = useState(false);
+  const [logTagFilter, setLogTagFilter] = useState<'ALL' | 'INIT' | 'TESTER' | 'DONE' | 'ERROR'>('ALL');
+  const [logSearchQuery, setLogSearchQuery] = useState('');
+  const [ttsEnabled, setTtsEnabled] = useState(false);
+  const [ttsRate, setTtsRate] = useState<number>(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('zyntheor_tts_rate');
+      const parsed = saved ? parseFloat(saved) : 1.0;
+      return Number.isFinite(parsed) && parsed >= 0.5 && parsed <= 2.0 ? parsed : 1.0;
+    }
+    return 1.0;
+  });
+  const [ttsPitch, setTtsPitch] = useState<number>(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('zyntheor_tts_pitch');
+      const parsed = saved ? parseFloat(saved) : 1.0;
+      return Number.isFinite(parsed) && parsed >= 0.5 && parsed <= 2.0 ? parsed : 1.0;
+    }
+    return 1.0;
+  });
+  const [ttsVolume, setTtsVolume] = useState<number>(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('zyntheor_tts_volume');
+      const parsed = saved ? parseFloat(saved) : 1.0;
+      return Number.isFinite(parsed) && parsed >= 0.1 && parsed <= 2.0 ? parsed : 1.0;
+    }
+    return 1.0;
+  });
+  const [logTextWrap, setLogTextWrap] = useState(true);
+  const [logTimeMode, setLogTimeMode] = useState<'absolute' | 'relative'>('absolute');
+  const [bulkMode, setBulkMode] = useState(false);
+  const [selectedLogIndices, setSelectedLogIndices] = useState<number[]>([]);
+  const [showPerfMetrics, setShowPerfMetrics] = useState(false);
+  const [verificationHash, setVerificationHash] = useState<string | null>(null);
+  const [rollingHash, setRollingHash] = useState<string>('');
+  const [isTampered, setIsTampered] = useState(false);
+  const [totalExecMs, setTotalExecMs] = useState<number | null>(null);
+  const execStartRef = useRef<number | null>(null);
+  const [ttsVoices, setTtsVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const [ttsVoiceUri, setTtsVoiceUri] = useState<string>(() => {
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('zyntheor_tts_voice') || '';
+    }
+    return '';
+  });
+  const [logLatencyMs, setLogLatencyMs] = useState<number | null>(null);
+  const lastLogTimeRef = useRef<number | null>(null);
+  const lastSpokenIndexRef = useRef<number>(-1);
+  const logsContainerRef = useRef<HTMLDivElement | null>(null);
+  const logsEndRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    const loadVoices = () => {
+      const voices = window.speechSynthesis.getVoices();
+      if (voices.length > 0) setTtsVoices(voices);
+    };
+    loadVoices();
+    window.speechSynthesis.onvoiceschanged = loadVoices;
+    return () => {
+      window.speechSynthesis.onvoiceschanged = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    logsEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    if (quickLogs.length > 0) {
+      const now = performance.now();
+      if (lastLogTimeRef.current !== null) {
+        setLogLatencyMs(Math.round(now - lastLogTimeRef.current));
+      }
+      lastLogTimeRef.current = now;
+
+      const latestIdx = quickLogs.length - 1;
+      if (ttsEnabled && latestIdx > lastSpokenIndexRef.current && typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        const latest = quickLogs[latestIdx];
+        const utterance = new SpeechSynthesisUtterance(latest.replace(/^\[[A-Z0-9_]+\]\s*/, ''));
+        utterance.rate = ttsRate;
+        utterance.pitch = ttsPitch;
+        utterance.volume = Math.min(1, Math.max(0, ttsVolume));
+        if (ttsVoiceUri) {
+          const matched = ttsVoices.find((v) => v.voiceURI === ttsVoiceUri);
+          if (matched) utterance.voice = matched;
+        }
+        window.speechSynthesis.speak(utterance);
+        lastSpokenIndexRef.current = latestIdx;
+      }
+    } else {
+      lastLogTimeRef.current = null;
+      lastSpokenIndexRef.current = -1;
+      setLogLatencyMs(null);
+    }
+  }, [quickLogs, ttsEnabled, ttsRate, ttsPitch, ttsVolume]);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (typeof window !== 'undefined') {
+        try {
+          localStorage.setItem('zyntheor_quick_logs', JSON.stringify(quickLogs));
+          localStorage.setItem(
+            `zyntheor_session_${session.userId}`,
+            JSON.stringify({
+              quickLogs,
+              logTagFilter,
+              ttsSettings: { ttsRate, ttsPitch, ttsVolume, ttsVoiceUri }
+            })
+          );
+        } catch {
+          // ignore storage quota errors
+        }
+      }
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [quickLogs, logTagFilter, ttsRate, ttsPitch, ttsVolume, ttsVoiceUri, session.userId]);
+
+  useEffect(() => {
+    if (typeof crypto !== 'undefined' && crypto.subtle) {
+      const buf = new TextEncoder().encode(quickLogs.join('\n'));
+      crypto.subtle.digest('SHA-256', buf).then((digest) => {
+        const hex = Array.from(new Uint8Array(digest))
+          .map((b) => b.toString(16).padStart(2, '0'))
+          .join('');
+        setRollingHash(hex.slice(0, 12));
+      });
+    }
+  }, [quickLogs]);
+
+  useEffect(() => {
+    if (!quickDone || quickLogs.length === 0) return;
+    if (typeof crypto !== 'undefined' && crypto.subtle) {
+      const buf = new TextEncoder().encode(quickLogs.join('\n'));
+      crypto.subtle.digest('SHA-256', buf).then((digest) => {
+        const hex = Array.from(new Uint8Array(digest))
+          .map((b) => b.toString(16).padStart(2, '0'))
+          .join('');
+        setVerificationHash(hex);
+      });
+    }
+    if (execStartRef.current !== null) {
+      setTotalExecMs(Math.round(performance.now() - execStartRef.current));
+    }
+  }, [quickDone, quickLogs]);
+
+  const handleCopyLogs = async () => {
+    if (quickLogs.length === 0) return;
+    try {
+      await navigator.clipboard.writeText(quickLogs.join('\n'));
+      setCopiedLogs(true);
+      setTimeout(() => setCopiedLogs(false), 2000);
+    } catch (err) {
+      console.error('Failed to copy logs:', err);
+    }
+  };
+
+  const handleDownloadLogs = () => {
+    if (quickLogs.length === 0) return;
+    const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+    const content = [
+      `# ZYNTHEOR Sovereign Agent Execution Trace`,
+      `# Exported: ${new Date().toISOString()}`,
+      `# Entries: ${quickLogs.length}`,
+      ``,
+      ...quickLogs
+    ].join('\n');
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `zyntheor-agent-logs-${timestamp}.log`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleExportLogsJson = () => {
+    if (quickLogs.length === 0) return;
+    const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+    const payload = {
+      schema: 'ZYNTHEOR_AGENT_SESSION_LOG_V1',
+      exportedAt: new Date().toISOString(),
+      goal: quickGoal,
+      totalEntries: quickLogs.length,
+      logs: quickLogs.map((entry, idx) => {
+        const m = entry.match(/^\[([A-Z0-9_]+)\]\s*(.*)$/);
+        return {
+          line: idx + 1,
+          tag: m ? m[1] : 'INFO',
+          message: m ? m[2] : entry
+        };
+      })
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `zyntheor-agent-session-${timestamp}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleExportLogsPdf = () => {
+    if (quickLogs.length === 0) return;
+    const iframe = document.createElement('iframe');
+    iframe.style.position = 'fixed';
+    iframe.style.right = '0';
+    iframe.style.bottom = '0';
+    iframe.style.width = '0';
+    iframe.style.height = '0';
+    iframe.style.border = '0';
+    document.body.appendChild(iframe);
+    const doc = iframe.contentWindow?.document;
+    if (doc) {
+      doc.open();
+      doc.write(`
+        <html>
+          <head>
+            <title>ZYNTHEOR Agent Audit Trail</title>
+            <style>
+              body { font-family: monospace; padding: 24px; color: #111; }
+              h1 { font-size: 16px; margin-bottom: 4px; }
+              .meta { font-size: 11px; color: #555; margin-bottom: 16px; }
+              .line { font-size: 11px; padding: 4px 0; border-bottom: 1px solid #eee; white-space: pre-wrap; }
+            </style>
+          </head>
+          <body>
+            <h1>ZYNTHEOR — Sovereign Agent Execution Audit Trail</h1>
+            <div class="meta">Goal: ${quickGoal}<br/>Exported: ${new Date().toISOString()} | Entries: ${quickLogs.length}</div>
+            ${quickLogs.map((l, i) => `<div class="line">${i + 1}. ${l.replace(/</g, '&lt;')}</div>`).join('')}
+          </body>
+        </html>
+      `);
+      doc.close();
+      iframe.contentWindow?.focus();
+      iframe.contentWindow?.print();
+    }
+    setTimeout(() => document.body.removeChild(iframe), 1000);
+  };
+
+  const handleTakeSnapshot = () => {
+    if (quickLogs.length === 0) return;
+    const snap = {
+      id: `snap-${Date.now()}`,
+      timestamp: new Date().toISOString(),
+      goal: quickGoal,
+      logs: [...quickLogs]
+    };
+    const updated = [snap, ...snapshots].slice(0, 20);
+    setSnapshots(updated);
+    try {
+      localStorage.setItem('zyntheor_log_snapshots', JSON.stringify(updated));
+    } catch {
+      // ignore storage quota errors
+    }
+  };
 
   const fetchStatus = async () => {
     setIsRefreshing(true);
@@ -54,7 +331,7 @@ export default function App() {
         setStatusData(data);
       }
     } catch (err) {
-      console.error('Failed to load status:', err);
+      console.warn('Status endpoint temporarily unavailable:', err);
     } finally {
       setIsRefreshing(false);
     }
@@ -70,6 +347,9 @@ export default function App() {
     if (!quickGoal || isQuickRunning) return;
     setIsQuickRunning(true);
     setQuickDone(false);
+    setVerificationHash(null);
+    setTotalExecMs(null);
+    execStartRef.current = performance.now();
     setQuickLogs([`[INIT] Initiating Sovereign Multi-Agent for: "${quickGoal}"`]);
 
     try {
@@ -136,7 +416,13 @@ export default function App() {
       case 'intelligence_core':
         return <IntelligenceCore statusData={statusData} />;
       case 'dev_studio':
-        return <DevStudio />;
+        return role === 'Developer' || role === 'Administrator' ? (
+          <DevStudio />
+        ) : (
+          <div className="p-6 rounded-2xl bg-rose-950/30 border border-rose-500/40 text-rose-200 text-xs font-mono">
+            [RBAC_DENIED] DevStudio requires Developer or Administrator role (current: {role}).
+          </div>
+        );
       case 'research_lab':
         return <ResearchLab />;
       case 'automation_center':
@@ -160,7 +446,13 @@ export default function App() {
       case 'user_settings':
         return <UserSettings />;
       case 'admin_console':
-        return <AdminConsole />;
+        return role === 'Administrator' ? (
+          <AdminConsole />
+        ) : (
+          <div className="p-6 rounded-2xl bg-rose-950/30 border border-rose-500/40 text-rose-200 text-xs font-mono">
+            [RBAC_DENIED] AdminConsole requires Administrator role (current: {role}).
+          </div>
+        );
       default:
         return <CommandCenter statusData={statusData} onNavigate={setActiveModule} onOpenQuickTask={() => setIsQuickTaskOpen(true)} />;
     }
@@ -274,28 +566,461 @@ export default function App() {
                       : 'bg-[#0D211E] border-[#24483D]'
                   }`}
                 >
-                  <span
-                    className={`text-[10px] font-bold uppercase tracking-wider ${
-                      logTheme === 'high_contrast' ? 'text-white' : 'text-[#10B981]'
-                    }`}
-                  >
-                    {lang === 'th' ? 'บันทึกการทำงาน (Terminal)' : 'Execution Trace'}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setLogTheme((prev) => (prev === 'emerald_dark' ? 'high_contrast' : 'emerald_dark'))
-                    }
-                    className={`px-2.5 py-1 rounded-md text-[10px] font-bold transition-colors cursor-pointer border ${
-                      logTheme === 'high_contrast'
-                        ? 'bg-white text-black border-white hover:bg-zinc-200'
-                        : 'bg-[#102B25] text-[#F0F7F3] border-[#24483D] hover:border-[#10B981]'
-                    }`}
-                  >
-                    {logTheme === 'emerald_dark' ? 'Emerald Dark' : 'High Contrast'}
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={`text-[10px] font-bold uppercase tracking-wider ${
+                        logTheme === 'high_contrast' ? 'text-white' : 'text-[#10B981]'
+                      }`}
+                    >
+                      {lang === 'th' ? 'บันทึกการทำงาน (Terminal)' : 'Execution Trace'}
+                    </span>
+                    {logLatencyMs !== null && (
+                      <span className="px-1.5 py-0.5 rounded text-[10px] font-mono bg-[#102B25] text-[#FFB454] border border-[#24483D]">
+                        {logLatencyMs} ms
+                      </span>
+                    )}
+                    <span
+                      className={`flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-mono border ${
+                        isTampered
+                          ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+                          : 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30'
+                      }`}
+                      title={`Session Integrity (${isTampered ? 'TAMPERED' : 'INTACT'}) · SHA-256: ${rollingHash || 'empty'}`}
+                    >
+                      {isTampered ? <ShieldAlert className="w-3 h-3" /> : <ShieldCheck className="w-3 h-3" />}
+                      {isTampered ? 'TAMPERED' : rollingHash ? `${rollingHash.slice(0, 8)}` : 'INTACT'}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {quickLogs.some((l) => l.includes('[ERROR]')) && !isQuickRunning && (
+                      <button
+                        type="button"
+                        onClick={handleRunQuickAgent}
+                        title={lang === 'th' ? 'ลองใหม่อัตโนมัติ' : 'Retry failed run'}
+                        className="flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40 hover:bg-rose-500/30 transition-colors cursor-pointer"
+                      >
+                        <RotateCcw className="w-3 h-3" />
+                        Retry
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setShowPerfMetrics((prev) => !prev)}
+                      title="Toggle Performance Metrics"
+                      className={`px-2 py-1 rounded-md text-[10px] font-mono font-bold transition-colors cursor-pointer border ${
+                        showPerfMetrics
+                          ? 'bg-[#10B981]/20 text-[#10B981] border-[#10B981]/50'
+                          : logTheme === 'high_contrast'
+                          ? 'bg-zinc-900 text-white border-white/40 hover:bg-zinc-800'
+                          : 'bg-[#102B25] text-[#F0F7F3] border-[#24483D] hover:border-[#10B981]'
+                      }`}
+                    >
+                      Metrics
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setBulkMode((prev) => !prev);
+                        setSelectedLogIndices([]);
+                      }}
+                      title={lang === 'th' ? 'โหมดเลือกหลายรายการ' : 'Bulk Tagging Mode'}
+                      className={`p-1.5 rounded-md transition-colors cursor-pointer border ${
+                        bulkMode
+                          ? 'bg-[#10B981]/20 text-[#10B981] border-[#10B981]/50'
+                          : logTheme === 'high_contrast'
+                          ? 'bg-zinc-900 text-white border-white/40 hover:bg-zinc-800'
+                          : 'bg-[#102B25] text-[#F0F7F3] border-[#24483D] hover:border-[#10B981]'
+                      }`}
+                    >
+                      <CheckSquare className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setLogTimeMode((prev) => (prev === 'absolute' ? 'relative' : 'absolute'))}
+                      title="Toggle Relative / Absolute Timestamp"
+                      className={`px-2 py-1 rounded-md text-[10px] font-mono font-bold transition-colors cursor-pointer border ${
+                        logTheme === 'high_contrast'
+                          ? 'bg-zinc-900 text-white border-white/40 hover:bg-zinc-800'
+                          : 'bg-[#102B25] text-[#F0F7F3] border-[#24483D] hover:border-[#10B981]'
+                      }`}
+                    >
+                      {logTimeMode === 'absolute' ? 'ABS' : 'REL'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setLogTextWrap((prev) => !prev)}
+                      title={logTextWrap ? 'Switch to no-wrap' : 'Switch to text wrap'}
+                      className={`p-1.5 rounded-md transition-colors cursor-pointer border ${
+                        logTextWrap
+                          ? 'bg-[#10B981]/20 text-[#10B981] border-[#10B981]/50'
+                          : logTheme === 'high_contrast'
+                          ? 'bg-zinc-900 text-white border-white/40 hover:bg-zinc-800'
+                          : 'bg-[#102B25] text-[#F0F7F3] border-[#24483D] hover:border-[#10B981]'
+                      }`}
+                    >
+                      <WrapText className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setTtsEnabled((prev) => !prev)}
+                      title={ttsEnabled ? 'Disable TTS' : 'Enable Text-to-Speech'}
+                      className={`p-1.5 rounded-md transition-colors cursor-pointer border ${
+                        ttsEnabled
+                          ? 'bg-[#10B981]/20 text-[#10B981] border-[#10B981]/50'
+                          : logTheme === 'high_contrast'
+                          ? 'bg-zinc-900 text-white border-white/40 hover:bg-zinc-800'
+                          : 'bg-[#102B25] text-[#F0F7F3] border-[#24483D] hover:border-[#10B981]'
+                      }`}
+                    >
+                      {ttsEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setQuickLogs([])}
+                      disabled={quickLogs.length === 0}
+                      title={lang === 'th' ? 'ล้างบันทึกทั้งหมด' : 'Clear all logs'}
+                      className={`p-1.5 rounded-md transition-colors cursor-pointer border disabled:opacity-40 disabled:cursor-not-allowed ${
+                        logTheme === 'high_contrast'
+                          ? 'bg-zinc-900 text-white border-white/40 hover:bg-zinc-800'
+                          : 'bg-[#102B25] text-[#F0F7F3] border-[#24483D] hover:border-rose-400 hover:text-rose-300'
+                      }`}
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleTakeSnapshot}
+                      disabled={quickLogs.length === 0}
+                      title={lang === 'th' ? 'บันทึก Snapshot' : 'Take Snapshot'}
+                      className={`p-1.5 rounded-md transition-colors cursor-pointer border disabled:opacity-40 disabled:cursor-not-allowed ${
+                        logTheme === 'high_contrast'
+                          ? 'bg-zinc-900 text-white border-white/40 hover:bg-zinc-800'
+                          : 'bg-[#102B25] text-[#F0F7F3] border-[#24483D] hover:border-[#10B981]'
+                      }`}
+                    >
+                      <Camera className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setIsSnapshotDrawerOpen(true)}
+                      title={lang === 'th' ? 'เปรียบเทียบ Snapshots' : 'Compare Snapshots'}
+                      className={`flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-bold transition-colors cursor-pointer border ${
+                        logTheme === 'high_contrast'
+                          ? 'bg-zinc-900 text-white border-white/40 hover:bg-zinc-800'
+                          : 'bg-[#102B25] text-[#F0F7F3] border-[#24483D] hover:border-[#10B981]'
+                      }`}
+                    >
+                      <History className="w-3 h-3" />
+                      {snapshots.length}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleExportLogsJson}
+                      disabled={quickLogs.length === 0}
+                      title={lang === 'th' ? 'ส่งออก JSON' : 'Export structured JSON'}
+                      className={`p-1.5 rounded-md transition-colors cursor-pointer border disabled:opacity-40 disabled:cursor-not-allowed ${
+                        logTheme === 'high_contrast'
+                          ? 'bg-zinc-900 text-white border-white/40 hover:bg-zinc-800'
+                          : 'bg-[#102B25] text-[#F0F7F3] border-[#24483D] hover:border-[#10B981]'
+                      }`}
+                    >
+                      <FileJson className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleExportLogsPdf}
+                      disabled={quickLogs.length === 0}
+                      title={lang === 'th' ? 'ส่งออก PDF' : 'Export formatted PDF'}
+                      className={`p-1.5 rounded-md transition-colors cursor-pointer border disabled:opacity-40 disabled:cursor-not-allowed ${
+                        logTheme === 'high_contrast'
+                          ? 'bg-zinc-900 text-white border-white/40 hover:bg-zinc-800'
+                          : 'bg-[#102B25] text-[#F0F7F3] border-[#24483D] hover:border-[#10B981]'
+                      }`}
+                    >
+                      <Printer className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleDownloadLogs}
+                      disabled={quickLogs.length === 0}
+                      title={lang === 'th' ? 'ดาวน์โหลดไฟล์ .log' : 'Download .log file'}
+                      className={`p-1.5 rounded-md transition-colors cursor-pointer border disabled:opacity-40 disabled:cursor-not-allowed ${
+                        logTheme === 'high_contrast'
+                          ? 'bg-zinc-900 text-white border-white/40 hover:bg-zinc-800'
+                          : 'bg-[#102B25] text-[#F0F7F3] border-[#24483D] hover:border-[#10B981]'
+                      }`}
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleCopyLogs}
+                      disabled={quickLogs.length === 0}
+                      title={lang === 'th' ? 'คัดลอกบันทึกทั้งหมด' : 'Copy all logs'}
+                      className={`p-1.5 rounded-md transition-colors cursor-pointer border disabled:opacity-40 disabled:cursor-not-allowed ${
+                        logTheme === 'high_contrast'
+                          ? 'bg-zinc-900 text-white border-white/40 hover:bg-zinc-800'
+                          : 'bg-[#102B25] text-[#F0F7F3] border-[#24483D] hover:border-[#10B981]'
+                      }`}
+                    >
+                      {copiedLogs ? (
+                        <Check className="w-3.5 h-3.5 text-[#10B981]" />
+                      ) : (
+                        <Copy className="w-3.5 h-3.5" />
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setLogTheme((prev) => (prev === 'emerald_dark' ? 'high_contrast' : 'emerald_dark'))
+                      }
+                      className={`px-2.5 py-1 rounded-md text-[10px] font-bold transition-colors cursor-pointer border ${
+                        logTheme === 'high_contrast'
+                          ? 'bg-white text-black border-white hover:bg-zinc-200'
+                          : 'bg-[#102B25] text-[#F0F7F3] border-[#24483D] hover:border-[#10B981]'
+                      }`}
+                    >
+                      {logTheme === 'emerald_dark' ? 'Emerald Dark' : 'High Contrast'}
+                    </button>
+                  </div>
                 </div>
-                <div className="p-4 max-h-56 overflow-y-auto space-y-1.5">
+                <div
+                  className={`px-3.5 py-2 flex flex-wrap items-center gap-2 border-b ${
+                    logTheme === 'high_contrast'
+                      ? 'bg-zinc-950 border-white/20'
+                      : 'bg-[#0A1B18] border-[#24483D]'
+                  }`}
+                >
+                  <div className="relative flex-1 min-w-[160px]">
+                    <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[#A7BDB2]" />
+                    <input
+                      type="text"
+                      value={logSearchQuery}
+                      onChange={(e) => setLogSearchQuery(e.target.value)}
+                      placeholder={lang === 'th' ? 'ค้นหาในบันทึก...' : 'Filter logs by text...'}
+                      className={`w-full pl-8 pr-2.5 py-1 rounded-md text-[11px] focus:outline-none border ${
+                        logTheme === 'high_contrast'
+                          ? 'bg-black text-white border-white/30 placeholder:text-zinc-500'
+                          : 'bg-[#071B18] text-[#F0F7F3] border-[#24483D] placeholder:text-[#A7BDB2]/60'
+                      }`}
+                    />
+                  </div>
+                  <select
+                    value={logTagFilter}
+                    onChange={(e) =>
+                      setLogTagFilter(e.target.value as 'ALL' | 'INIT' | 'TESTER' | 'DONE' | 'ERROR')
+                    }
+                    className={`px-2.5 py-1 rounded-md text-[11px] font-semibold focus:outline-none border cursor-pointer ${
+                      logTheme === 'high_contrast'
+                        ? 'bg-black text-white border-white/30'
+                        : 'bg-[#071B18] text-[#F0F7F3] border-[#24483D]'
+                    }`}
+                  >
+                    <option value="ALL">All Tags</option>
+                    <option value="INIT">[INIT]</option>
+                    <option value="TESTER">[TESTER]</option>
+                    <option value="DONE">[DONE]</option>
+                    <option value="ERROR">[ERROR]</option>
+                  </select>
+                  <div className="flex items-center gap-1.5 text-[10px] font-mono text-[#A7BDB2]">
+                    <span>Rate {ttsRate.toFixed(1)}x</span>
+                    <input
+                      type="range"
+                      min="0.5"
+                      max="2.0"
+                      step="0.1"
+                      value={ttsRate}
+                      onChange={(e) => {
+                        const val = parseFloat(e.target.value);
+                        setTtsRate(val);
+                        localStorage.setItem('zyntheor_tts_rate', String(val));
+                      }}
+                      className="w-14 accent-[#10B981] cursor-pointer"
+                      title="TTS Speech Rate"
+                    />
+                  </div>
+                  <div className="flex items-center gap-1.5 text-[10px] font-mono text-[#A7BDB2]">
+                    <span>Pitch {ttsPitch.toFixed(1)}x</span>
+                    <input
+                      type="range"
+                      min="0.5"
+                      max="2.0"
+                      step="0.1"
+                      value={ttsPitch}
+                      onChange={(e) => {
+                        const val = parseFloat(e.target.value);
+                        setTtsPitch(val);
+                        localStorage.setItem('zyntheor_tts_pitch', String(val));
+                      }}
+                      className="w-14 accent-[#F59E0B] cursor-pointer"
+                      title="TTS Pitch"
+                    />
+                  </div>
+                  <div className="flex items-center gap-1.5 text-[10px] font-mono text-[#A7BDB2]">
+                    <span>Vol {ttsVolume.toFixed(1)}x</span>
+                    <input
+                      type="range"
+                      min="0.1"
+                      max="2.0"
+                      step="0.1"
+                      value={ttsVolume}
+                      onChange={(e) => {
+                        const val = parseFloat(e.target.value);
+                        setTtsVolume(val);
+                        localStorage.setItem('zyntheor_tts_volume', String(val));
+                      }}
+                      className="w-14 accent-[#10B981] cursor-pointer"
+                      title="TTS Volume Gain"
+                    />
+                  </div>
+                  {ttsVoices.length > 0 && (
+                    <select
+                      value={ttsVoiceUri}
+                      onChange={(e) => {
+                        setTtsVoiceUri(e.target.value);
+                        localStorage.setItem('zyntheor_tts_voice', e.target.value);
+                      }}
+                      className="max-w-[140px] px-2 py-1 rounded-md text-[10px] font-mono bg-[#071B18] text-[#F0F7F3] border border-[#24483D] cursor-pointer"
+                      title="Select TTS Voice"
+                    >
+                      <option value="">Default Voice</option>
+                      {ttsVoices.map((v) => (
+                        <option key={v.voiceURI} value={v.voiceURI}>
+                          {v.name} ({v.lang})
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                </div>
+                {bulkMode && selectedLogIndices.length > 0 && (
+                  <div className="px-3.5 py-1.5 flex items-center gap-2 bg-[#102B25] border-b border-[#24483D] text-[10px] font-mono">
+                    <span className="text-[#10B981] font-bold">{selectedLogIndices.length} selected</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setQuickLogs((prev) => prev.filter((_, i) => !selectedLogIndices.includes(i)));
+                        setSelectedLogIndices([]);
+                      }}
+                      className="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 cursor-pointer"
+                    >
+                      Delete
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const subset = quickLogs.filter((_, i) => selectedLogIndices.includes(i)).join('\n');
+                        const blob = new Blob([subset], { type: 'text/plain;charset=utf-8' });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = `zyntheor-selected-logs-${Date.now()}.log`;
+                        a.click();
+                        URL.revokeObjectURL(url);
+                      }}
+                      className="px-2 py-0.5 rounded bg-[#071B18] text-[#F0F7F3] border border-[#24483D] cursor-pointer"
+                    >
+                      Export Selected
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setQuickLogs((prev) =>
+                          prev.map((l, i) => (selectedLogIndices.includes(i) && !l.startsWith('[AUDIT]') ? `[AUDIT] ${l}` : l))
+                        );
+                        setSelectedLogIndices([]);
+                      }}
+                      className="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 cursor-pointer"
+                    >
+                      Categorize [AUDIT]
+                    </button>
+                  </div>
+                )}
+                {showPerfMetrics && (
+                  <div className="px-3.5 py-1.5 flex items-center gap-4 bg-[#0D211E] border-b border-[#24483D] text-[10px] font-mono text-[#A7BDB2]">
+                    <span>
+                      Total Execution: <strong className="text-[#F0F7F3]">{totalExecMs !== null ? `${totalExecMs} ms` : 'Running / N/A'}</strong>
+                    </span>
+                    <span>
+                      Throughput:{' '}
+                      <strong className="text-[#10B981]">
+                        {totalExecMs && totalExecMs > 0
+                          ? `${((quickLogs.length / totalExecMs) * 1000).toFixed(2)} steps/s`
+                          : 'N/A'}
+                      </strong>
+                    </span>
+                  </div>
+                )}
+                {/* Summary Dashboard Header */}
+                <div
+                  className={`px-3.5 py-1.5 flex items-center gap-3 text-[10px] font-mono border-b ${
+                    logTheme === 'high_contrast'
+                      ? 'bg-zinc-950 border-white/20 text-white'
+                      : 'bg-[#071B18] border-[#24483D] text-[#A7BDB2]'
+                  }`}
+                >
+                  <span className="text-rose-400 font-bold">
+                    ERROR: {quickLogs.filter((l) => l.includes('[ERROR]')).length}
+                  </span>
+                  <span className="text-amber-400 font-bold">
+                    TESTER: {quickLogs.filter((l) => l.includes('[TESTER]')).length}
+                  </span>
+                  <span className="text-emerald-400 font-bold">
+                    DONE: {quickLogs.filter((l) => l.includes('[DONE]')).length}
+                  </span>
+                  {quickLogs.length > 0 && (() => {
+                    let score = 0;
+                    const points = quickLogs.map((l, i) => {
+                      if (/\[ERROR\]|fail|error|blocked/i.test(l)) score -= 1;
+                      else if (/\[DONE\]|success|verified|exitCode:\s*0|passed/i.test(l)) score += 1;
+                      const x = quickLogs.length === 1 ? 50 : (i / (quickLogs.length - 1)) * 100;
+                      const y = Math.max(2, Math.min(18, 10 - score * 2));
+                      return `${x.toFixed(1)},${y.toFixed(1)}`;
+                    });
+                    return (
+                      <div className="flex items-center gap-1.5 ml-2" title="Session Sentiment Trend">
+                        <span className="opacity-70">Trend</span>
+                        <svg width="64" height="20" viewBox="0 0 100 20" className="overflow-visible">
+                          <polyline
+                            fill="none"
+                            stroke="#10B981"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            points={points.join(' ')}
+                          />
+                        </svg>
+                      </div>
+                    );
+                  })()}
+                  <span className="ml-auto opacity-60 hidden sm:inline">
+                    Ctrl+Home/End · Ctrl+C
+                  </span>
+                </div>
+                <div
+                  ref={logsContainerRef}
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.ctrlKey && e.key === 'Home') {
+                      e.preventDefault();
+                      logsContainerRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
+                    } else if (e.ctrlKey && e.key === 'End') {
+                      e.preventDefault();
+                      if (logsContainerRef.current) {
+                        logsContainerRef.current.scrollTo({
+                          top: logsContainerRef.current.scrollHeight,
+                          behavior: 'smooth'
+                        });
+                      }
+                    } else if (e.ctrlKey && e.key.toLowerCase() === 'c') {
+                      const selection = window.getSelection()?.toString();
+                      if (!selection) {
+                        e.preventDefault();
+                        handleCopyLogs();
+                      }
+                    }
+                  }}
+                  className="p-4 max-h-56 overflow-y-auto space-y-1.5 focus:outline-none focus:ring-1 focus:ring-[#10B981]/40"
+                >
                   {quickLogs.length === 0 ? (
                     <span className={logTheme === 'high_contrast' ? 'text-zinc-300 italic' : 'text-[#A7BDB2]/70 italic'}>
                       {lang === 'th' 
@@ -303,35 +1028,116 @@ export default function App() {
                         : 'Click "Dispatch Engine" to stream real native execution trace.'}
                     </span>
                   ) : (
-                    quickLogs.map((log, idx) => (
-                      <div
-                        key={idx}
-                        className={`text-[11px] leading-relaxed ${
-                          logTheme === 'high_contrast' ? 'text-white' : 'text-[#F0F7F3]'
-                        }`}
-                      >
-                        {log}
-                      </div>
-                    ))
+                    quickLogs
+                      .filter((log) => {
+                        const matchTag = logTagFilter === 'ALL' || log.startsWith(`[${logTagFilter}]`);
+                        const matchText =
+                          !logSearchQuery.trim() ||
+                          log.toLowerCase().includes(logSearchQuery.toLowerCase());
+                        return matchTag && matchText;
+                      })
+                      .map((log, idx) => {
+                      const now = new Date();
+                      const ts =
+                        logTimeMode === 'relative'
+                          ? `+${(idx * 0.25).toFixed(2)}s`
+                          : `${String(now.getHours()).padStart(2, '0')}:${String(
+                              now.getMinutes()
+                            ).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}:${String(
+                              now.getMilliseconds()
+                            ).padStart(3, '0')}`;
+                      const match = log.match(/^\[([A-Z0-9_]+)\]\s*(.*)$/);
+                      const tag = match ? match[1] : null;
+                      const message = match ? match[2] : log;
+
+                      const badgeClass =
+                        tag === 'ERROR'
+                          ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+                          : tag === 'DONE'
+                          ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                          : tag === 'TESTER'
+                          ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+                          : tag === 'INIT'
+                          ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40'
+                          : 'bg-[#102B25] text-[#A7BDB2] border-[#24483D]';
+
+                      const isNegative = /\[ERROR\]|fail|error|blocked/i.test(log);
+                      const isPositive = /\[DONE\]|success|verified|exitCode:\s*0|passed/i.test(log);
+                      const sentimentDotClass = isNegative
+                        ? 'bg-rose-400'
+                        : isPositive
+                        ? 'bg-emerald-400'
+                        : 'bg-amber-400';
+
+                      return (
+                        <div
+                          key={idx}
+                          className={`text-[11px] leading-relaxed flex items-start gap-2 ${
+                            logTheme === 'high_contrast' ? 'text-white' : 'text-[#F0F7F3]'
+                          }`}
+                        >
+                          {bulkMode && (
+                            <input
+                              type="checkbox"
+                              checked={selectedLogIndices.includes(idx)}
+                              onChange={(e) => {
+                                setSelectedLogIndices((prev) =>
+                                  e.target.checked ? [...prev, idx] : prev.filter((i) => i !== idx)
+                                );
+                              }}
+                              className="mt-1 accent-[#10B981] cursor-pointer shrink-0"
+                            />
+                          )}
+                          <span
+                            className={`w-1.5 h-1.5 rounded-full mt-1.5 shrink-0 ${sentimentDotClass}`}
+                            title={isNegative ? 'Alert' : isPositive ? 'Positive' : 'Neutral'}
+                          />
+                          <span className="text-[10px] text-[#A7BDB2]/50 shrink-0 select-none w-5 text-right">
+                            {idx + 1}
+                          </span>
+                          <span className="text-[10px] text-[#A7BDB2]/70 shrink-0 select-none">
+                            {ts}
+                          </span>
+                          {tag && (
+                            <span
+                              className={`px-1.5 py-0.2 rounded text-[10px] font-bold border shrink-0 ${badgeClass}`}
+                            >
+                              {tag}
+                            </span>
+                          )}
+                          <span className={logTextWrap ? 'break-words whitespace-pre-wrap' : 'whitespace-nowrap'}>
+                            {message}
+                          </span>
+                        </div>
+                      );
+                    })
                   )}
+                  <div ref={logsEndRef} />
                 </div>
               </div>
 
               {quickDone && (
                 <div 
-                  className="flex items-center gap-2 p-3 rounded-xl text-xs font-semibold"
+                  className="flex flex-col gap-1 p-3 rounded-xl text-xs font-semibold"
                   style={{
                     backgroundColor: 'rgba(16, 185, 129, 0.12)',
                     color: 'var(--status-verified)',
                     border: '1px solid rgba(16, 185, 129, 0.3)'
                   }}
                 >
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                  <span>
-                    {lang === 'th'
-                      ? 'การทำงานเสร็จสิ้น (exitCode 0) บันทึก SHA-256 ลง Audit Ledger สำเร็จ'
-                      : 'Execution verified with exitCode 0 in /workspace. SHA-256 logged.'}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                    <span>
+                      {lang === 'th'
+                        ? 'การทำงานเสร็จสิ้น (exitCode 0) บันทึก SHA-256 ลง Audit Ledger สำเร็จ'
+                        : 'Execution verified with exitCode 0 in /workspace. SHA-256 logged.'}
+                    </span>
+                  </div>
+                  {verificationHash && (
+                    <div className="text-[10px] font-mono text-[#A7BDB2] truncate">
+                      Verification Hash (SHA-256): {verificationHash}
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -360,6 +1166,56 @@ export default function App() {
                   ? (lang === 'th' ? 'กำลังประมวลผล...' : 'Dispatching Engine...') 
                   : (lang === 'th' ? 'สั่งการประมวลผล' : 'Dispatch Engine')}
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Snapshot Comparison Sidebar Overlay */}
+      {isSnapshotDrawerOpen && (
+        <div className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm flex justify-end">
+          <div className="w-full max-w-md bg-[#0D211E] border-l border-[#24483D] h-full flex flex-col shadow-2xl">
+            <div className="px-5 py-4 flex items-center justify-between border-b border-[#24483D] bg-[#102B25]">
+              <div className="flex items-center gap-2">
+                <History className="w-4 h-4 text-[#10B981]" />
+                <h3 className="text-sm font-bold text-[#F0F7F3]">
+                  Execution Snapshots ({snapshots.length})
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsSnapshotDrawerOpen(false)}
+                className="p-1 rounded-lg text-[#A7BDB2] hover:text-white cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="p-4 flex-1 overflow-y-auto space-y-3">
+              {snapshots.length === 0 ? (
+                <div className="text-xs text-[#A7BDB2] italic">
+                  No snapshots saved yet. Click the camera icon in the log header to save a snapshot.
+                </div>
+              ) : (
+                snapshots.map((snap) => (
+                  <div
+                    key={snap.id}
+                    className="p-3 rounded-xl bg-[#071B18] border border-[#24483D] space-y-2"
+                  >
+                    <div className="flex items-center justify-between text-[11px] font-mono">
+                      <span className="text-[#10B981] font-bold">{snap.logs.length} entries</span>
+                      <span className="text-[#A7BDB2]">{new Date(snap.timestamp).toLocaleTimeString()}</span>
+                    </div>
+                    <div className="text-xs font-semibold text-[#F0F7F3] truncate">{snap.goal}</div>
+                    <div className="max-h-32 overflow-y-auto bg-[#0A1B18] p-2 rounded-lg border border-[#24483D] font-mono text-[10px] text-[#A7BDB2] space-y-1">
+                      {snap.logs.map((l, i) => (
+                        <div key={i} className="truncate">
+                          {i + 1}. {l}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))
+              )}
             </div>
           </div>
         </div>

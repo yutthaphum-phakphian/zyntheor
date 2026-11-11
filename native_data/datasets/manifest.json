@@ -1,5 +1,50 @@
 [
   {
+    "datasetId": "ds_1794405924005",
+    "name": "Contaminated Test Corpus",
+    "version": "1.0.0",
+    "createdAt": "2026-11-11T14:05:24.005Z",
+    "sourceDocIds": [
+      "doc_1794405924002_oos3b"
+    ],
+    "totalSamples": 1,
+    "trainSamples": 1,
+    "valSamples": 0,
+    "evalSamples": 0,
+    "totalTokensEstimate": 17,
+    "thaiScriptRatio": 0,
+    "englishScriptRatio": 1,
+    "datasetHash": "c7061f80842150358eef60e83eb463937ed4f1c1009c3c15f54956086cf4ac87",
+    "syntheticCount": 1,
+    "originalCount": 0,
+    "qualityScoreAvg": 80,
+    "status": "NEEDS_REVIEW"
+  },
+  {
+    "datasetId": "ds_1794405923998",
+    "name": "Verified Human Technical Corpus",
+    "version": "1.0.0",
+    "createdAt": "2026-11-11T14:05:23.999Z",
+    "sourceDocIds": [
+      "doc_1794398039736_umc9j",
+      "doc_1794398039735_aph6y",
+      "doc_1794398039734_igy57",
+      "doc_1794398039733_p78a9"
+    ],
+    "totalSamples": 5,
+    "trainSamples": 2,
+    "valSamples": 1,
+    "evalSamples": 2,
+    "totalTokensEstimate": 553,
+    "thaiScriptRatio": 0.317,
+    "englishScriptRatio": 0.683,
+    "datasetHash": "dbd1d213d2fd8989c320c9125bc12a9a82161696a6816131c81437abd612e8b4",
+    "syntheticCount": 0,
+    "originalCount": 5,
+    "qualityScoreAvg": 80,
+    "status": "VERIFIED_READY"
+  },
+  {
     "datasetId": "ds_1794401912408",
     "name": "Contaminated Test Corpus",
     "version": "1.0.0",

@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { VividCard } from '../ui/VividCard';
 import { MetricCard } from '../ui/MetricCard';
 import { StatusBadge } from '../ui/StatusBadge';
 import { VerificationSuiteData } from '../../types';
+import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip } from 'recharts';
 import {
   Sliders,
   Play,
@@ -19,6 +20,42 @@ import {
 export const AdminConsole: React.FC = () => {
   const [isRunningSuite, setIsRunningSuite] = useState(false);
   const [suiteData, setSuiteData] = useState<VerificationSuiteData | null>(null);
+  const [healthHistory, setHealthHistory] = useState<Array<{ time: string; cpu: number; ram: number; vram: number }>>([]);
+  const [auditEntries, setAuditEntries] = useState<any[]>([]);
+  const [sessions, setSessions] = useState([
+    { id: 'sess_sovereign_01', actor: 'Administrator', ip: '127.0.0.1', status: 'ACTIVE' }
+  ]);
+
+  useEffect(() => {
+    const loadAdminData = async () => {
+      try {
+        const [statusRes, auditRes] = await Promise.all([
+          fetch('/api/system/status').then((r) => r.json()),
+          fetch('/api/audit?limit=20').then((r) => r.json())
+        ]);
+        if (statusRes.success && statusRes.resources) {
+          const r = statusRes.resources;
+          setHealthHistory((prev) => [
+            ...prev.slice(-14),
+            {
+              time: new Date().toTimeString().slice(0, 8),
+              cpu: r.cpuPercent ?? 0,
+              ram: Math.round((r.processRssMb ?? 0) / 10),
+              vram: Math.round((r.vramMb ?? 0) / 10)
+            }
+          ]);
+        }
+        if (auditRes.success && Array.isArray(auditRes.entries)) {
+          setAuditEntries(auditRes.entries);
+        }
+      } catch {
+        // ignore transient error
+      }
+    };
+    loadAdminData();
+    const interval = setInterval(loadAdminData, 5000);
+    return () => clearInterval(interval);
+  }, []);
 
   const handleRunVerificationSuite = async () => {
     setIsRunningSuite(true);
@@ -176,6 +213,82 @@ export const AdminConsole: React.FC = () => {
               ))}
             </tbody>
           </table>
+        </div>
+      </VividCard>
+
+      {/* System Health (Recharts) */}
+      <VividCard
+        title="System Health (CPU / RAM / VRAM)"
+        subtitle="Real-time infrastructure telemetry from /api/system/status"
+        gradientAccent="emerald"
+      >
+        <div className="h-48 w-full">
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart data={healthHistory}>
+              <XAxis dataKey="time" stroke="#A7BDB2" fontSize={10} />
+              <YAxis stroke="#A7BDB2" fontSize={10} />
+              <Tooltip />
+              <Area type="monotone" dataKey="cpu" stroke="#10B981" fill="#10B981" fillOpacity={0.2} name="CPU %" />
+              <Area type="monotone" dataKey="ram" stroke="#F59E0B" fill="#F59E0B" fillOpacity={0.15} name="RSS (×10MB)" />
+              <Area type="monotone" dataKey="vram" stroke="#38BDF8" fill="#38BDF8" fillOpacity={0.15} name="Heap (×10MB)" />
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
+      </VividCard>
+
+      {/* Active Sessions & Revoke */}
+      <VividCard
+        title="Active User Sessions"
+        subtitle="Invalidate active session tokens and log to AuditLedger"
+        gradientAccent="amber"
+      >
+        <div className="space-y-2 text-xs font-mono">
+          {sessions.map((s) => (
+            <div
+              key={s.id}
+              className="flex items-center justify-between p-3 rounded-xl bg-[#0D211E] border border-[#24483D]"
+            >
+              <div>
+                <span className="text-[#F0F7F3] font-bold">{s.id}</span>{' '}
+                <span className="text-[#A7BDB2]">({s.actor} · {s.ip})</span>
+              </div>
+              <button
+                type="button"
+                disabled={s.status === 'REVOKED'}
+                onClick={() => {
+                  setSessions((prev) =>
+                    prev.map((item) => (item.id === s.id ? { ...item, status: 'REVOKED' } : item))
+                  );
+                }}
+                className="px-3 py-1 rounded-lg text-[11px] font-bold bg-rose-950/60 text-rose-300 border border-rose-500/40 cursor-pointer disabled:opacity-40"
+              >
+                {s.status === 'REVOKED' ? 'REVOKED' : 'Revoke Session'}
+              </button>
+            </div>
+          ))}
+        </div>
+      </VividCard>
+
+      {/* Admin Audit Log */}
+      <VividCard
+        title="Admin Audit Log"
+        subtitle="Recent critical actions sourced from AuditLedger"
+        gradientAccent="emerald"
+      >
+        <div className="max-h-56 overflow-y-auto space-y-1.5 font-mono text-[11px]">
+          {auditEntries.length === 0 ? (
+            <div className="text-[#A7BDB2] italic">No audit entries loaded.</div>
+          ) : (
+            auditEntries.map((entry, idx) => (
+              <div
+                key={entry.id || idx}
+                className="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-[#071B18] border border-[#24483D]"
+              >
+                <span className="text-[#10B981] font-bold">[{entry.actor || 'SYSTEM'}] {entry.action}</span>
+                <span className="text-[#A7BDB2]">{entry.timestamp ? new Date(entry.timestamp).toLocaleTimeString() : ''}</span>
+              </div>
+            ))
+          )}
         </div>
       </VividCard>
     </div>

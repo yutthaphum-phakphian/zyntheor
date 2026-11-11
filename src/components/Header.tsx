@@ -1,7 +1,8 @@
 import React from 'react';
 import { ModuleId, SystemStatusData } from '../types';
-import { Menu, ShieldCheck, Terminal, RefreshCw, Languages } from 'lucide-react';
+import { Menu, ShieldCheck, Terminal, RefreshCw, Languages, Clock } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { useAuth } from '../context/AuthContext';
 import { LanguageSwitcher } from './LanguageSwitcher';
 
 interface HeaderProps {
@@ -22,6 +23,11 @@ export const Header: React.FC<HeaderProps> = ({
   isRefreshing
 }) => {
   const { t, lang } = useLanguage();
+  const { session, role } = useAuth();
+  const sessionAgeMin = Math.floor((Date.now() - new Date(session.authenticatedAt).getTime()) / 60000);
+  const remainingMin = Math.max(0, 60 - sessionAgeMin);
+  const sessionHealthColor =
+    remainingMin > 15 ? 'text-emerald-400' : remainingMin > 0 ? 'text-amber-400' : 'text-rose-400';
 
   const getModuleTitle = (mod: ModuleId): string => {
     switch (mod) {
@@ -76,6 +82,15 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Right: Actions, Language Toggle, Sovereign Indicator & Quick Task CTA */}
       <div className="flex items-center gap-3">
+        {/* Session Health Indicator */}
+        <div
+          className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-mono border border-[#24483D] bg-[#0D211E] text-[#A7BDB2]"
+          title={`Session (${role}): ${remainingMin}m remaining`}
+        >
+          <Clock className={`w-3.5 h-3.5 ${sessionHealthColor}`} />
+          <span>{remainingMin}m</span>
+        </div>
+
         {/* Dedicated Language Switcher Component */}
         <LanguageSwitcher variant="compact" />
 

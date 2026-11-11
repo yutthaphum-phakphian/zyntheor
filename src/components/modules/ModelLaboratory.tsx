@@ -3,6 +3,10 @@ import { VividCard } from '../ui/VividCard';
 import { MetricCard } from '../ui/MetricCard';
 import { StatusBadge } from '../ui/StatusBadge';
 import { useLanguage } from '../../context/LanguageContext';
+import { HardwareMonitor } from '../HardwareMonitor';
+import { TrainingProgress } from '../TrainingProgress';
+import { MemoryShardMap } from '../MemoryShardMap';
+import { GradientNormOverlay, LayerGradientNorm } from '../GradientNormOverlay';
 import {
   Binary,
   Layers,
@@ -33,6 +37,14 @@ export const ModelLaboratory: React.FC = () => {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [trainResult, setTrainResult] = useState<any>(null);
   const [exportResult, setExportResult] = useState<any>(null);
+  const [isGradOverlayOpen, setIsGradOverlayOpen] = useState(false);
+
+  const layerNorms: LayerGradientNorm[] = trainResult?.layer_gradient_norms
+    ? Object.entries(trainResult.layer_gradient_norms).map(([layer, norm]) => ({
+        layer,
+        norm: Number(norm)
+      }))
+    : [];
 
   const fetchModelAndDatasets = async () => {
     setIsRefreshing(true);
@@ -345,6 +357,27 @@ export const ModelLaboratory: React.FC = () => {
           </table>
         </div>
       </VividCard>
+
+      {/* Hardware Monitor & Training Progress */}
+      <div className="flex items-center justify-end">
+        <button
+          type="button"
+          onClick={() => setIsGradOverlayOpen(true)}
+          className="px-3.5 py-1.5 rounded-lg text-xs font-bold border border-[#24483D] bg-[#102B25] text-[#F0F7F3] hover:border-[#10B981] transition-colors cursor-pointer"
+        >
+          Inspect Per-Layer Gradient Norms
+        </button>
+      </div>
+
+      <HardwareMonitor isTraining={isTraining} memoryBudgetMb={512} />
+      <TrainingProgress trainResult={trainResult} epochs={trainingEpochs} isTraining={isTraining} />
+      <MemoryShardMap isTraining={isTraining} hasTrainedStep={Boolean(trainResult)} />
+
+      <GradientNormOverlay
+        isOpen={isGradOverlayOpen}
+        onClose={() => setIsGradOverlayOpen(false)}
+        layerNorms={layerNorms}
+      />
     </div>
   );
 };

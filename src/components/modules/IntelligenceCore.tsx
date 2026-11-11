@@ -217,6 +217,58 @@ export const IntelligenceCore: React.FC<IntelligenceCoreProps> = ({ statusData }
           </VividCard>
         </div>
       </div>
+
+      {/* Data Sovereignty Section */}
+      <VividCard
+        title="Data Sovereignty"
+        subtitle="Visualize, export, or permanently delete conversational history, knowledge collections & agent memory"
+        gradientAccent="emerald"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-4 text-xs">
+          <div className="space-y-1">
+            <div className="font-semibold text-[var(--app-text-primary)]">
+              Local Sovereign Storage (Browser + Native Disk)
+            </div>
+            <div className="text-[11px] text-[var(--app-text-secondary)] font-mono">
+              Session Logs & Snapshots: {typeof window !== 'undefined' && localStorage.getItem('zyntheor_quick_logs') ? 'Present' : 'Empty'}
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                const bundle = {
+                  exportedAt: new Date().toISOString(),
+                  quickLogs: JSON.parse(localStorage.getItem('zyntheor_quick_logs') || '[]'),
+                  snapshots: JSON.parse(localStorage.getItem('zyntheor_log_snapshots') || '[]')
+                };
+                const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `zyntheor-data-sovereignty-${Date.now()}.json`;
+                a.click();
+                URL.revokeObjectURL(url);
+              }}
+              className="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#102B25] text-[#F0F7F3] border border-[#24483D] hover:border-[#10B981] cursor-pointer"
+            >
+              Export Data (JSON)
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (typeof window !== 'undefined' && window.confirm('Confirm permanent wipe of local session logs and snapshots? Model weights, Knowledge Workspace, and Audit Ledger will NOT be affected.')) {
+                  localStorage.removeItem('zyntheor_quick_logs');
+                  localStorage.removeItem('zyntheor_log_snapshots');
+                }
+              }}
+              className="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-950/60 text-rose-300 border border-rose-500/40 hover:bg-rose-950 cursor-pointer"
+            >
+              Wipe Local Data
+            </button>
+          </div>
+        </div>
+      </VividCard>
     </div>
   );
 };
