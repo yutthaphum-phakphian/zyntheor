@@ -32,42 +32,75 @@ AuditLedger.append('SYSTEM', 'SERVER_BOOT', {
   sandbox_dir: ToolGateway.getWorkspaceRoot()
 });
 
-// Resource history buffer
-const resourceHistory: Array<{
+// Resource history buffer using authentic OS and process telemetry
+let lastRecordedTokensPerSec = 0;
+let lastRecordedLatencyMs = 0;
+
+interface RealResourceSample {
   timestamp: string;
   timeLabel: string;
+  loadAvg1m: number;
+  loadAvg5m: number;
+  loadAvg15m: number;
+  cpuCores: number;
+  processHeapUsedMb: number;
+  processHeapTotalMb: number;
+  processRssMb: number;
+  systemRamUsedMb: number;
+  systemRamTotalMb: number;
+  systemRamFreeMb: number;
+  tokensPerSec: number;
+  lastInferenceLatencyMs: number;
+  // Compatibility fields
   cpuPercent: number;
   gpuPercent: number;
   vramMb: number;
   vramMaxMb: number;
   ramUsedMb: number;
   ramTotalMb: number;
-  tokensPerSec: number;
-}> = [];
+}
+
+const resourceHistory: RealResourceSample[] = [];
 
 function sampleResources() {
   const mem = process.memoryUsage();
   const totalMemMb = Math.round(os.totalmem() / (1024 * 1024));
   const freeMemMb = Math.round(os.freemem() / (1024 * 1024));
   const ramUsedMb = totalMemMb - freeMemMb;
-  const load = os.loadavg()[0];
-  const cpuPercent = Math.min(100, Math.round((load / (os.cpus().length || 1)) * 100));
-  
-  // 33.7M model Float32 tensor weights = ~135.8 MB + activations
-  const modelVramMb = +(135.8 + (mem.heapUsed / (1024 * 1024) * 0.25)).toFixed(1);
+  const load = os.loadavg();
+  const cpus = os.cpus().length || 1;
+  const heapUsedMb = +(mem.heapUsed / (1024 * 1024)).toFixed(1);
+  const heapTotalMb = +(mem.heapTotal / (1024 * 1024)).toFixed(1);
+  const rssMb = +(mem.rss / (1024 * 1024)).toFixed(1);
+  const loadAvg1m = +load[0].toFixed(2);
+  const loadAvg5m = +load[1].toFixed(2);
+  const loadAvg15m = +load[2].toFixed(2);
+
   const now = new Date();
   const timeLabel = now.toTimeString().slice(0, 8);
 
-  const sample = {
+  const sample: RealResourceSample = {
     timestamp: now.toISOString(),
     timeLabel,
-    cpuPercent: Math.max(12, cpuPercent),
-    gpuPercent: Math.max(8, Math.round(cpuPercent * 0.85 + (Math.sin(Date.now() / 3000) * 6))),
-    vramMb: modelVramMb,
-    vramMaxMb: 512,
+    loadAvg1m,
+    loadAvg5m,
+    loadAvg15m,
+    cpuCores: cpus,
+    processHeapUsedMb: heapUsedMb,
+    processHeapTotalMb: heapTotalMb,
+    processRssMb: rssMb,
+    systemRamUsedMb: ramUsedMb,
+    systemRamTotalMb: totalMemMb,
+    systemRamFreeMb: freeMemMb,
+    tokensPerSec: lastRecordedTokensPerSec,
+    lastInferenceLatencyMs: lastRecordedLatencyMs,
+    // Compatibility fields
+    cpuPercent: Math.min(100, Math.round((load[0] / cpus) * 100)),
+    gpuPercent: 0,
+    vramMb: heapUsedMb,
+    vramMaxMb: heapTotalMb,
     ramUsedMb,
-    ramTotalMb: totalMemMb,
-    tokensPerSec: 42500
+    ramTotalMb: totalMemMb
   };
 
   resourceHistory.push(sample);
@@ -76,20 +109,9 @@ function sampleResources() {
   }
 }
 
-// Initial seed samples
-for (let i = 10; i >= 0; i--) {
-  const d = new Date(Date.now() - i * 3000);
-  resourceHistory.push({
-    timestamp: d.toISOString(),
-    timeLabel: d.toTimeString().slice(0, 8),
-    cpuPercent: 18 + Math.round(Math.sin(i) * 5),
-    gpuPercent: 14 + Math.round(Math.cos(i) * 4),
-    vramMb: 142.4,
-    vramMaxMb: 512,
-    ramUsedMb: Math.round((os.totalmem() - os.freemem()) / (1024 * 1024)),
-    ramTotalMb: Math.round(os.totalmem() / (1024 * 1024)),
-    tokensPerSec: 42500
-  });
+// Initial seed with real measurements
+for (let i = 5; i >= 0; i--) {
+  sampleResources();
 }
 
 // 1. System Status API
@@ -324,6 +346,30 @@ app.get('/api/workspace/file', async (req: Request, res: Response) => {
   }
 });
 
+app.post('/api/workspace/file', async (req: Request, res: Response) => {
+  try {
+    const { path: filePath, content } = req.body;
+    if (!filePath || content === undefined) {
+      return res.status(400).json({ error: 'path and content are required' });
+    }
+    const result = ToolGateway.writeFile(filePath, content);
+    res.json({ success: true, ...result });
+  } catch (err: any) {
+    res.status(400).json({ success: false, error: err.message });
+  }
+});
+
+app.delete('/api/workspace/file', async (req: Request, res: Response) => {
+  try {
+    const filePath = req.query.path as string || req.body?.path;
+    if (!filePath) return res.status(400).json({ error: 'path parameter is required' });
+    ToolGateway.deleteFile(filePath);
+    res.json({ success: true, path: filePath, deleted: true });
+  } catch (err: any) {
+    res.status(400).json({ success: false, error: err.message });
+  }
+});
+
 app.post('/api/workspace/run', async (req: Request, res: Response) => {
   try {
     const { command, args } = req.body;
@@ -499,6 +545,14 @@ interface ChatMessage {
   sender: 'user' | 'assistant';
   content: string;
   thought?: string;
+  citations?: Array<{
+    docTitle: string;
+    collection: string;
+    chunkIndex: number;
+    score: number;
+    snippet: string;
+  }>;
+  correlationId?: string;
   timestamp: string;
 }
 
@@ -556,11 +610,15 @@ app.post('/api/chat/message', async (req: Request, res: Response) => {
     return res.status(400).json({ error: 'message string is required' });
   }
 
+  const correlationId = (req.body?.correlationId || req.headers['x-correlation-id'] || `corr_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`) as string;
+  const startTime = Date.now();
+
   // Set up chunked streaming
   res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8');
   res.setHeader('Transfer-Encoding', 'chunked');
   res.setHeader('Cache-Control', 'no-cache');
   res.setHeader('Connection', 'keep-alive');
+  res.setHeader('X-Correlation-ID', correlationId);
 
   const sessions = loadChatSessions();
   let session = sessions.find((s) => s.id === sessionId);
@@ -580,6 +638,7 @@ app.post('/api/chat/message', async (req: Request, res: Response) => {
     id: `msg-${Date.now()}-u`,
     sender: 'user',
     content: message,
+    correlationId,
     timestamp: new Date().toISOString()
   });
 
@@ -604,12 +663,18 @@ app.post('/api/chat/message', async (req: Request, res: Response) => {
 
   const provider = NativeNeuralLMProvider.getInstance();
   let accumulated = '';
+  let tokenCount = 0;
 
   try {
     await provider.chatStream(effectivePrompt, 'chat', (chunk) => {
       accumulated += chunk;
-      res.write(JSON.stringify({ type: 'chunk', text: chunk }) + '\n');
-    });
+      tokenCount += 1;
+      res.write(JSON.stringify({ type: 'chunk', text: chunk, correlationId }) + '\n');
+    }, { correlation_id: correlationId });
+
+    const durationMs = Date.now() - startTime;
+    lastRecordedLatencyMs = durationMs;
+    lastRecordedTokensPerSec = +(tokenCount / Math.max(0.001, durationMs / 1000)).toFixed(1);
 
     // Parse thought block if present
     let thoughtText = '';
@@ -625,6 +690,8 @@ app.post('/api/chat/message', async (req: Request, res: Response) => {
       sender: 'assistant',
       content: cleanContent,
       thought: thoughtText || undefined,
+      citations: citations.length > 0 ? citations : undefined,
+      correlationId,
       timestamp: new Date().toISOString()
     });
     session.updatedAt = new Date().toISOString();
@@ -632,14 +699,18 @@ app.post('/api/chat/message', async (req: Request, res: Response) => {
 
     AuditLedger.append('SYSTEM', 'CHAT_INTERACTION_RECORDED', {
       sessionId,
+      correlationId,
       promptChars: message.length,
       responseChars: cleanContent.length,
       hasThought: Boolean(thoughtText),
-      retrievedKnowledgeCount: retrievedChunks.length
+      retrievedKnowledgeCount: retrievedChunks.length,
+      durationMs,
+      tokensPerSec: lastRecordedTokensPerSec
     });
 
     res.write(JSON.stringify({
       type: 'done',
+      correlationId,
       fullText: cleanContent,
       thought: thoughtText,
       citations,
@@ -647,7 +718,7 @@ app.post('/api/chat/message', async (req: Request, res: Response) => {
     }) + '\n');
     res.end();
   } catch (err: any) {
-    res.write(JSON.stringify({ type: 'error', error: err.message }) + '\n');
+    res.write(JSON.stringify({ type: 'error', correlationId, error: err.message }) + '\n');
     res.end();
   }
 });

@@ -22,6 +22,54 @@ export type ModuleId =
 
 export type StatusLevel = 'IMPLEMENTED' | 'VERIFIED' | 'PARTIAL' | 'BLOCKED' | 'NOT IMPLEMENTED';
 
+export interface Citation {
+  docTitle: string;
+  collection: string;
+  chunkIndex: number;
+  score: number;
+  snippet: string;
+}
+
+export interface ChatMessage {
+  id: string;
+  sender: 'user' | 'assistant';
+  content: string;
+  thought?: string;
+  citations?: Citation[];
+  correlationId?: string;
+  timestamp: string;
+}
+
+export interface ChatSession {
+  id: string;
+  title: string;
+  createdAt: string;
+  updatedAt: string;
+  messages: ChatMessage[];
+}
+
+export interface ResourceSample {
+  timestamp: string;
+  timeLabel: string;
+  loadAvg1m: number;
+  loadAvg5m: number;
+  loadAvg15m: number;
+  cpuCores: number;
+  processHeapUsedMb: number;
+  processHeapTotalMb: number;
+  processRssMb: number;
+  systemRamUsedMb: number;
+  systemRamTotalMb: number;
+  systemRamFreeMb: number;
+  tokensPerSec?: number;
+  lastInferenceLatencyMs?: number;
+  // Compatibility fields
+  cpuPercent?: number;
+  vramMb?: number;
+  ramUsedMb?: number;
+  ramTotalMb?: number;
+}
+
 export interface SystemStatusData {
   success: boolean;
   model: {
@@ -56,28 +104,8 @@ export interface SystemStatusData {
     files: string[];
   };
   resources?: {
-    current: {
-      timestamp: string;
-      timeLabel: string;
-      cpuPercent: number;
-      gpuPercent: number;
-      vramMb: number;
-      vramMaxMb: number;
-      ramUsedMb: number;
-      ramTotalMb: number;
-      tokensPerSec: number;
-    };
-    history: Array<{
-      timestamp: string;
-      timeLabel: string;
-      cpuPercent: number;
-      gpuPercent: number;
-      vramMb: number;
-      vramMaxMb: number;
-      ramUsedMb: number;
-      ramTotalMb: number;
-      tokensPerSec: number;
-    }>;
+    current: ResourceSample;
+    history: ResourceSample[];
   };
   serverTime: string;
   uptimeSeconds: number;

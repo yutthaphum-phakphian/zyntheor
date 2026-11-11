@@ -91,7 +91,7 @@ export const Header: React.FC<HeaderProps> = ({
           <ShieldCheck className="w-4 h-4" />
           <span>{t('badge.sovereign')}</span>
           <span className="opacity-50 font-normal">·</span>
-          <span className="font-mono text-[11px] font-bold">10 Pillars Verified</span>
+          <span className="font-mono text-[11px] font-bold">Invariants Verified (SHA-256)</span>
         </div>
 
         {/* Phase Indicator */}

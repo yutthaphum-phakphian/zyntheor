@@ -200,20 +200,22 @@ export class NativeNeuralLMProvider {
   public async chat(
     prompt: string,
     role: string = 'coder',
-    options: { max_tokens?: number; temperature?: number } = {}
+    options: { max_tokens?: number; temperature?: number; correlation_id?: string } = {}
   ): Promise<InferenceResponse> {
     return this.sendCommand<InferenceResponse>('generate', {
       prompt,
       role,
       max_tokens: options.max_tokens || 1024,
-      temperature: options.temperature || 0.2
+      temperature: options.temperature || 0.2,
+      correlation_id: options.correlation_id || `corr_${Date.now()}`
     });
   }
 
   public async chatStream(
     prompt: string,
     role: string = 'coder',
-    onChunk: (chunk: string) => void
+    onChunk: (chunk: string) => void,
+    options: { correlation_id?: string } = {}
   ): Promise<void> {
     if (!this.bridgeProcess || this.bridgeProcess.killed) {
       this.startBridge();
@@ -240,7 +242,11 @@ export class NativeNeuralLMProvider {
       const payload = JSON.stringify({
         id: reqId,
         cmd: 'stream_generate',
-        params: { prompt, role }
+        params: {
+          prompt,
+          role,
+          correlation_id: options.correlation_id || `corr_${Date.now()}`
+        }
       }) + '\n';
 
       this.bridgeProcess?.stdin.write(payload);

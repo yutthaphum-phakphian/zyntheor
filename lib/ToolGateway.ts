@@ -100,6 +100,21 @@ export class ToolGateway {
   }
 
   /**
+   * Safely deletes a file within /workspace.
+   */
+  public static deleteFile(relativePath: string): boolean {
+    const safePath = this.resolveSafePath(relativePath);
+    if (!fs.existsSync(safePath)) {
+      throw new Error(`FILE_NOT_FOUND: '${relativePath}' does not exist in workspace.`);
+    }
+    fs.unlinkSync(safePath);
+    AuditLedger.append('SYSTEM', 'TOOL_DELETE_FILE', {
+      file: relativePath
+    });
+    return true;
+  }
+
+  /**
    * Lists files in /workspace.
    */
   public static listFiles(): string[] {

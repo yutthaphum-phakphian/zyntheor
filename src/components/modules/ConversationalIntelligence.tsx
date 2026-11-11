@@ -3,6 +3,7 @@ import { VividCard } from '../ui/VividCard';
 import { StatusBadge } from '../ui/StatusBadge';
 import { StreamingTokenDisplay } from '../StreamingTokenDisplay';
 import { useLanguage } from '../../context/LanguageContext';
+import { Citation, ChatMessage, ChatSession } from '../../types';
 import {
   MessageSquare,
   Send,
@@ -17,24 +18,14 @@ import {
   Zap,
   Activity,
   Layers,
-  Languages
+  Languages,
+  BookOpen,
+  ExternalLink,
+  ChevronDown,
+  ChevronRight,
+  Hash,
+  ShieldAlert
 } from 'lucide-react';
-
-interface ChatMessage {
-  id: string;
-  sender: 'user' | 'assistant';
-  content: string;
-  thought?: string;
-  timestamp: string;
-}
-
-interface ChatSession {
-  id: string;
-  title: string;
-  createdAt: string;
-  updatedAt: string;
-  messages: ChatMessage[];
-}
 
 export const ConversationalIntelligence: React.FC = () => {
   const { t, lang, setLang } = useLanguage();
@@ -93,6 +84,7 @@ export const ConversationalIntelligence: React.FC = () => {
     setStreamThought('');
     setLiveTokenCount(0);
 
+    const correlationId = `corr_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
     const startTime = Date.now();
     let firstTokenReceived = false;
 
@@ -101,6 +93,7 @@ export const ConversationalIntelligence: React.FC = () => {
       id: `msg-${Date.now()}-u`,
       sender: 'user',
       content: textToSend,
+      correlationId,
       timestamp: new Date().toISOString()
     };
 
@@ -119,10 +112,14 @@ export const ConversationalIntelligence: React.FC = () => {
     try {
       const response = await fetch('/api/chat/message', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Correlation-ID': correlationId
+        },
         body: JSON.stringify({
           sessionId: activeSession.id,
-          message: textToSend
+          message: textToSend,
+          correlationId
         })
       });
 
@@ -175,7 +172,7 @@ export const ConversationalIntelligence: React.FC = () => {
             } else if (ev.type === 'done') {
               setStreamChunks('');
               setStreamThought('');
-              fetchSessions();
+              await fetchSessions();
             }
           } catch {
             // ignore JSON line parse error
@@ -345,37 +342,83 @@ export const ConversationalIntelligence: React.FC = () => {
                     </div>
                   )}
 
+                  {/* Verifiable Knowledge Grounding Citation Cards */}
+                  {msg.sender === 'assistant' && msg.citations && msg.citations.length > 0 && (
+                    <div className="mt-3 p-3.5 rounded-2xl bg-[#091F1C] border border-[#24483D] space-y-2.5">
+                      <div className="flex items-center justify-between text-[11px] font-bold text-emerald-400">
+                        <span className="flex items-center gap-1.5">
+                          <BookOpen className="w-3.5 h-3.5 text-emerald-400" />
+                          {lang === 'th' ? `แหล่งข้อมูลอ้างอิงจริง (${msg.citations.length})` : `Verified Knowledge Citations (${msg.citations.length})`}
+                        </span>
+                        <span className="px-2 py-0.5 rounded-md bg-[#102B25] border border-emerald-500/30 text-[10px] text-emerald-300 font-mono">
+                          GROUNDED
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-1 gap-2">
+                        {msg.citations.map((cite, cIdx) => (
+                          <div key={cIdx} className="p-2.5 rounded-xl bg-[#0D2622] border border-[#1F4238] text-xs space-y-1">
+                            <div className="flex items-center justify-between gap-2 flex-wrap">
+                              <span className="font-semibold text-emerald-200 truncate flex items-center gap-1">
+                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                                {cite.docTitle}
+                              </span>
+                              <div className="flex items-center gap-1.5 text-[10px] font-mono">
+                                <span className="px-1.5 py-0.5 rounded bg-[#102B25] text-amber-300 border border-amber-500/30">
+                                  {cite.collection} #{cite.chunkIndex}
+                                </span>
+                                <span className="px-1.5 py-0.5 rounded bg-[#102B25] text-emerald-300 border border-emerald-500/30">
+                                  Relevance: {cite.score}
+                                </span>
+                              </div>
+                            </div>
+                            <p className="text-[11px] text-[#A7BDB2] italic line-clamp-2 bg-[#081815] p-2 rounded-lg border border-[#16372E]">
+                              "{cite.snippet}"
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
                   {/* Actions under assistant message */}
                   {msg.sender === 'assistant' && (
-                    <div className="flex items-center gap-3 text-[11px] text-slate-400 pl-1">
-                      <button
-                        onClick={() => copyText(msg.id, msg.content)}
-                        className="hover:text-slate-700 flex items-center gap-1 cursor-pointer"
-                      >
-                        {copiedId === msg.id ? (
-                          <Check className="w-3 h-3 text-emerald-600" />
-                        ) : (
-                          <Copy className="w-3 h-3" />
-                        )}
-                        <span>{copiedId === msg.id ? t('btn.copied') : t('btn.copy')}</span>
-                      </button>
+                    <div className="flex items-center justify-between gap-3 text-[11px] text-slate-400 pl-1 flex-wrap">
+                      <div className="flex items-center gap-3">
+                        <button
+                          onClick={() => copyText(msg.id, msg.content)}
+                          className="hover:text-slate-200 flex items-center gap-1 cursor-pointer transition-colors"
+                        >
+                          {copiedId === msg.id ? (
+                            <Check className="w-3 h-3 text-emerald-400" />
+                          ) : (
+                            <Copy className="w-3 h-3" />
+                          )}
+                          <span>{copiedId === msg.id ? t('btn.copied') : t('btn.copy')}</span>
+                        </button>
 
-                      <button
-                        onClick={() => setFeedbackGiven((prev) => ({ ...prev, [msg.id]: 'up' }))}
-                        className={`hover:text-slate-700 cursor-pointer ${
-                          feedbackGiven[msg.id] === 'up' ? 'text-emerald-600 font-bold' : ''
-                        }`}
-                      >
-                        <ThumbsUp className="w-3 h-3" />
-                      </button>
-                      <button
-                        onClick={() => setFeedbackGiven((prev) => ({ ...prev, [msg.id]: 'down' }))}
-                        className={`hover:text-slate-700 cursor-pointer ${
-                          feedbackGiven[msg.id] === 'down' ? 'text-rose-600 font-bold' : ''
-                        }`}
-                      >
-                        <ThumbsDown className="w-3 h-3" />
-                      </button>
+                        <button
+                          onClick={() => setFeedbackGiven((prev) => ({ ...prev, [msg.id]: 'up' }))}
+                          className={`hover:text-slate-200 cursor-pointer transition-colors ${
+                            feedbackGiven[msg.id] === 'up' ? 'text-emerald-400 font-bold' : ''
+                          }`}
+                        >
+                          <ThumbsUp className="w-3 h-3" />
+                        </button>
+                        <button
+                          onClick={() => setFeedbackGiven((prev) => ({ ...prev, [msg.id]: 'down' }))}
+                          className={`hover:text-slate-200 cursor-pointer transition-colors ${
+                            feedbackGiven[msg.id] === 'down' ? 'text-rose-400 font-bold' : ''
+                          }`}
+                        >
+                          <ThumbsDown className="w-3 h-3" />
+                        </button>
+                      </div>
+
+                      {msg.correlationId && (
+                        <span className="text-[10px] font-mono text-[#8BA89D] bg-[#0A221E] px-2 py-0.5 rounded-md border border-[#1C3E35]">
+                          Trace ID: {msg.correlationId}
+                        </span>
+                      )}
                     </div>
                   )}
                 </div>

@@ -195,7 +195,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         >
           <div className="flex items-center justify-between text-xs">
             <span className="font-semibold" style={{ color: 'var(--app-text-primary)' }}>Native Neural 33.7M</span>
-            <span className="text-[11px] font-mono font-bold" style={{ color: 'var(--status-verified)' }}>100% SOVEREIGN</span>
+            <span className="text-[11px] font-mono font-bold" style={{ color: 'var(--status-verified)' }}>SOVEREIGN RUNTIME</span>
           </div>
           <div className="text-[10px] mt-0.5 truncate" style={{ color: 'var(--app-text-secondary)' }}>
             {t('footer.sovereign_desc')}

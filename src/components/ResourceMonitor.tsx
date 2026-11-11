@@ -9,19 +9,8 @@ import {
   CartesianGrid,
   Legend
 } from 'recharts';
-import { Cpu, HardDrive, Zap, Activity } from 'lucide-react';
-
-interface ResourceSample {
-  timestamp: string;
-  timeLabel: string;
-  cpuPercent: number;
-  gpuPercent: number;
-  vramMb: number;
-  vramMaxMb: number;
-  ramUsedMb: number;
-  ramTotalMb: number;
-  tokensPerSec: number;
-}
+import { Cpu, HardDrive, Zap, Server, Activity } from 'lucide-react';
+import { ResourceSample } from '../types';
 
 interface ResourceMonitorProps {
   history?: ResourceSample[];
@@ -29,30 +18,17 @@ interface ResourceMonitorProps {
 }
 
 export const ResourceMonitor: React.FC<ResourceMonitorProps> = ({ history = [], current }) => {
-  const [activeMetric, setActiveMetric] = useState<'all' | 'compute' | 'vram'>('all');
+  const [activeMetric, setActiveMetric] = useState<'all' | 'load' | 'process_memory' | 'system_ram'>('all');
 
-  // Fallback defaults if history is empty
-  const defaultHistory: ResourceSample[] = Array.from({ length: 10 }, (_, i) => ({
-    timestamp: new Date(Date.now() - (9 - i) * 3000).toISOString(),
-    timeLabel: new Date(Date.now() - (9 - i) * 3000).toTimeString().slice(0, 8),
-    cpuPercent: 16 + Math.round(Math.sin(i) * 6),
-    gpuPercent: 12 + Math.round(Math.cos(i) * 5),
-    vramMb: 142.4,
-    vramMaxMb: 512,
-    ramUsedMb: 680,
-    ramTotalMb: 4096,
-    tokensPerSec: 42500
-  }));
-
-  const chartData = history.length > 0 ? history : defaultHistory;
-  const latest = current || chartData[chartData.length - 1];
+  const chartData = history.length > 0 ? history : (current ? [current] : []);
+  const latest = current || (chartData.length > 0 ? chartData[chartData.length - 1] : undefined);
 
   const CustomTooltip = ({ active, payload, label }: any) => {
     if (active && payload && payload.length) {
       return (
         <div className="bg-[#17172B] border border-slate-700/80 p-3 rounded-xl shadow-xl text-xs font-mono space-y-1">
           <div className="text-slate-400 font-bold border-b border-slate-800 pb-1 mb-1">
-            Time: {label}
+            Timestamp: {label}
           </div>
           {payload.map((entry: any, index: number) => (
             <div key={index} className="flex items-center justify-between gap-4">
@@ -61,7 +37,7 @@ export const ResourceMonitor: React.FC<ResourceMonitorProps> = ({ history = [], 
                 {entry.name}:
               </span>
               <span className="font-bold text-white">
-                {entry.value} {entry.dataKey === 'vramMb' ? 'MB' : '%'}
+                {entry.value} {entry.unit || ''}
               </span>
             </div>
           ))}
@@ -71,182 +47,252 @@ export const ResourceMonitor: React.FC<ResourceMonitorProps> = ({ history = [], 
     return null;
   };
 
+  const cpuCores = latest?.cpuCores || 1;
+  const load1m = latest?.loadAvg1m ?? 0;
+  const loadRatio = cpuCores > 0 ? (load1m / cpuCores) * 100 : 0;
+
   return (
     <div className="space-y-4">
-      {/* Header telemetry strips */}
+      {/* Honest OS Telemetry Strips */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
-          <div className="flex items-center justify-between text-slate-500 text-[11px] font-bold">
-            <span className="flex items-center gap-1">
-              <Cpu className="w-3.5 h-3.5 text-[#00D9FF]" /> CPU Load
+        {/* Metric 1: System Load Average */}
+        <div className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800/80">
+          <div className="flex items-center justify-between text-slate-400 text-[11px] font-bold">
+            <span className="flex items-center gap-1.5 text-slate-300">
+              <Cpu className="w-3.5 h-3.5 text-emerald-400" /> System Load Avg
             </span>
-            <span className="text-[10px] text-emerald-600 font-mono">NOMINAL</span>
+            <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${loadRatio > 100 ? 'bg-amber-900/40 text-amber-400' : 'bg-emerald-900/40 text-emerald-400'}`}>
+              {loadRatio > 100 ? 'SATURATED' : 'NOMINAL'}
+            </span>
           </div>
-          <div className="text-xl font-bold font-mono text-slate-900 mt-1 tabular-nums">
-            {latest?.cpuPercent || 18}%
+          <div className="text-xl font-bold font-mono text-white mt-1.5 tabular-nums">
+            {load1m.toFixed(2)}{' '}
+            <span className="text-xs text-slate-400 font-normal">/ {cpuCores} cores</span>
           </div>
-          <div className="text-[10px] text-slate-400 mt-0.5">8 Local Cores</div>
+          <div className="text-[10px] text-slate-400 mt-1 flex justify-between font-mono">
+            <span>5m: {latest?.loadAvg5m?.toFixed(2) ?? '—'}</span>
+            <span>15m: {latest?.loadAvg15m?.toFixed(2) ?? '—'}</span>
+          </div>
         </div>
 
-        <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
-          <div className="flex items-center justify-between text-slate-500 text-[11px] font-bold">
-            <span className="flex items-center gap-1">
-              <Activity className="w-3.5 h-3.5 text-[#7957FF]" /> GPU Tensor Engine
+        {/* Metric 2: Process Node Heap */}
+        <div className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800/80">
+          <div className="flex items-center justify-between text-slate-400 text-[11px] font-bold">
+            <span className="flex items-center gap-1.5 text-slate-300">
+              <Server className="w-3.5 h-3.5 text-cyan-400" /> Process Heap
             </span>
-            <span className="text-[10px] text-purple-600 font-mono">LOCAL</span>
+            <span className="text-[10px] text-cyan-400 font-mono px-1.5 py-0.5 rounded bg-cyan-950/40">
+              NODE RSS
+            </span>
           </div>
-          <div className="text-xl font-bold font-mono text-slate-900 mt-1 tabular-nums">
-            {latest?.gpuPercent || 14}%
+          <div className="text-xl font-bold font-mono text-white mt-1.5 tabular-nums">
+            {latest?.processHeapUsedMb?.toFixed(1) ?? '—'}{' '}
+            <span className="text-xs text-slate-400 font-normal">MB</span>
           </div>
-          <div className="text-[10px] text-slate-400 mt-0.5">33.7M Matrix Ops</div>
+          <div className="text-[10px] text-slate-400 mt-1 flex justify-between font-mono">
+            <span>Total: {latest?.processHeapTotalMb?.toFixed(1) ?? '—'} MB</span>
+            <span>RSS: {latest?.processRssMb?.toFixed(1) ?? '—'} MB</span>
+          </div>
         </div>
 
-        <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
-          <div className="flex items-center justify-between text-slate-500 text-[11px] font-bold">
-            <span className="flex items-center gap-1">
-              <HardDrive className="w-3.5 h-3.5 text-[#F044C8]" /> Model VRAM
+        {/* Metric 3: System Physical RAM */}
+        <div className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800/80">
+          <div className="flex items-center justify-between text-slate-400 text-[11px] font-bold">
+            <span className="flex items-center gap-1.5 text-slate-300">
+              <HardDrive className="w-3.5 h-3.5 text-indigo-400" /> Host Memory
             </span>
-            <span className="text-[10px] text-pink-600 font-mono">FLOAT32</span>
+            <span className="text-[10px] text-indigo-400 font-mono px-1.5 py-0.5 rounded bg-indigo-950/40">
+              PHYSICAL
+            </span>
           </div>
-          <div className="text-xl font-bold font-mono text-slate-900 mt-1 tabular-nums">
-            {latest?.vramMb || 142.4} <span className="text-xs text-slate-500 font-normal">MB</span>
+          <div className="text-xl font-bold font-mono text-white mt-1.5 tabular-nums">
+            {latest?.systemRamUsedMb ? Math.round(latest.systemRamUsedMb) : '—'}{' '}
+            <span className="text-xs text-slate-400 font-normal">/ {latest?.systemRamTotalMb ? Math.round(latest.systemRamTotalMb) : '—'} MB</span>
           </div>
-          <div className="text-[10px] text-slate-400 mt-0.5">Cap: 512 MB Pool</div>
+          <div className="text-[10px] text-slate-400 mt-1 font-mono">
+            Free: {latest?.systemRamFreeMb ? Math.round(latest.systemRamFreeMb) : '—'} MB available
+          </div>
         </div>
 
-        <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
-          <div className="flex items-center justify-between text-slate-500 text-[11px] font-bold">
-            <span className="flex items-center gap-1">
-              <Zap className="w-3.5 h-3.5 text-[#A3E635]" /> Peak Throughput
+        {/* Metric 4: Real Measured Throughput */}
+        <div className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800/80">
+          <div className="flex items-center justify-between text-slate-400 text-[11px] font-bold">
+            <span className="flex items-center gap-1.5 text-slate-300">
+              <Zap className="w-3.5 h-3.5 text-amber-400" /> Measured Speed
             </span>
-            <span className="text-[10px] text-emerald-600 font-mono">ZERO API</span>
+            <span className="text-[10px] text-emerald-400 font-mono px-1.5 py-0.5 rounded bg-emerald-950/40">
+              FIRST-PARTY
+            </span>
           </div>
-          <div className="text-xl font-bold font-mono text-slate-900 mt-1 tabular-nums">
-            42.5k <span className="text-xs text-slate-500 font-normal">tok/s</span>
+          <div className="text-xl font-bold font-mono text-white mt-1.5 tabular-nums">
+            {latest?.tokensPerSec && latest.tokensPerSec > 0 ? (
+              <>
+                {latest.tokensPerSec.toFixed(1)}{' '}
+                <span className="text-xs text-slate-400 font-normal">tok/s</span>
+              </>
+            ) : (
+              <span className="text-sm text-slate-400 font-normal">Standby</span>
+            )}
           </div>
-          <div className="text-[10px] text-slate-400 mt-0.5">Zero Cloud Latency</div>
+          <div className="text-[10px] text-slate-400 mt-1 font-mono">
+            {latest?.lastInferenceLatencyMs ? (
+              `Last Latency: ${latest.lastInferenceLatencyMs.toFixed(0)} ms`
+            ) : (
+              'Awaiting inference trace'
+            )}
+          </div>
         </div>
       </div>
 
-      {/* Metric Selector Tabs */}
-      <div className="flex items-center justify-between pt-1">
-        <div className="text-xs font-semibold text-slate-600">
-          Real-Time Hardware & Model Execution Telemetry
+      {/* Telemetry Filter Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-800/60">
+        <div className="text-xs font-medium text-slate-400 flex items-center gap-2">
+          <Activity className="w-3.5 h-3.5 text-emerald-400" />
+          <span>Real OS & Process Runtime Metrics (Zero Simulation)</span>
         </div>
-        <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-lg text-xs">
+        <div className="flex items-center gap-1 bg-slate-900/80 p-1 rounded-lg text-xs border border-slate-800">
           <button
             onClick={() => setActiveMetric('all')}
-            className={`px-2.5 py-1 rounded-md font-semibold transition-all cursor-pointer ${
+            className={`px-2.5 py-1 rounded-md font-medium transition-all cursor-pointer ${
               activeMetric === 'all'
-                ? 'bg-white text-slate-900 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-emerald-600/30 text-emerald-300 border border-emerald-500/40'
+                : 'text-slate-400 hover:text-white'
             }`}
           >
-            All Metrics
+            All
           </button>
           <button
-            onClick={() => setActiveMetric('compute')}
-            className={`px-2.5 py-1 rounded-md font-semibold transition-all cursor-pointer ${
-              activeMetric === 'compute'
-                ? 'bg-white text-slate-900 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
+            onClick={() => setActiveMetric('load')}
+            className={`px-2.5 py-1 rounded-md font-medium transition-all cursor-pointer ${
+              activeMetric === 'load'
+                ? 'bg-emerald-600/30 text-emerald-300 border border-emerald-500/40'
+                : 'text-slate-400 hover:text-white'
             }`}
           >
-            Compute (CPU/GPU)
+            System Load (1m)
           </button>
           <button
-            onClick={() => setActiveMetric('vram')}
-            className={`px-2.5 py-1 rounded-md font-semibold transition-all cursor-pointer ${
-              activeMetric === 'vram'
-                ? 'bg-white text-slate-900 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
+            onClick={() => setActiveMetric('process_memory')}
+            className={`px-2.5 py-1 rounded-md font-medium transition-all cursor-pointer ${
+              activeMetric === 'process_memory'
+                ? 'bg-emerald-600/30 text-emerald-300 border border-emerald-500/40'
+                : 'text-slate-400 hover:text-white'
             }`}
           >
-            Model VRAM
+            Process Heap & RSS
+          </button>
+          <button
+            onClick={() => setActiveMetric('system_ram')}
+            className={`px-2.5 py-1 rounded-md font-medium transition-all cursor-pointer ${
+              activeMetric === 'system_ram'
+                ? 'bg-emerald-600/30 text-emerald-300 border border-emerald-500/40'
+                : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            Host RAM
           </button>
         </div>
       </div>
 
       {/* Chart Canvas */}
-      <div className="h-64 w-full bg-slate-50/50 rounded-2xl border border-slate-200/60 p-3 pt-5">
-        <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-            <defs>
-              {/* Electric Cyan gradient */}
-              <linearGradient id="colorCpu" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#00D9FF" stopOpacity={0.4} />
-                <stop offset="95%" stopColor="#00D9FF" stopOpacity={0.0} />
-              </linearGradient>
-              {/* Royal Purple gradient */}
-              <linearGradient id="colorGpu" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#7957FF" stopOpacity={0.4} />
-                <stop offset="95%" stopColor="#7957FF" stopOpacity={0.0} />
-              </linearGradient>
-              {/* Magenta gradient */}
-              <linearGradient id="colorVram" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#F044C8" stopOpacity={0.4} />
-                <stop offset="95%" stopColor="#F044C8" stopOpacity={0.0} />
-              </linearGradient>
-            </defs>
+      <div className="h-64 w-full bg-slate-950/60 rounded-2xl border border-slate-800/80 p-3 pt-5">
+        {chartData.length === 0 ? (
+          <div className="h-full flex flex-col items-center justify-center text-slate-500 text-xs">
+            <Activity className="w-6 h-6 mb-2 text-slate-600 animate-pulse" />
+            <span>Collecting initial real-time OS telemetry samples...</span>
+          </div>
+        ) : (
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+              <defs>
+                <linearGradient id="colorLoad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#10B981" stopOpacity={0.4} />
+                  <stop offset="95%" stopColor="#10B981" stopOpacity={0.0} />
+                </linearGradient>
+                <linearGradient id="colorHeap" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#06B6D4" stopOpacity={0.4} />
+                  <stop offset="95%" stopColor="#06B6D4" stopOpacity={0.0} />
+                </linearGradient>
+                <linearGradient id="colorRss" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#818CF8" stopOpacity={0.4} />
+                  <stop offset="95%" stopColor="#818CF8" stopOpacity={0.0} />
+                </linearGradient>
+                <linearGradient id="colorRam" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#F59E0B" stopOpacity={0.4} />
+                  <stop offset="95%" stopColor="#F59E0B" stopOpacity={0.0} />
+                </linearGradient>
+              </defs>
 
-            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
-            <XAxis
-              dataKey="timeLabel"
-              tickLine={false}
-              axisLine={false}
-              tick={{ fontSize: 10, fill: '#64748B' }}
-            />
-            <YAxis
-              tickLine={false}
-              axisLine={false}
-              tick={{ fontSize: 10, fill: '#64748B' }}
-              domain={[0, activeMetric === 'vram' ? 300 : 100]}
-            />
-            <Tooltip content={<CustomTooltip />} />
-            <Legend
-              verticalAlign="top"
-              align="right"
-              iconType="circle"
-              wrapperStyle={{ fontSize: 11, paddingBottom: 8 }}
-            />
-
-            {(activeMetric === 'all' || activeMetric === 'compute') && (
-              <Area
-                type="monotone"
-                dataKey="cpuPercent"
-                name="CPU Load (%)"
-                stroke="#00D9FF"
-                strokeWidth={2}
-                fillOpacity={1}
-                fill="url(#colorCpu)"
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#1E293B" />
+              <XAxis
+                dataKey="timeLabel"
+                tickLine={false}
+                axisLine={false}
+                tick={{ fontSize: 10, fill: '#64748B' }}
               />
-            )}
-
-            {(activeMetric === 'all' || activeMetric === 'compute') && (
-              <Area
-                type="monotone"
-                dataKey="gpuPercent"
-                name="GPU Tensor (%)"
-                stroke="#7957FF"
-                strokeWidth={2}
-                fillOpacity={1}
-                fill="url(#colorGpu)"
+              <YAxis
+                tickLine={false}
+                axisLine={false}
+                tick={{ fontSize: 10, fill: '#64748B' }}
               />
-            )}
-
-            {(activeMetric === 'all' || activeMetric === 'vram') && (
-              <Area
-                type="monotone"
-                dataKey="vramMb"
-                name="33.7M Model VRAM (MB)"
-                stroke="#F044C8"
-                strokeWidth={2}
-                fillOpacity={1}
-                fill="url(#colorVram)"
+              <Tooltip content={<CustomTooltip />} />
+              <Legend
+                verticalAlign="top"
+                align="right"
+                iconType="circle"
+                wrapperStyle={{ fontSize: 11, paddingBottom: 8 }}
               />
-            )}
-          </AreaChart>
-        </ResponsiveContainer>
+
+              {(activeMetric === 'all' || activeMetric === 'load') && (
+                <Area
+                  type="monotone"
+                  dataKey="loadAvg1m"
+                  name="Load Avg (1m)"
+                  stroke="#10B981"
+                  strokeWidth={2}
+                  fillOpacity={1}
+                  fill="url(#colorLoad)"
+                />
+              )}
+
+              {(activeMetric === 'all' || activeMetric === 'process_memory') && (
+                <Area
+                  type="monotone"
+                  dataKey="processHeapUsedMb"
+                  name="Heap Used (MB)"
+                  stroke="#06B6D4"
+                  strokeWidth={2}
+                  fillOpacity={1}
+                  fill="url(#colorHeap)"
+                />
+              )}
+
+              {(activeMetric === 'all' || activeMetric === 'process_memory') && (
+                <Area
+                  type="monotone"
+                  dataKey="processRssMb"
+                  name="Process RSS (MB)"
+                  stroke="#818CF8"
+                  strokeWidth={2}
+                  fillOpacity={1}
+                  fill="url(#colorRss)"
+                />
+              )}
+
+              {(activeMetric === 'system_ram') && (
+                <Area
+                  type="monotone"
+                  dataKey="systemRamUsedMb"
+                  name="Host RAM Used (MB)"
+                  stroke="#F59E0B"
+                  strokeWidth={2}
+                  fillOpacity={1}
+                  fill="url(#colorRam)"
+                />
+              )}
+            </AreaChart>
+          </ResponsiveContainer>
+        )}
       </div>
     </div>
   );

@@ -52,12 +52,12 @@ export const DICTIONARY: Translations = {
   'btn.search': { th: 'ค้นหา', en: 'Search' },
 
   // Header badges & status
-  'badge.sovereign': { th: 'โมเดลสมองตนเอง 33.7M', en: 'Sovereign 33.7M' },
+  'badge.sovereign': { th: 'สถาปัตยกรรม Native 33.7M', en: 'Native 33.7M Architecture' },
   'badge.verified': { th: 'ผ่านการพิสูจน์แล้ว', en: 'Verified' },
   'badge.private_beta': { th: 'ทดสอบเบต้าส่วนตัว (Private Beta)', en: 'Private Beta' },
   'badge.public_beta': { th: 'ทดสอบเบต้าสาธารณะ (Public Beta)', en: 'Public Beta' },
   'badge.commercial_launch': { th: 'เปิดตัวเชิงพาณิชย์ (Commercial)', en: 'Commercial Launch' },
-  'footer.sovereign_desc': { th: 'สมองประสาทเทียม 33.7M · ปลอด API ภายนอก 100% · รันออฟไลน์ได้', en: 'Native Neural 33.7M · Zero External APIs · Air-Gapped Ready' },
+  'footer.sovereign_desc': { th: 'โมเดลในเครื่อง · ไร้ Cloud AI API ภายนอก · ป้องกันสิทธิ์แบบ Fail-Closed', en: 'First-Party Local Model · Zero External Cloud AI · Fail-Closed Sandbox' },
 
   // Conversational Intelligence
   'chat.title': { th: 'ระบบสนทนาและให้เหตุผลสองภาษา', en: 'Bilingual Conversational & Reasoning Core' },

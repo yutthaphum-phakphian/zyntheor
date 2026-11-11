@@ -37,6 +37,7 @@ export interface KnowledgeDocument {
   byteSize: number;
   provenance: string;
   curatedForTraining: boolean;
+  parsedMetadata?: Record<string, any>;
 }
 
 export interface KnowledgeChunk {
@@ -67,6 +68,10 @@ export interface CuratedDatasetItem {
   text: string;
   tokenCount: number;
   split: 'train' | 'val' | 'eval';
+  qualityScore: number;
+  isSynthetic: boolean;
+  status: 'VERIFIED_READY' | 'NEEDS_REVIEW' | 'FLAGGED';
+  flags?: string[];
 }
 
 export interface CuratedDatasetManifest {
@@ -83,7 +88,129 @@ export interface CuratedDatasetManifest {
   thaiScriptRatio: number;
   englishScriptRatio: number;
   datasetHash: string;
-  status: 'VERIFIED_READY' | 'CURATING' | 'FLAGGED';
+  syntheticCount: number;
+  originalCount: number;
+  qualityScoreAvg: number;
+  status: 'VERIFIED_READY' | 'NEEDS_REVIEW' | 'FLAGGED';
+}
+
+export interface ParsedDocumentResult {
+  cleanText: string;
+  headings: string[];
+  metadata: Record<string, any>;
+  detectedFormat: KnowledgeDocument['format'];
+}
+
+/**
+ * Native Document Parsers for TXT, Markdown, JSON, CSV, and Source Code
+ */
+export function parseDocumentContent(raw: string, format: KnowledgeDocument['format'] = 'markdown'): ParsedDocumentResult {
+  const headings: string[] = [];
+  const metadata: Record<string, any> = {};
+
+  if (!raw || typeof raw !== 'string') {
+    return { cleanText: '', headings: [], metadata: {}, detectedFormat: format };
+  }
+
+  // 1. JSON Parser
+  if (format === 'json') {
+    try {
+      const parsed = JSON.parse(raw);
+      metadata.isJson = true;
+      let textOut = '';
+      if (Array.isArray(parsed)) {
+        metadata.recordCount = parsed.length;
+        textOut = parsed.map((item, idx) => {
+          if (typeof item === 'object' && item !== null) {
+            const props = Object.entries(item).map(([k, v]) => `${k}: ${v}`).join(' | ');
+            return `[Record #${idx + 1}] ${props}`;
+          }
+          return `[Item #${idx + 1}] ${item}`;
+        }).join('\n\n');
+      } else if (typeof parsed === 'object' && parsed !== null) {
+        metadata.keyCount = Object.keys(parsed).length;
+        textOut = Object.entries(parsed).map(([k, v]) => {
+          headings.push(k);
+          const valStr = typeof v === 'object' ? JSON.stringify(v) : String(v);
+          return `## ${k}\n${valStr}`;
+        }).join('\n\n');
+      } else {
+        textOut = String(parsed);
+      }
+      return { cleanText: textOut, headings, metadata, detectedFormat: 'json' };
+    } catch (e: any) {
+      metadata.parseError = e.message;
+      return { cleanText: raw, headings: [], metadata, detectedFormat: 'json' };
+    }
+  }
+
+  // 2. CSV Parser
+  if (format === 'csv') {
+    const lines = raw.split(/\r?\n/).filter((l) => l.trim().length > 0);
+    if (lines.length > 0) {
+      const headers = lines[0].split(',').map((h) => h.trim().replace(/^["']|["']$/g, ''));
+      headings.push(...headers);
+      metadata.columns = headers;
+      metadata.rowCount = lines.length - 1;
+
+      const rowTexts = lines.slice(1).map((line, rIdx) => {
+        const cols = line.split(',').map((c) => c.trim().replace(/^["']|["']$/g, ''));
+        const fields = headers.map((h, i) => `${h}: ${cols[i] || 'N/A'}`).join(' | ');
+        return `[Row ${rIdx + 1}] ${fields}`;
+      });
+
+      return {
+        cleanText: `# CSV Data: ${headers.join(', ')}\n\n${rowTexts.join('\n\n')}`,
+        headings,
+        metadata,
+        detectedFormat: 'csv'
+      };
+    }
+  }
+
+  // 3. Source Code Parser (JavaScript, TypeScript, Python, Shell, HTML/CSS)
+  if (format === 'code') {
+    const lines = raw.split('\n');
+    const symbols: string[] = [];
+    for (const line of lines) {
+      const trimmed = line.trim();
+      const fnMatch = trimmed.match(/(?:function|def|class|interface|type)\s+([a-zA-Z0-9_$]+)/);
+      if (fnMatch && fnMatch[1]) {
+        symbols.push(fnMatch[1]);
+        headings.push(fnMatch[1]);
+      }
+    }
+    metadata.symbols = symbols;
+    metadata.lineCount = lines.length;
+    return {
+      cleanText: `# Source Code Manifest (${symbols.length} symbols)\n\n\`\`\`\n${raw.trim()}\n\`\`\``,
+      headings,
+      metadata,
+      detectedFormat: 'code'
+    };
+  }
+
+  // 4. Markdown Parser
+  if (format === 'markdown') {
+    const lines = raw.split('\n');
+    for (const line of lines) {
+      const hMatch = line.trim().match(/^(#{1,4})\s+(.+)$/);
+      if (hMatch && hMatch[2]) {
+        headings.push(hMatch[2].trim());
+      }
+    }
+    metadata.headingCount = headings.length;
+    return { cleanText: raw.trim(), headings, metadata, detectedFormat: 'markdown' };
+  }
+
+  // 5. Plain TXT
+  const paragraphs = raw.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+  return {
+    cleanText: paragraphs.join('\n\n'),
+    headings: [],
+    metadata: { paragraphCount: paragraphs.length },
+    detectedFormat: 'txt'
+  };
 }
 
 export class KnowledgeWorkspace {
@@ -104,6 +231,10 @@ export class KnowledgeWorkspace {
     if (this.documents.size === 0) {
       this.seedInitialKnowledge();
     }
+  }
+
+  public parseDocumentContent(raw: string, format: KnowledgeDocument['format'] = 'markdown'): ParsedDocumentResult {
+    return parseDocumentContent(raw, format);
   }
 
   public static getInstance(): KnowledgeWorkspace {
@@ -304,7 +435,9 @@ Each token payload enforces strict tenantId validation, role hierarchy checks, a
     curatedForTraining?: boolean;
   }): KnowledgeDocument {
     const id = `doc_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
-    const cleanContent = data.content.trim();
+    const format = data.format || 'markdown';
+    const parsed = parseDocumentContent(data.content, format);
+    const cleanContent = parsed.cleanText.trim();
     const contentHash = crypto.createHash('sha256').update(cleanContent).digest('hex');
     const now = new Date().toISOString();
 
@@ -313,7 +446,7 @@ Each token payload enforces strict tenantId validation, role hierarchy checks, a
       title: data.title.trim(),
       content: cleanContent,
       source: data.source || 'Knowledge Workspace Upload',
-      format: data.format || 'markdown',
+      format,
       collection: data.collection || 'General',
       tags: data.tags || ['general'],
       language: data.language || this.detectLanguage(cleanContent),
@@ -325,7 +458,8 @@ Each token payload enforces strict tenantId validation, role hierarchy checks, a
       chunksCount: 0,
       byteSize: Buffer.byteLength(cleanContent, 'utf8'),
       provenance: data.provenance || 'User imported knowledge note',
-      curatedForTraining: Boolean(data.curatedForTraining)
+      curatedForTraining: Boolean(data.curatedForTraining),
+      parsedMetadata: parsed.metadata
     };
 
     // Generate Chunks
@@ -342,7 +476,8 @@ Each token payload enforces strict tenantId validation, role hierarchy checks, a
       collection: doc.collection,
       chunksCount: doc.chunksCount,
       byteSize: doc.byteSize,
-      contentHash: doc.contentHash
+      contentHash: doc.contentHash,
+      format: doc.format
     });
 
     return doc;
@@ -516,16 +651,58 @@ Each token payload enforces strict tenantId validation, role hierarchy checks, a
     let totalTokensEstimate = 0;
     let thaiCharsCount = 0;
     let latinCharsCount = 0;
+    let syntheticCount = 0;
+    let originalCount = 0;
+    let totalQualityScore = 0;
 
     for (const doc of selectedDocs) {
+      const isDocSynthetic = Boolean(
+        doc.tags.some((t) => t.toLowerCase().includes('synthetic')) ||
+        doc.provenance.toLowerCase().includes('synthetic') ||
+        doc.title.toLowerCase().includes('synthetic')
+      );
+
       const docChunks = this.chunks.filter((c) => c.documentId === doc.id);
       for (const chk of docChunks) {
         // Deduplication check
         if (seenHashes.has(chk.hash)) continue;
         seenHashes.add(chk.hash);
 
-        // Quality filters: minimum character length
-        if (chk.text.length < 40) continue;
+        // Quality Scoring (0 - 100)
+        let qualityScore = 80;
+        const flags: string[] = [];
+
+        if (chk.text.length < 50) {
+          qualityScore -= 25;
+          flags.push('SHORT_FRAGMENT');
+        } else if (chk.text.length > 1200) {
+          qualityScore -= 10;
+          flags.push('OVERSIZED_CHUNK');
+        }
+
+        // Repetition check
+        const words = chk.text.split(/\s+/);
+        const uniqueWords = new Set(words);
+        const uniqueRatio = uniqueWords.size / Math.max(1, words.length);
+        if (uniqueRatio < 0.45) {
+          qualityScore -= 30;
+          flags.push('HIGH_REPETITION');
+        }
+
+        if (isDocSynthetic) {
+          syntheticCount++;
+          flags.push('SYNTHETIC_ORIGIN');
+        } else {
+          originalCount++;
+        }
+
+        // Determine item Quality Gate status
+        let itemStatus: CuratedDatasetItem['status'] = 'VERIFIED_READY';
+        if (isDocSynthetic || qualityScore < 70) {
+          itemStatus = 'NEEDS_REVIEW';
+        }
+
+        totalQualityScore += qualityScore;
 
         // Count characters for script ratio
         thaiCharsCount += (chk.text.match(/[\u0E00-\u0E7F]/g) || []).length;
@@ -548,7 +725,11 @@ Each token payload enforces strict tenantId validation, role hierarchy checks, a
           sourceDocId: doc.id,
           text: chk.text,
           tokenCount: estTokens,
-          split
+          split,
+          qualityScore,
+          isSynthetic: isDocSynthetic,
+          status: itemStatus,
+          flags: flags.length > 0 ? flags : undefined
         });
       }
     }
@@ -561,8 +742,15 @@ Each token payload enforces strict tenantId validation, role hierarchy checks, a
     const totalChars = Math.max(1, thaiCharsCount + latinCharsCount);
     const thaiScriptRatio = Number((thaiCharsCount / totalChars).toFixed(3));
     const englishScriptRatio = Number((latinCharsCount / totalChars).toFixed(3));
+    const qualityScoreAvg = totalSamples > 0 ? Math.round(totalQualityScore / totalSamples) : 0;
 
     const datasetDigest = crypto.createHash('sha256').update(JSON.stringify(items)).digest('hex');
+
+    // Quality Gate: If synthetic samples exist or average quality < 75, requires review
+    const manifestStatus: CuratedDatasetManifest['status'] =
+      syntheticCount > 0 || qualityScoreAvg < 75 || items.some((i) => i.status === 'NEEDS_REVIEW')
+        ? 'NEEDS_REVIEW'
+        : 'VERIFIED_READY';
 
     const manifest: CuratedDatasetManifest = {
       datasetId,
@@ -578,7 +766,10 @@ Each token payload enforces strict tenantId validation, role hierarchy checks, a
       thaiScriptRatio,
       englishScriptRatio,
       datasetHash: datasetDigest,
-      status: 'VERIFIED_READY'
+      syntheticCount,
+      originalCount,
+      qualityScoreAvg,
+      status: manifestStatus
     };
 
     // Save dataset items to disk
@@ -594,6 +785,9 @@ Each token payload enforces strict tenantId validation, role hierarchy checks, a
       trainSamples,
       valSamples,
       evalSamples,
+      syntheticCount,
+      qualityScoreAvg,
+      status: manifest.status,
       datasetHash: manifest.datasetHash
     });
 

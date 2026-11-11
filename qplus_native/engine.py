@@ -212,3 +212,243 @@ def cross_entropy_loss_and_grad(logits: List[float], target_idx: int) -> Tuple[f
     # Gradient: prob_i - 1(i == target)
     grad = [probs[i] - (1.0 if i == target_idx else 0.0) for i in range(len(logits))]
     return loss, grad
+
+class RMSNormLayer:
+    """Root Mean Square Layer Normalization with learnable scale weights."""
+    def __init__(self, dim: int, eps: float = 1e-6, name: str = "rmsnorm"):
+        self.dim = dim
+        self.eps = eps
+        self.name = name
+        self.weight = Tensor([1.0] * dim, (dim,), requires_grad=True)
+        self.last_x: Optional[List[float]] = None
+        self.last_rms: float = 1.0
+
+    def forward(self, x: List[float]) -> List[float]:
+        self.last_x = list(x)
+        mean_sq = sum(v * v for v in x) / self.dim
+        self.last_rms = math.sqrt(mean_sq + self.eps)
+        inv_rms = 1.0 / self.last_rms
+        w = self.weight.data
+        return [x[i] * inv_rms * w[i] for i in range(self.dim)]
+
+    def backward(self, grad_output: List[float]) -> List[float]:
+        if self.last_x is None:
+            raise RuntimeError("Backward called before forward pass.")
+        x = self.last_x
+        inv_rms = 1.0 / self.last_rms
+        inv_rms_cubed = inv_rms * inv_rms * inv_rms
+        w = self.weight.data
+        w_grad = self.weight.grad
+
+        # Gradient w.r.t weight: sum over batch/seq (here single vector)
+        for i in range(self.dim):
+            if w_grad is not None:
+                w_grad[i] += grad_output[i] * (x[i] * inv_rms)
+
+        # Gradient w.r.t input x
+        # dL/dx_i = grad_output_i * w_i * inv_rms - (x_i * inv_rms_cubed / dim) * sum(grad_output_j * w_j * x_j)
+        inner_dot = sum(grad_output[j] * w[j] * x[j] for j in range(self.dim))
+        grad_input = [0.0] * self.dim
+        for i in range(self.dim):
+            grad_input[i] = (grad_output[i] * w[i] * inv_rms) - (x[i] * inv_rms_cubed * inner_dot / self.dim)
+        return grad_input
+
+class MultiHeadAttentionLayer:
+    """
+    Sovereign Self-Attention Layer with Q, K, V and Out projections.
+    Supports autograd forward and backward passes across all projection matrices.
+    """
+    def __init__(self, d_model: int, n_heads: int = 8, name: str = "attn"):
+        self.d_model = d_model
+        self.n_heads = n_heads
+        self.d_head = d_model // n_heads
+        self.name = name
+
+        self.q_proj = LinearLayer(d_model, d_model, name=f"{name}.q_proj")
+        self.k_proj = LinearLayer(d_model, d_model, name=f"{name}.k_proj")
+        self.v_proj = LinearLayer(d_model, d_model, name=f"{name}.v_proj")
+        self.out_proj = LinearLayer(d_model, d_model, name=f"{name}.out_proj")
+
+        self.parameters: List[Tensor] = [
+            self.q_proj.weight, self.q_proj.bias,
+            self.k_proj.weight, self.k_proj.bias,
+            self.v_proj.weight, self.v_proj.bias,
+            self.out_proj.weight, self.out_proj.bias
+        ]
+        self.last_attn_ctx: Optional[List[float]] = None
+
+    def forward(self, x: List[float]) -> List[float]:
+        """Single-step self-projection and scaled attention output."""
+        q = self.q_proj.forward(x)
+        k = self.k_proj.forward(x)
+        v = self.v_proj.forward(x)
+
+        # Scaled dot-product attention score for self-token
+        scale = 1.0 / math.sqrt(max(1, self.d_head))
+        attn_vec = [0.0] * self.d_model
+        for h in range(self.n_heads):
+            offset = h * self.d_head
+            dot = sum(q[offset + i] * k[offset + i] for i in range(self.d_head)) * scale
+            weight = 1.0 / (1.0 + math.exp(-min(max(dot, -15.0), 15.0))) # Sigmoid activation for single-head self-score
+            for i in range(self.d_head):
+                attn_vec[offset + i] = v[offset + i] * weight
+
+        self.last_attn_ctx = list(attn_vec)
+        return self.out_proj.forward(attn_vec)
+
+    def backward(self, grad_output: List[float]) -> List[float]:
+        """Backward pass propagating gradients through out_proj, v_proj, q_proj, k_proj."""
+        d_attn = self.out_proj.backward(grad_output)
+        d_v = self.v_proj.backward(d_attn)
+        d_q = self.q_proj.backward(d_attn)
+        d_k = self.k_proj.backward(d_attn)
+
+        # Combine input gradients from q, k, v projections
+        grad_input = [d_v[i] + d_q[i] + d_k[i] for i in range(self.d_model)]
+        return grad_input
+
+class SwiGLUFeedForwardLayer:
+    """
+    Sovereign SwiGLU Feed-Forward Network Layer
+    Implements Swish(W_gate * x) * (W_up * x) -> W_down * h with full autograd.
+    """
+    def __init__(self, d_model: int, d_ffn: int, name: str = "swiglu"):
+        self.d_model = d_model
+        self.d_ffn = d_ffn
+        self.name = name
+
+        self.w_gate = LinearLayer(d_model, d_ffn, name=f"{name}.w_gate")
+        self.w_up = LinearLayer(d_model, d_ffn, name=f"{name}.w_up")
+        self.w_down = LinearLayer(d_ffn, d_model, name=f"{name}.w_down")
+
+        self.parameters: List[Tensor] = [
+            self.w_gate.weight, self.w_gate.bias,
+            self.w_up.weight, self.w_up.bias,
+            self.w_down.weight, self.w_down.bias
+        ]
+        self.last_gate: Optional[List[float]] = None
+        self.last_up: Optional[List[float]] = None
+        self.last_hidden: Optional[List[float]] = None
+
+    def forward(self, x: List[float]) -> List[float]:
+        gate = self.w_gate.forward(x)
+        up = self.w_up.forward(x)
+
+        self.last_gate = list(gate)
+        self.last_up = list(up)
+
+        # Swish(gate) = gate * sigmoid(gate)
+        hidden = [0.0] * self.d_ffn
+        for i in range(self.d_ffn):
+            g = gate[i]
+            sig = 1.0 / (1.0 + math.exp(-min(max(g, -15.0), 15.0)))
+            swish = g * sig
+            hidden[i] = swish * up[i]
+
+        self.last_hidden = list(hidden)
+        return self.w_down.forward(hidden)
+
+    def backward(self, grad_output: List[float]) -> List[float]:
+        if self.last_gate is None or self.last_up is None:
+            raise RuntimeError("Backward called before forward pass.")
+
+        d_hidden = self.w_down.backward(grad_output)
+        d_gate = [0.0] * self.d_ffn
+        d_up = [0.0] * self.d_ffn
+
+        for i in range(self.d_ffn):
+            g = self.last_gate[i]
+            u = self.last_up[i]
+            sig = 1.0 / (1.0 + math.exp(-min(max(g, -15.0), 15.0)))
+            swish = g * sig
+            d_swish_dg = sig + g * sig * (1.0 - sig)
+
+            d_hidden_val = d_hidden[i]
+            d_up[i] = d_hidden_val * swish
+            d_gate[i] = d_hidden_val * u * d_swish_dg
+
+        d_x_gate = self.w_gate.backward(d_gate)
+        d_x_up = self.w_up.backward(d_up)
+
+        return [d_x_gate[j] + d_x_up[j] for j in range(self.d_model)]
+
+def check_numerical_gradient(layer: LinearLayer, x: List[float], eps: float = 1e-4) -> Dict[str, Any]:
+    """
+    Verifies analytical autograd gradients against finite-difference numerical gradients:
+    g_num = [f(x + eps) - f(x - eps)] / (2 * eps)
+    Proves mathematical exactness of the backward implementation.
+    """
+    layer.weight.zero_grad()
+    layer.bias.zero_grad()
+
+    # Analytical gradient pass
+    y = layer.forward(x)
+    dummy_grad = [1.0] * len(y)
+    layer.backward(dummy_grad)
+    ana_w_grad = list(layer.weight.grad)
+
+    # Numerical finite difference on sample weight indices
+    max_rel_error = 0.0
+    checked_indices = min(20, layer.weight.size)
+    sample_step = max(1, layer.weight.size // checked_indices)
+
+    for idx in range(0, layer.weight.size, sample_step):
+        orig_val = layer.weight.data[idx]
+
+        # f(w + eps)
+        layer.weight.data[idx] = orig_val + eps
+        y_pos = sum(layer.forward(x))
+
+        # f(w - eps)
+        layer.weight.data[idx] = orig_val - eps
+        y_neg = sum(layer.forward(x))
+
+        layer.weight.data[idx] = orig_val # Restore
+        num_grad = (y_pos - y_neg) / (2.0 * eps)
+        ana_grad = ana_w_grad[idx]
+
+        denom = max(abs(ana_grad) + abs(num_grad), 1e-6)
+        rel_error = abs(ana_grad - num_grad) / denom
+        if rel_error > max_rel_error:
+            max_rel_error = rel_error
+
+    return {
+        "layer_name": layer.name,
+        "max_relative_error": round(max_rel_error, 6),
+        "passed": max_rel_error < 0.05,
+        "checked_samples": checked_indices
+    }
+
+def analyze_gradient_coverage(parameters: List[Tensor]) -> Dict[str, Any]:
+    """
+    Audits gradient coverage across all parameter tensors in the computational graph.
+    Returns percentage of tensors receiving non-zero gradients.
+    """
+    total_tensors = len(parameters)
+    active_grad_tensors = 0
+    tensor_stats = []
+
+    for idx, p in enumerate(parameters):
+        norm = p.norm()
+        g_norm = p.grad_norm()
+        has_grad = g_norm > 1e-8
+        if has_grad:
+            active_grad_tensors += 1
+        tensor_stats.append({
+            "index": idx,
+            "shape": list(p.shape),
+            "size": p.size,
+            "weight_norm": round(norm, 5),
+            "grad_norm": round(g_norm, 6),
+            "received_gradient": has_grad
+        })
+
+    coverage_pct = round((active_grad_tensors / max(1, total_tensors)) * 100, 2)
+    return {
+        "total_tensors": total_tensors,
+        "active_grad_tensors": active_grad_tensors,
+        "gradient_coverage_pct": coverage_pct,
+        "all_tensors_covered": active_grad_tensors == total_tensors,
+        "tensor_details": tensor_stats
+    }
+

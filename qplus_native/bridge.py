@@ -324,7 +324,8 @@ def main():
                 role = params.get("role", "coder")
                 max_tokens = params.get("max_tokens", 1024)
                 temp = params.get("temperature", 0.2)
-                res = model.generate(prompt, role=role, max_tokens=max_tokens, temperature=temp)
+                corr_id = params.get("correlation_id")
+                res = model.generate(prompt, role=role, max_tokens=max_tokens, temperature=temp, correlation_id=corr_id)
                 res["id"] = req_id
                 sys.stdout.write(json.dumps(res) + "\n")
                 sys.stdout.flush()
@@ -332,16 +333,19 @@ def main():
             elif cmd == "stream_generate":
                 prompt = params.get("prompt", "")
                 role = params.get("role", "coder")
-                for chunk in model.stream_generate(prompt, role=role):
+                corr_id = params.get("correlation_id")
+                for chunk in model.stream_generate(prompt, role=role, correlation_id=corr_id):
                     sys.stdout.write(json.dumps({
                         "id": req_id,
                         "type": "chunk",
-                        "text": chunk
+                        "text": chunk,
+                        "correlation_id": corr_id
                     }) + "\n")
                     sys.stdout.flush()
                 sys.stdout.write(json.dumps({
                     "id": req_id,
-                    "type": "done"
+                    "type": "done",
+                    "correlation_id": corr_id
                 }) + "\n")
                 sys.stdout.flush()
 
