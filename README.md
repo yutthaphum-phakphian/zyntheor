@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="./assets/banner-top.svg" alt="ZYNTHEOR — VIVID INTELLIGENCE" width="100%" />
+</p>
+
 # ZYNTHEOR — VIVID INTELLIGENCE
 
 <p align="center">
@@ -327,6 +331,5 @@ Distributed under the **AGPL-3.0 License**. Engineered for complete data soverei
 ---
 
 <p align="center">
-  <b>ZYNTHEOR — VIVID INTELLIGENCE</b><br />
-  <sub>Built to Compete · Measured by Intelligence · Proven by Performance</sub>
+  <img src="./assets/banner-bottom.svg" alt="ZYNTHEOR — VIVID INTELLIGENCE" width="100%" />
 </p>

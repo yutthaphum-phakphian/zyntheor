@@ -43,6 +43,7 @@ export default function App() {
   const [isQuickRunning, setIsQuickRunning] = useState(false);
   const [quickLogs, setQuickLogs] = useState<string[]>([]);
   const [quickDone, setQuickDone] = useState(false);
+  const [logTheme, setLogTheme] = useState<'emerald_dark' | 'high_contrast'>('emerald_dark');
 
   const fetchStatus = async () => {
     setIsRefreshing(true);
@@ -259,20 +260,61 @@ export default function App() {
               </div>
 
               {/* Progress Log Area */}
-              <div className="p-4 bg-[#121629] rounded-xl text-slate-200 font-mono text-xs max-h-56 overflow-y-auto space-y-1.5 border border-slate-800">
-                {quickLogs.length === 0 ? (
-                  <span className="text-slate-400 italic">
-                    {lang === 'th' 
-                      ? 'กด "สั่งการประมวลผล" เพื่อเริ่มการประมวลผลและดูเส้นทางการคิด' 
-                      : 'Click "Dispatch Engine" to stream real native execution trace.'}
+              <div
+                className={`rounded-xl font-mono text-xs border transition-colors overflow-hidden ${
+                  logTheme === 'high_contrast'
+                    ? 'bg-black text-white border-white/60'
+                    : 'bg-[#071B18] text-[#A7BDB2] border-[#24483D]'
+                }`}
+              >
+                <div
+                  className={`px-3.5 py-2 flex items-center justify-between border-b ${
+                    logTheme === 'high_contrast'
+                      ? 'bg-zinc-950 border-white/30'
+                      : 'bg-[#0D211E] border-[#24483D]'
+                  }`}
+                >
+                  <span
+                    className={`text-[10px] font-bold uppercase tracking-wider ${
+                      logTheme === 'high_contrast' ? 'text-white' : 'text-[#10B981]'
+                    }`}
+                  >
+                    {lang === 'th' ? 'บันทึกการทำงาน (Terminal)' : 'Execution Trace'}
                   </span>
-                ) : (
-                  quickLogs.map((log, idx) => (
-                    <div key={idx} className="text-[11px] leading-relaxed">
-                      {log}
-                    </div>
-                  ))
-                )}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setLogTheme((prev) => (prev === 'emerald_dark' ? 'high_contrast' : 'emerald_dark'))
+                    }
+                    className={`px-2.5 py-1 rounded-md text-[10px] font-bold transition-colors cursor-pointer border ${
+                      logTheme === 'high_contrast'
+                        ? 'bg-white text-black border-white hover:bg-zinc-200'
+                        : 'bg-[#102B25] text-[#F0F7F3] border-[#24483D] hover:border-[#10B981]'
+                    }`}
+                  >
+                    {logTheme === 'emerald_dark' ? 'Emerald Dark' : 'High Contrast'}
+                  </button>
+                </div>
+                <div className="p-4 max-h-56 overflow-y-auto space-y-1.5">
+                  {quickLogs.length === 0 ? (
+                    <span className={logTheme === 'high_contrast' ? 'text-zinc-300 italic' : 'text-[#A7BDB2]/70 italic'}>
+                      {lang === 'th' 
+                        ? 'กด "สั่งการประมวลผล" เพื่อเริ่มการประมวลผลและดูเส้นทางการคิด' 
+                        : 'Click "Dispatch Engine" to stream real native execution trace.'}
+                    </span>
+                  ) : (
+                    quickLogs.map((log, idx) => (
+                      <div
+                        key={idx}
+                        className={`text-[11px] leading-relaxed ${
+                          logTheme === 'high_contrast' ? 'text-white' : 'text-[#F0F7F3]'
+                        }`}
+                      >
+                        {log}
+                      </div>
+                    ))
+                  )}
+                </div>
               </div>
 
               {quickDone && (

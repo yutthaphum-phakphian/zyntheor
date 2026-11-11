@@ -1,0 +1,53 @@
+<svg width="1200" height="280" viewBox="0 0 1200 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1200" y2="280" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#041411"/>
+      <stop offset="50%" stop-color="#071B18"/>
+      <stop offset="100%" stop-color="#0D211E"/>
+    </linearGradient>
+    <linearGradient id="emeraldAmber" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="65%" stop-color="#047857"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+    <radialGradient id="glowEmerald" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowAmber" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#24483D" stroke-width="0.6" stroke-opacity="0.45"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="280" rx="20" fill="url(#bgGrad)"/>
+  <rect width="1200" height="280" rx="20" fill="url(#grid)"/>
+  <circle cx="240" cy="140" r="220" fill="url(#glowEmerald)"/>
+  <circle cx="960" cy="140" r="200" fill="url(#glowAmber)"/>
+  <rect x="1.5" y="1.5" width="1197" height="277" rx="18.5" stroke="#24483D" stroke-width="1.5"/>
+
+  <!-- Neural Crest Emblem -->
+  <g transform="translate(115, 76)">
+    <polygon points="64,0 120,32 120,96 64,128 8,96 8,32" fill="#102B25" stroke="url(#emeraldAmber)" stroke-width="2.5"/>
+    <polygon points="64,18 104,41 104,87 64,110 24,87 24,41" fill="none" stroke="#10B981" stroke-width="1.2" stroke-opacity="0.6"/>
+    <circle cx="64" cy="64" r="14" fill="#10B981"/>
+    <circle cx="64" cy="64" r="6" fill="#FFB454"/>
+    <line x1="64" y1="18" x2="64" y2="50" stroke="#10B981" stroke-width="1.5"/>
+    <line x1="64" y1="78" x2="64" y2="110" stroke="#F59E0B" stroke-width="1.5"/>
+    <line x1="24" y1="41" x2="52" y2="57" stroke="#10B981" stroke-width="1.5"/>
+    <line x1="104" y1="87" x2="76" y2="71" stroke="#F59E0B" stroke-width="1.5"/>
+  </g>
+
+  <!-- Title & Tagline -->
+  <text x="275" y="122" fill="#F0F7F3" font-family="system-ui, -apple-system, sans-serif" font-size="54" font-weight="800" letter-spacing="4">ZYNTHEOR</text>
+  <text x="278" y="156" fill="#10B981" font-family="ui-monospace, monospace" font-size="16" font-weight="700" letter-spacing="3">VIVID INTELLIGENCE · INTELLIGENCE WITHOUT BOUNDARIES</text>
+  <text x="278" y="192" fill="#A7BDB2" font-family="system-ui, -apple-system, sans-serif" font-size="15" font-weight="500">First-Party 33.7M Native Neural Core · Zero External AI APIs · SHA-256 Audit Ledger</text>
+
+  <!-- Status Pill -->
+  <rect x="278" y="214" width="240" height="28" rx="6" fill="#102B25" stroke="#24483D" stroke-width="1"/>
+  <circle cx="296" cy="228" r="4" fill="#10B981"/>
+  <text x="310" y="232" fill="#F0F7F3" font-family="ui-monospace, monospace" font-size="11" font-weight="600">SOVEREIGN RUNTIME: ACTIVE</text>
+</svg>
