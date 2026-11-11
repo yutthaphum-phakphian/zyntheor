@@ -31,7 +31,7 @@ interface SidebarProps {
 interface NavItem {
   id: ModuleId;
   labelKey: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>;
   accentColor: string;
 }
 
@@ -109,19 +109,27 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       {/* Sidebar container */}
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-50 w-72 bg-white border-r border-slate-200/80 flex flex-col justify-between transition-transform duration-300 ease-in-out lg:translate-x-0 ${
+        className={`fixed top-0 bottom-0 left-0 z-50 w-72 flex flex-col justify-between transition-transform duration-300 ease-in-out lg:translate-x-0 ${
           isMobileOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
+        style={{
+          backgroundColor: 'var(--app-surface)',
+          borderRight: '1px solid var(--app-card-border)',
+          color: 'var(--app-text-primary)'
+        }}
       >
         {/* Top Wordmark & Identity */}
         <div>
-          <div className="h-16 px-6 flex items-center justify-between border-b border-slate-100">
+          <div 
+            className="h-16 px-6 flex items-center justify-between"
+            style={{ borderBottom: '1px solid var(--app-card-border)' }}
+          >
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-xl vivid-gradient-brand flex items-center justify-center text-white font-black text-lg shadow-md shadow-blue-500/20">
                 Z
               </div>
               <div>
-                <span className="font-extrabold text-base tracking-tight bg-gradient-to-r from-slate-900 via-indigo-950 to-blue-900 bg-clip-text text-transparent">
+                <span className="font-extrabold text-base tracking-tight bg-gradient-to-r from-blue-400 via-indigo-400 to-cyan-300 bg-clip-text text-transparent">
                   ZYNTHEOR
                 </span>
                 <div className="text-[10px] font-bold tracking-widest text-[#7957FF] uppercase">
@@ -135,7 +143,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <div className="overflow-y-auto px-4 py-4 space-y-6 max-h-[calc(100vh-140px)]">
             {groups.map((group) => (
               <div key={group.groupKey} className="space-y-1">
-                <div className="px-3 text-[11px] font-bold text-slate-400 tracking-wider uppercase">
+                <div 
+                  className="px-3 text-[11px] font-bold tracking-wider uppercase"
+                  style={{ color: 'var(--app-text-secondary)' }}
+                >
                   {t(group.groupKey)}
                 </div>
                 {group.items.map((item) => {
@@ -145,24 +156,26 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     <button
                       key={item.id}
                       onClick={() => handleItemClick(item.id)}
-                      className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-all duration-150 text-left cursor-pointer ${
-                        isActive
-                          ? 'bg-slate-900 text-white shadow-sm shadow-slate-900/10'
-                          : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
-                      }`}
+                      className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-all duration-150 text-left cursor-pointer"
+                      style={{
+                        backgroundColor: isActive ? 'var(--app-accent)' : 'transparent',
+                        color: isActive ? '#FFFFFF' : 'var(--app-text-primary)',
+                        opacity: isActive ? 1 : 0.85
+                      }}
                     >
                       <div className="flex items-center gap-2.5 truncate">
                         <Icon
-                          className={`w-4 h-4 shrink-0 transition-colors ${
-                            isActive ? 'text-[#00D9FF]' : 'text-slate-400'
-                          }`}
+                          className="w-4 h-4 shrink-0 transition-colors"
+                          style={{
+                            color: isActive ? '#FFFFFF' : item.accentColor
+                          }}
                         />
                         <span className="truncate">{t(item.labelKey)}</span>
                       </div>
                       {isActive ? (
-                        <div className="w-1.5 h-1.5 rounded-full bg-[#00D9FF]" />
+                        <div className="w-1.5 h-1.5 rounded-full bg-white shadow-sm" />
                       ) : (
-                        <ChevronRight className="w-3.5 h-3.5 text-slate-300 opacity-0 group-hover:opacity-100" />
+                        <ChevronRight className="w-3.5 h-3.5 opacity-40" />
                       )}
                     </button>
                   );
@@ -173,12 +186,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
 
         {/* Footer Sovereign Trust marker */}
-        <div className="p-4 border-t border-slate-100 bg-slate-50/60">
-          <div className="flex items-center justify-between text-xs text-slate-500">
-            <span className="font-semibold text-slate-700">Native Neural 33.7M</span>
-            <span className="text-[11px] font-mono text-emerald-600 font-bold">100% SOVEREIGN</span>
+        <div 
+          className="p-4"
+          style={{ 
+            borderTop: '1px solid var(--app-card-border)',
+            backgroundColor: 'var(--app-card)'
+          }}
+        >
+          <div className="flex items-center justify-between text-xs">
+            <span className="font-semibold" style={{ color: 'var(--app-text-primary)' }}>Native Neural 33.7M</span>
+            <span className="text-[11px] font-mono font-bold" style={{ color: 'var(--status-verified)' }}>100% SOVEREIGN</span>
           </div>
-          <div className="text-[10px] text-slate-400 mt-0.5 truncate">
+          <div className="text-[10px] mt-0.5 truncate" style={{ color: 'var(--app-text-secondary)' }}>
             {t('footer.sovereign_desc')}
           </div>
         </div>

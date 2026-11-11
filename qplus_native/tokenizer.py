@@ -36,11 +36,19 @@ class SovereignTokenizer:
                 self.id_to_token[curr_id] = ch
                 curr_id += 1
 
-        # 3. High-frequency code tokens, keywords, and domain subwords
+        # 3. Thai Unicode Block (U+0E01 to U+0E5B) - All consonants, vowels, tone marks, numerals, symbols
+        for code_point in range(0x0E01, 0x0E5C):
+            th_ch = chr(code_point)
+            if th_ch not in self.token_to_id and curr_id < self.vocab_size:
+                self.token_to_id[th_ch] = curr_id
+                self.id_to_token[curr_id] = th_ch
+                curr_id += 1
+
+        # 4. High-frequency code tokens, keywords, Thai subwords, and domain vocabulary
         common_subwords = [
             # Code structure & operators
             "    ", "  ", "\n\n", "const", "let", "var", "function", "return", "import", "export",
-            "class", "async", "await", "def", "class", "self", "None", "True", "False",
+            "class", "async", "await", "def", "self", "None", "True", "False",
             "from", "type", "interface", "extends", "implements", "public", "private",
             "if", "else", "for", "while", "switch", "case", "break", "continue", "try", "catch", "throw",
             "console.log", "process.stdout", "print(", "return ", "throw new Error",
@@ -53,8 +61,13 @@ class SovereignTokenizer:
             "Map", "Set", "Array", "Object", "Promise", "Buffer", "Error", "Date",
             "push", "pop", "shift", "unshift", "slice", "splice", "filter", "map", "reduce",
             "get", "set", "has", "delete", "clear", "keys", "values", "entries",
-            # Thai common vowels & consonants for sovereign multi-lingual support
+            # Thai common words, prefixes, and grammatical particles
             "การ", "ความ", "ของ", "ที่", "เป็น", "ใน", "ให้", "ได้", "และ", "มี", "ไม่", "จะ", "นี้", "ว่า", "กับ", "เพื่อ", "โดย",
+            "สวัสดี", "ระบบ", "ทดสอบ", "ตรวจสอบ", "ประมวลผล", "สถาปัตยกรรม", "ปัญญาประดิษฐ์",
+            "ภาษา", "ข้อมูล", "ความปลอดภัย", "พัฒนา", "วิเคราะห์", "อัจฉริยะ", "ทำงาน", "ผู้ใช้",
+            "ความจำ", "คำสั่ง", "สิทธิ์", "บันทึก", "เชื่อมต่อ", "เซิร์ฟเวอร์", "เซสชัน", "สมอง",
+            "โมเดล", "แท้จริง", "สำเร็จ", "ภารกิจ", "สถิติ", "ประสิทธิภาพ", "ทดลอง", "ตัวชี้วัด",
+            "ศูนย์บัญชาการ", "ธรรมาภิบาล", "การสนทนา", "สตูดิโอ", "เครื่องมือ", "อัตโนมัติ",
             # Architectural & sovereign tokens
             "ZYNTHEOR", "Sovereign", "Architecture", "Orchestrator", "AuditLedger", "ToolGateway",
             "NativeNeuralLM", "Verification", "Inference", "Memory", "Checkpoint", "Evolution",

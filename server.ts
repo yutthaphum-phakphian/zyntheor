@@ -200,6 +200,25 @@ app.post('/api/verify/suite', async (_req: Request, res: Response) => {
   }
 });
 
+// 3b. Language Integrity Test Suite (Thai, English, Code-Switching)
+app.post('/api/verify/language-integrity', async (_req: Request, res: Response) => {
+  try {
+    const provider = NativeNeuralLMProvider.getInstance();
+    const result = await provider.verifyLanguageIntegrity();
+
+    AuditLedger.append('SYSTEM', 'LANGUAGE_INTEGRITY_VERIFIED', {
+      passed: result.passed_tests,
+      total: result.total_tests,
+      verified: result.verified,
+      checkpointHash: result.checkpoint_hash
+    });
+
+    res.json({ success: true, suite: result });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
 // 4. Self-Evolving Native Intelligence Loop (5 stages)
 app.post('/api/self-evolve/run', async (req: Request, res: Response) => {
   try {
@@ -353,6 +372,20 @@ app.get('/api/memory/episodic/:key', (req: Request, res: Response) => {
     if (!item) {
       return res.status(404).json({ success: false, error: 'Memory item not found' });
     }
+    res.json({ success: true, item });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.put('/api/memory/episodic/:key', (req: Request, res: Response) => {
+  try {
+    const { value, category, metadata } = req.body;
+    if (value === undefined) {
+      return res.status(400).json({ error: 'value is required for memory update' });
+    }
+    const memoryCtrl = NativeMemoryController.getInstance();
+    const item = memoryCtrl.updateMemory(req.params.key, value, category, metadata);
     res.json({ success: true, item });
   } catch (err: any) {
     res.status(500).json({ success: false, error: err.message });

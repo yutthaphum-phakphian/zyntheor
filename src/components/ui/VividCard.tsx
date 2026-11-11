@@ -38,18 +38,40 @@ export const VividCard: React.FC<VividCardProps> = ({
 
   return (
     <div
-      className={`rounded-2xl transition-all duration-200 overflow-hidden ${
+      className={`rounded-2xl transition-all duration-200 overflow-hidden shadow-sm ${
         isNavy
           ? 'bg-[#17172B] text-slate-100 border border-slate-700/60 shadow-xl shadow-indigo-950/20'
-          : 'bg-white text-slate-800 border border-slate-200/70 shadow-sm hover:shadow-md hover:shadow-indigo-100/50'
+          : 'border shadow-indigo-500/5'
       } ${className}`}
+      style={!isNavy ? {
+        backgroundColor: 'var(--app-card)',
+        borderColor: 'var(--app-card-border)',
+        color: 'var(--app-text-primary)'
+      } : undefined}
     >
       {getGradientLine() && <div className={getGradientLine()!} />}
       {(title || headerAction) && (
-        <div className={`px-6 py-4 flex items-center justify-between border-b ${isNavy ? 'border-slate-800' : 'border-slate-100'}`}>
+        <div 
+          className={`px-6 py-4 flex items-center justify-between border-b ${isNavy ? 'border-slate-800' : ''}`}
+          style={!isNavy ? { borderColor: 'var(--app-card-border)' } : undefined}
+        >
           <div>
-            {title && <h3 className={`font-semibold text-base tracking-tight ${isNavy ? 'text-white' : 'text-slate-900'}`}>{title}</h3>}
-            {subtitle && <p className={`text-xs mt-0.5 ${isNavy ? 'text-slate-400' : 'text-slate-500'}`}>{subtitle}</p>}
+            {title && (
+              <h3 
+                className="font-semibold text-base tracking-tight"
+                style={!isNavy ? { color: 'var(--app-text-primary)' } : undefined}
+              >
+                {title}
+              </h3>
+            )}
+            {subtitle && (
+              <p 
+                className="text-xs mt-0.5"
+                style={!isNavy ? { color: 'var(--app-text-secondary)' } : undefined}
+              >
+                {subtitle}
+              </p>
+            )}
           </div>
           {headerAction && <div className="shrink-0">{headerAction}</div>}
         </div>

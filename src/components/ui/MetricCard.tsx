@@ -44,23 +44,45 @@ export const MetricCard: React.FC<MetricCardProps> = ({
   };
 
   return (
-    <div className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md hover:shadow-indigo-50/60 transition-all duration-200 flex flex-col justify-between">
+    <div 
+      className="rounded-2xl p-5 border shadow-sm transition-all duration-200 flex flex-col justify-between"
+      style={{
+        backgroundColor: 'var(--app-card)',
+        borderColor: 'var(--app-card-border)',
+        color: 'var(--app-text-primary)'
+      }}
+    >
       <div className="flex items-start justify-between">
-        <span className="text-xs font-medium text-slate-500 uppercase tracking-wider">{title}</span>
+        <span 
+          className="text-xs font-medium uppercase tracking-wider"
+          style={{ color: 'var(--app-text-secondary)' }}
+        >
+          {title}
+        </span>
         <div className={`w-9 h-9 rounded-xl flex items-center justify-center border shrink-0 ${getIconContainerStyle()}`}>
           {icon}
         </div>
       </div>
       <div className="mt-3">
-        <div className="text-2xl font-bold tracking-tight text-slate-900 font-mono tabular-nums">
+        <div 
+          className="text-2xl font-bold tracking-tight font-mono tabular-nums"
+          style={{ color: 'var(--app-text-primary)' }}
+        >
           {value}
         </div>
         <div className="flex items-center justify-between mt-1 text-xs">
-          {subtitle && <span className="text-slate-500 truncate">{subtitle}</span>}
+          {subtitle && (
+            <span 
+              className="truncate"
+              style={{ color: 'var(--app-text-secondary)' }}
+            >
+              {subtitle}
+            </span>
+          )}
           {trend && (
             <span
               className={`font-semibold ml-auto shrink-0 ${
-                trend.isPositive ? 'text-emerald-600' : 'text-rose-600'
+                trend.isPositive ? 'text-emerald-500' : 'text-rose-500'
               }`}
             >
               {trend.value}

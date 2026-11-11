@@ -34,6 +34,26 @@ export interface VerificationResult {
   }>;
 }
 
+export interface LanguageIntegrityResult {
+  verified: boolean;
+  total_tests: number;
+  passed_tests: number;
+  checkpoint_hash: string;
+  timestamp: number;
+  results: Array<{
+    test_id: string;
+    name: string;
+    script_type: string;
+    sample_length: number;
+    token_count: number;
+    unk_count: number;
+    roundtrip_exact: boolean;
+    status: 'PASS' | 'FAIL';
+    evidence: string;
+    duration_ms: number;
+  }>;
+}
+
 export interface EvolutionRecord {
   cycle_id: string;
   timestamp: number;
@@ -229,6 +249,10 @@ export class NativeNeuralLMProvider {
 
   public async verifySuite(): Promise<VerificationResult> {
     return this.sendCommand<VerificationResult>('verify_suite');
+  }
+
+  public async verifyLanguageIntegrity(): Promise<LanguageIntegrityResult> {
+    return this.sendCommand<LanguageIntegrityResult>('verify_language_integrity');
   }
 
   public async selfEvolve(domain: string = 'algorithm_resilience'): Promise<EvolutionRecord> {

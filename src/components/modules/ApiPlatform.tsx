@@ -30,40 +30,46 @@ export const ApiPlatform: React.FC = () => {
   };
 
   const codeSnippets = {
-    curl: `curl -X POST https://your-domain/api/agent/execute \\
+    curl: `curl -X POST https://your-domain/api/inference/generate \\
   -H "Content-Type: application/json" \\
   -H "Authorization: Bearer ${apiKey}" \\
-  -d '{"goal": "Build In-Memory LRU Cache with TTL"}'`,
+  -d '{"prompt": "Analyze Thai & English semantic alignment with reasoning chain", "max_tokens": 128}'`,
     node: `import fetch from 'node-fetch';
 
-const response = await fetch('https://your-domain/api/agent/execute', {
+// Call Native 33.7M Neural Model with Reasoning Chain
+const response = await fetch('https://your-domain/api/inference/generate', {
   method: 'POST',
   headers: {
     'Content-Type': 'application/json',
     'Authorization': 'Bearer ${apiKey}'
   },
-  body: JSON.stringify({ goal: 'Build In-Memory LRU Cache with TTL' })
+  body: JSON.stringify({
+    prompt: 'Synthesize verified neural reasoning plan',
+    max_tokens: 128
+  })
 });
 
-// Stream NDJSON events (Planner -> Coder -> Reviewer -> Tester)
-for await (const chunk of response.body) {
-  const event = JSON.parse(chunk.toString());
-  console.log(\`[\${event.role}] \${event.message}\`);
-}`,
+const result = await response.json();
+console.log('Model Output:', result.text);
+console.log('Reasoning Steps:', result.reasoning_chain);
+console.log('Latency:', result.latency_ms, 'ms');`,
     python: `import requests, json
 
-url = "https://your-domain/api/agent/execute"
+url = "https://your-domain/api/inference/generate"
 headers = {
     "Content-Type": "application/json",
-    "Authorization": "Bearer ${apiKey}"
+    "Authorization": f"Bearer {apiKey}"
 }
-payload = {"goal": "Build In-Memory LRU Cache with TTL"}
+payload = {
+    "prompt": "Evaluate cognitive reasoning depth across Thai & English",
+    "max_tokens": 128
+}
 
-with requests.post(url, json=payload, headers=headers, stream=True) as r:
-    for line in r.iter_lines():
-        if line:
-            event = json.loads(line)
-            print(f"[{event.get('role')}] {event.get('message')}")`
+response = requests.post(url, json=payload, headers=headers)
+data = response.json()
+print("Generated Tokens:", data.get("text"))
+print("Reasoning Chain:", data.get("reasoning_chain"))
+print(f"Inference Latency: {data.get('latency_ms')}ms")`
   };
 
   return (
@@ -71,7 +77,7 @@ with requests.post(url, json=payload, headers=headers, stream=True) as r:
       {/* API Key Card */}
       <VividCard
         title="Sovereign API Credentials & Key Management"
-        subtitle="Cryptographically verified tenant keys for headless multi-agent execution"
+        subtitle="Cryptographically verified tenant keys for native intelligence inference and episodic memory"
         gradientAccent="cyan"
       >
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 rounded-xl bg-slate-50 border border-slate-200/80">

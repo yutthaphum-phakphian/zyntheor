@@ -314,7 +314,7 @@ export const ConversationalIntelligence: React.FC = () => {
         </div>
 
         {/* Right: Active Chat Viewport (9 cols) */}
-        <div className="lg:col-span-9 bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col h-[680px]">
+        <div className="lg:col-span-9 bg-[var(--app-surface)] rounded-3xl border border-[var(--app-card-border)] shadow-sm overflow-hidden flex flex-col h-[680px]">
           {/* Chat Messages Area */}
           <div className="flex-1 p-6 overflow-y-auto space-y-6">
             {activeSession.messages.map((msg) => (
@@ -405,16 +405,16 @@ export const ConversationalIntelligence: React.FC = () => {
           </div>
 
           {/* Prompt Suggestions */}
-          <div className="px-6 py-2.5 border-t border-slate-100 flex items-center gap-2 overflow-x-auto bg-slate-50/50">
-            <span className="text-[10px] uppercase font-bold text-slate-400 shrink-0 flex items-center gap-1">
-              <Sparkles className="w-3 h-3 text-[#397BFF]" />
+          <div className="px-6 py-2.5 border-t border-[var(--app-card-border)] flex items-center gap-2 overflow-x-auto bg-[var(--app-bg)]/50">
+            <span className="text-[10px] uppercase font-bold text-[var(--app-text-secondary)] shrink-0 flex items-center gap-1">
+              <Sparkles className="w-3 h-3 text-[var(--app-accent)]" />
               {lang === 'th' ? 'ตัวอย่างคำสั่ง:' : 'Prompts:'}
             </span>
             {promptSuggestions.map((s, idx) => (
               <button
                 key={idx}
                 onClick={() => handleSendMessage(s)}
-                className="px-2.5 py-1 text-[11px] rounded-lg bg-white border border-slate-200 hover:border-[#397BFF] text-slate-700 hover:text-[#397BFF] whitespace-nowrap transition-colors cursor-pointer font-medium shadow-2xs"
+                className="px-2.5 py-1 text-[11px] rounded-lg bg-[var(--app-surface)] border border-[var(--app-card-border)] hover:border-[var(--app-accent)] text-[var(--app-text-primary)] hover:text-[var(--app-accent)] whitespace-nowrap transition-colors cursor-pointer font-medium shadow-2xs"
               >
                 {s}
               </button>
@@ -422,14 +422,14 @@ export const ConversationalIntelligence: React.FC = () => {
           </div>
 
           {/* Input Box */}
-          <div className="p-4 border-t border-slate-100 bg-white flex gap-2 items-center">
+          <div className="p-4 border-t border-[var(--app-card-border)] bg-[var(--app-surface)] flex gap-2 items-center">
             <input
               type="text"
               value={inputMessage}
               onChange={(e) => setInputMessage(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
               placeholder={t('chat.input_placeholder')}
-              className="flex-1 px-4 py-3 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#397BFF]/30 text-slate-900 font-medium"
+              className="flex-1 px-4 py-3 text-xs bg-[var(--app-input-bg)] border border-[var(--app-card-border)] rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--app-accent)]/30 text-[var(--app-text-primary)] font-medium"
             />
             <button
               onClick={() => handleSendMessage()}

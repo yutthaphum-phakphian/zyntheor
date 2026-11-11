@@ -13,7 +13,7 @@ export const MobileNav: React.FC<MobileNavProps> = ({
   onSelectModule,
   onOpenMore
 }) => {
-  const quickItems: Array<{ id: ModuleId; label: string; icon: React.ComponentType<{ className?: string }> }> = [
+  const quickItems: Array<{ id: ModuleId; label: string; icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }> }> = [
     { id: 'command_center', label: 'Command', icon: LayoutDashboard },
     { id: 'dev_studio', label: 'Studio', icon: Code2 },
     { id: 'intelligence_core', label: 'Brain', icon: Cpu },
@@ -21,7 +21,14 @@ export const MobileNav: React.FC<MobileNavProps> = ({
   ];
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-2 py-1.5 flex items-center justify-around lg:hidden">
+    <nav 
+      className="fixed bottom-0 left-0 right-0 z-40 backdrop-blur-md px-2 py-1.5 flex items-center justify-around lg:hidden transition-colors"
+      style={{
+        backgroundColor: 'var(--app-surface)',
+        borderTop: '1px solid var(--app-card-border)',
+        color: 'var(--app-text-primary)'
+      }}
+    >
       {quickItems.map((item) => {
         const Icon = item.icon;
         const isActive = activeModule === item.id;
@@ -29,20 +36,23 @@ export const MobileNav: React.FC<MobileNavProps> = ({
           <button
             key={item.id}
             onClick={() => onSelectModule(item.id)}
-            className={`flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-colors ${
-              isActive ? 'text-[#397BFF] font-bold' : 'text-slate-500 hover:text-slate-800'
-            }`}
+            className="flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-colors cursor-pointer"
+            style={{
+              color: isActive ? 'var(--app-accent)' : 'var(--app-text-secondary)',
+              fontWeight: isActive ? 700 : 500
+            }}
           >
-            <Icon className={`w-5 h-5 ${isActive ? 'text-[#397BFF]' : 'text-slate-400'}`} />
+            <Icon className="w-5 h-5" style={{ color: isActive ? 'var(--app-accent)' : 'inherit' }} />
             <span className="text-[10px] mt-0.5">{item.label}</span>
           </button>
         );
       })}
       <button
         onClick={onOpenMore}
-        className="flex flex-col items-center justify-center py-1 px-3 rounded-xl text-slate-500 hover:text-slate-800 transition-colors"
+        className="flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-colors cursor-pointer"
+        style={{ color: 'var(--app-text-secondary)' }}
       >
-        <MoreHorizontal className="w-5 h-5 text-slate-400" />
+        <MoreHorizontal className="w-5 h-5" />
         <span className="text-[10px] mt-0.5">All 15</span>
       </button>
     </nav>

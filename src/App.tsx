@@ -8,6 +8,7 @@ import { ModuleId, SystemStatusData, OrchestrationEvent } from './types';
 import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
 import { MobileNav } from './components/MobileNav';
+import { useLanguage } from './context/LanguageContext';
 
 // 15 Ecosystem Modules
 import { CommandCenter } from './components/modules/CommandCenter';
@@ -30,6 +31,7 @@ import { AdminConsole } from './components/modules/AdminConsole';
 import { Terminal, X, Play, ShieldCheck, CheckCircle2 } from 'lucide-react';
 
 export default function App() {
+  const { t, lang } = useLanguage();
   const [activeModule, setActiveModule] = useState<ModuleId>('command_center');
   const [statusData, setStatusData] = useState<SystemStatusData | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -164,7 +166,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F5F7FF] text-slate-800 flex">
+    <div className="min-h-screen bg-[var(--app-bg)] text-[var(--app-text-primary)] flex transition-colors duration-200">
       {/* Sidebar for Desktop & Mobile Drawer */}
       <Sidebar
         activeModule={activeModule}
@@ -198,21 +200,39 @@ export default function App() {
 
       {/* Quick Agent Launch Modal */}
       {isQuickTaskOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl w-full max-w-xl border border-slate-200 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg vivid-gradient-brand flex items-center justify-center text-white font-bold">
+        <div className="fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <div 
+            className="rounded-3xl w-full max-w-xl border shadow-2xl overflow-hidden flex flex-col max-h-[90vh] transition-colors"
+            style={{
+              backgroundColor: 'var(--app-card)',
+              borderColor: 'var(--app-card-border)',
+              color: 'var(--app-text-primary)'
+            }}
+          >
+            <div 
+              className="px-6 py-4 flex items-center justify-between"
+              style={{
+                borderBottom: '1px solid var(--app-card-border)',
+                backgroundColor: 'var(--app-surface)'
+              }}
+            >
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg vivid-gradient-brand flex items-center justify-center text-white font-bold shrink-0 shadow-sm">
                   <Terminal className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-slate-900 text-sm">Launch Sovereign Multi-Agent</h3>
-                  <p className="text-[11px] text-slate-500">4-Role State Machine in /workspace sandbox</p>
+                  <h3 className="font-bold text-sm tracking-tight" style={{ color: 'var(--app-text-primary)' }}>
+                    {lang === 'th' ? 'สั่งการประมวลผล Native Intelligence' : 'Dispatch Native Intelligence Engine'}
+                  </h3>
+                  <p className="text-[11px]" style={{ color: 'var(--app-text-secondary)' }}>
+                    {lang === 'th' ? 'โมเดล 33.7M พร้อมการคิดแบบลูกโซ่และการทำงานใน Sandbox' : '33.7M Neural Reasoning & Sandboxed Tool Synthesis'}
+                  </p>
                 </div>
               </div>
               <button
                 onClick={() => setIsQuickTaskOpen(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-700"
+                className="p-1.5 rounded-lg transition-colors cursor-pointer"
+                style={{ color: 'var(--app-text-secondary)' }}
               >
                 <X className="w-5 h-5" />
               </button>
@@ -220,23 +240,31 @@ export default function App() {
 
             <div className="p-6 space-y-4 overflow-y-auto">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Task Specification & Goal
+                <label className="block text-xs font-bold mb-1.5" style={{ color: 'var(--app-text-secondary)' }}>
+                  {lang === 'th' ? 'เป้าหมายงาน หรือคำถามเพื่อการวิเคราะห์' : 'Task Specification & Problem Goal'}
                 </label>
                 <input
                   type="text"
                   value={quickGoal}
                   onChange={(e) => setQuickGoal(e.target.value)}
-                  placeholder="E.g. Build In-Memory LRU Cache with TTL"
-                  className="w-full px-4 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#397BFF]/30"
+                  placeholder={lang === 'th' ? 'เช่น สร้าง In-Memory LRU Cache พร้อม TTL' : 'E.g. Build In-Memory LRU Cache with TTL and assertion tests'}
+                  className="w-full px-4 py-2.5 text-xs rounded-xl font-medium focus:outline-none transition-colors"
+                  style={{
+                    backgroundColor: 'var(--app-input-bg)',
+                    borderColor: 'var(--app-card-border)',
+                    borderWidth: '1px',
+                    color: 'var(--app-text-primary)'
+                  }}
                 />
               </div>
 
               {/* Progress Log Area */}
-              <div className="p-4 bg-[#17172B] rounded-xl text-slate-200 font-mono text-xs max-h-56 overflow-y-auto space-y-1">
+              <div className="p-4 bg-[#121629] rounded-xl text-slate-200 font-mono text-xs max-h-56 overflow-y-auto space-y-1.5 border border-slate-800">
                 {quickLogs.length === 0 ? (
-                  <span className="text-slate-500 italic">
-                    Click "Run Multi-Agent" to stream real execution trace.
+                  <span className="text-slate-400 italic">
+                    {lang === 'th' 
+                      ? 'กด "สั่งการประมวลผล" เพื่อเริ่มการประมวลผลและดูเส้นทางการคิด' 
+                      : 'Click "Dispatch Engine" to stream real native execution trace.'}
                   </span>
                 ) : (
                   quickLogs.map((log, idx) => (
@@ -248,19 +276,37 @@ export default function App() {
               </div>
 
               {quickDone && (
-                <div className="flex items-center gap-2 p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-xs font-semibold">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                  <span>Execution verified with exitCode 0 in /workspace. SHA-256 logged.</span>
+                <div 
+                  className="flex items-center gap-2 p-3 rounded-xl text-xs font-semibold"
+                  style={{
+                    backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                    color: 'var(--status-verified)',
+                    border: '1px solid rgba(16, 185, 129, 0.3)'
+                  }}
+                >
+                  <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                  <span>
+                    {lang === 'th'
+                      ? 'การทำงานเสร็จสิ้น (exitCode 0) บันทึก SHA-256 ลง Audit Ledger สำเร็จ'
+                      : 'Execution verified with exitCode 0 in /workspace. SHA-256 logged.'}
+                  </span>
                 </div>
               )}
             </div>
 
-            <div className="px-6 py-3 border-t border-slate-100 flex items-center justify-end gap-2 bg-slate-50/50">
+            <div 
+              className="px-6 py-3 flex items-center justify-end gap-2"
+              style={{
+                borderTop: '1px solid var(--app-card-border)',
+                backgroundColor: 'var(--app-surface)'
+              }}
+            >
               <button
                 onClick={() => setIsQuickTaskOpen(false)}
-                className="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-800"
+                className="px-4 py-2 text-xs font-semibold transition-colors cursor-pointer"
+                style={{ color: 'var(--app-text-secondary)' }}
               >
-                Close
+                {lang === 'th' ? 'ปิด' : 'Close'}
               </button>
               <button
                 onClick={handleRunQuickAgent}
@@ -268,7 +314,9 @@ export default function App() {
                 className="flex items-center gap-1.5 px-5 py-2 text-xs font-bold text-white vivid-gradient-brand rounded-xl shadow-md hover:opacity-95 transition-all cursor-pointer disabled:opacity-50"
               >
                 <Play className="w-3.5 h-3.5 fill-white" />
-                {isQuickRunning ? 'Running 4 Agents...' : 'Run Multi-Agent'}
+                {isQuickRunning 
+                  ? (lang === 'th' ? 'กำลังประมวลผล...' : 'Dispatching Engine...') 
+                  : (lang === 'th' ? 'สั่งการประมวลผล' : 'Dispatch Engine')}
               </button>
             </div>
           </div>

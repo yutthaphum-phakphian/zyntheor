@@ -23,7 +23,16 @@
       "updatedAt": "2026-11-11T09:41:30.217Z",
       "readCount": 0,
       "contentDigest": "acf9cff51b8589c4c3b1c54e54c2d30e670a2a362b4b1a6f2a99b08caa9d5475"
+    },
+    "sovereign_benchmark_v1": {
+      "key": "sovereign_benchmark_v1",
+      "value": "100% Native Bilingual Fidelity - Updated & Hardened",
+      "category": "semantic",
+      "createdAt": "2026-11-11T10:02:18.861Z",
+      "updatedAt": "2026-11-11T10:02:18.876Z",
+      "readCount": 0,
+      "contentDigest": "f4117787ad18d66a6a7ab03414e1278973bcef715953cdce1221735042672785"
     }
   },
-  "lastPersisted": "2026-11-11T09:41:30.217Z"
+  "lastPersisted": "2026-11-11T10:02:18.876Z"
 }

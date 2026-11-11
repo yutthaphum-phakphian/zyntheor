@@ -139,6 +139,46 @@ export class NativeMemoryController {
   }
 
   /**
+   * Updates an existing episodic memory item.
+   * Logs MEMORY_UPDATE_OP transaction to AuditLedger with preimage and previous digest.
+   */
+  public updateMemory(
+    key: string,
+    value: any,
+    category?: EpisodicMemoryItem['category'],
+    metadata?: Record<string, any>
+  ): EpisodicMemoryItem {
+    const existing = this.store.episodic[key];
+    const now = new Date().toISOString();
+    const digest = this.computeDigest(value);
+    const prevDigest = existing ? existing.contentDigest : null;
+
+    const item: EpisodicMemoryItem = {
+      key,
+      value,
+      category: category || existing?.category || 'episodic',
+      createdAt: existing ? existing.createdAt : now,
+      updatedAt: now,
+      readCount: existing ? existing.readCount : 0,
+      metadata: metadata || existing?.metadata,
+      contentDigest: digest
+    };
+
+    this.store.episodic[key] = item;
+    this.persistToDisk(this.store);
+
+    AuditLedger.append('SYSTEM', 'MEMORY_UPDATE_OP', {
+      memoryKey: key,
+      previousDigest: prevDigest,
+      newDigest: digest,
+      category: item.category,
+      updatedAt: now
+    });
+
+    return item;
+  }
+
+  /**
    * Retrieves an episodic memory item by key.
    * Logs READ to AuditLedger.
    */

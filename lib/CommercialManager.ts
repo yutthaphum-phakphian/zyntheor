@@ -79,7 +79,7 @@ export class CommercialManager {
       maxMemorySlots: 500,
       slaTarget: '99.5% Native Uptime',
       features: [
-        '4-Role Multi-Agent Automation',
+        'Autonomous Reasoning & Tool Execution',
         'Self-Evolving Loop (Automated Evaluator)',
         'Unlimited File Inspect & Execution',
         'Persistent Cross-Session Memory',

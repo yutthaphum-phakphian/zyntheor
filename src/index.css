@@ -15,13 +15,83 @@
     --color-cool-bg: #F5F7FF;
     --color-deep-navy: #17172B;
 
+    /* Theme Design Tokens - Light Default */
+    --app-bg: #F5F7FF;
+    --app-surface: #FFFFFF;
+    --app-card: #FFFFFF;
+    --app-card-border: rgba(226, 232, 240, 0.85);
+    --app-text-primary: #0F172A;
+    --app-text-secondary: #64748B;
+    --app-input-bg: #F8FAFC;
+    --app-accent: #397BFF;
+    --app-accent-glow: rgba(57, 123, 255, 0.25);
+    --accent-intensity: 1;
+
+    /* Immutable Security & Governance Invariant Tokens */
+    --status-verified: #10B981;
+    --status-blocked: #F43F5E;
+    --status-warning: #F59E0B;
+
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  /* Dark Theme */
+  [data-theme="dark"], html.dark[data-theme="dark"] {
+    --app-bg: #070913;
+    --app-surface: #0E1222;
+    --app-card: #12182D;
+    --app-card-border: rgba(51, 65, 85, 0.6);
+    --app-text-primary: #F1F5F9;
+    --app-text-secondary: #94A3B8;
+    --app-input-bg: #0A0E1D;
+    --app-accent: #00D9FF;
+    --app-accent-glow: rgba(0, 217, 255, 0.25);
+  }
+
+  /* Midnight Navy Theme */
+  [data-theme="midnight-navy"] {
+    --app-bg: #050711;
+    --app-surface: #0A0E1F;
+    --app-card: #0F152E;
+    --app-card-border: rgba(30, 41, 75, 0.7);
+    --app-text-primary: #E2E8F0;
+    --app-text-secondary: #8A99AD;
+    --app-input-bg: #070B18;
+    --app-accent: #397BFF;
+    --app-accent-glow: rgba(57, 123, 255, 0.3);
+  }
+
+  /* Vivid Cyan Theme */
+  [data-theme="vivid-cyan"] {
+    --app-bg: #040D14;
+    --app-surface: #081724;
+    --app-card: #0D2235;
+    --app-card-border: rgba(0, 217, 255, 0.3);
+    --app-text-primary: #E6F8FF;
+    --app-text-secondary: #7AC7E2;
+    --app-input-bg: #06121D;
+    --app-accent: #00D9FF;
+    --app-accent-glow: rgba(0, 217, 255, 0.4);
+  }
+
+  /* Royal Purple Theme */
+  [data-theme="royal-purple"] {
+    --app-bg: #0B0616;
+    --app-surface: #140C27;
+    --app-card: #1E1238;
+    --app-card-border: rgba(168, 85, 247, 0.3);
+    --app-text-primary: #FAF5FF;
+    --app-text-secondary: #C084FC;
+    --app-input-bg: #0E071D;
+    --app-accent: #A855F7;
+    --app-accent-glow: rgba(168, 85, 247, 0.35);
   }
   
   body {
-    background-color: #F5F7FF;
-    color: #1E293B;
+    background-color: var(--app-bg);
+    color: var(--app-text-primary);
     overflow-x: hidden;
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
 
   code, pre, kbd, samp {

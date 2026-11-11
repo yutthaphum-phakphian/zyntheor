@@ -2,6 +2,7 @@ import React from 'react';
 import { ModuleId, SystemStatusData } from '../types';
 import { Menu, ShieldCheck, Terminal, RefreshCw, Languages } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { LanguageSwitcher } from './LanguageSwitcher';
 
 interface HeaderProps {
   activeModule: ModuleId;
@@ -20,7 +21,7 @@ export const Header: React.FC<HeaderProps> = ({
   onRefreshStatus,
   isRefreshing
 }) => {
-  const { t, lang, setLang } = useLanguage();
+  const { t, lang } = useLanguage();
 
   const getModuleTitle = (mod: ModuleId): string => {
     switch (mod) {
@@ -53,21 +54,21 @@ export const Header: React.FC<HeaderProps> = ({
       : t('badge.private_beta');
 
   return (
-    <header className="h-16 px-4 md:px-8 bg-white/80 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30 flex items-center justify-between gap-4">
+    <header className="h-16 px-4 md:px-8 bg-[var(--app-surface)]/85 backdrop-blur-md border-b border-[var(--app-card-border)] sticky top-0 z-30 flex items-center justify-between gap-4 transition-colors duration-200">
       {/* Left: Mobile Toggle & Breadcrumbs */}
       <div className="flex items-center gap-3">
         <button
           onClick={onToggleMobile}
-          className="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition-colors"
+          className="lg:hidden p-2 rounded-xl text-[var(--app-text-secondary)] hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
           aria-label="Toggle menu"
         >
           <Menu className="w-5 h-5" />
         </button>
 
         <div className="flex items-center gap-2 text-sm">
-          <span className="font-semibold text-slate-400 hidden sm:inline">{t('nav.ecosystem')}</span>
-          <span className="text-slate-300 hidden sm:inline">/</span>
-          <h1 className="font-bold text-slate-900 text-base md:text-lg tracking-tight whitespace-nowrap">
+          <span className="font-semibold text-[var(--app-text-secondary)] hidden sm:inline">{t('nav.ecosystem')}</span>
+          <span className="text-slate-300 dark:text-slate-700 hidden sm:inline">/</span>
+          <h1 className="font-bold text-[var(--app-text-primary)] text-base md:text-lg tracking-tight whitespace-nowrap">
             {getModuleTitle(activeModule)}
           </h1>
         </div>
@@ -75,40 +76,33 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Right: Actions, Language Toggle, Sovereign Indicator & Quick Task CTA */}
       <div className="flex items-center gap-3">
-        {/* Multilingual Selector Toggle (TH / EN) */}
-        <div className="flex items-center bg-slate-100 p-0.5 rounded-xl border border-slate-200/80 text-xs font-bold">
-          <button
-            onClick={() => setLang('th')}
-            className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
-              lang === 'th'
-                ? 'bg-white text-[#397BFF] shadow-xs'
-                : 'text-slate-500 hover:text-slate-900'
-            }`}
-          >
-            TH
-          </button>
-          <button
-            onClick={() => setLang('en')}
-            className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
-              lang === 'en'
-                ? 'bg-white text-[#397BFF] shadow-xs'
-                : 'text-slate-500 hover:text-slate-900'
-            }`}
-          >
-            EN
-          </button>
-        </div>
+        {/* Dedicated Language Switcher Component */}
+        <LanguageSwitcher variant="compact" />
 
         {/* Verification Status Badge */}
-        <div className="hidden md:flex items-center gap-2 px-3 py-1 rounded-xl bg-emerald-50 border border-emerald-200/60 text-xs font-semibold text-emerald-700">
-          <ShieldCheck className="w-4 h-4 text-emerald-600" />
+        <div 
+          className="hidden md:flex items-center gap-2 px-3 py-1 rounded-xl text-xs font-semibold"
+          style={{
+            backgroundColor: 'rgba(16, 185, 129, 0.12)',
+            color: 'var(--status-verified)',
+            border: '1px solid rgba(16, 185, 129, 0.3)'
+          }}
+        >
+          <ShieldCheck className="w-4 h-4" />
           <span>{t('badge.sovereign')}</span>
-          <span className="text-emerald-400 font-normal">·</span>
-          <span className="font-mono text-[11px] text-emerald-800">8/8 Verified</span>
+          <span className="opacity-50 font-normal">·</span>
+          <span className="font-mono text-[11px] font-bold">10 Pillars Verified</span>
         </div>
 
         {/* Phase Indicator */}
-        <div className="hidden sm:flex items-center px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-medium border border-slate-200/80 whitespace-nowrap">
+        <div 
+          className="hidden sm:flex items-center px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap"
+          style={{
+            backgroundColor: 'var(--app-card)',
+            color: 'var(--app-text-primary)',
+            border: '1px solid var(--app-card-border)'
+          }}
+        >
           {phaseLabel}
         </div>
 
@@ -117,9 +111,14 @@ export const Header: React.FC<HeaderProps> = ({
           onClick={onRefreshStatus}
           disabled={isRefreshing}
           title={t('btn.refresh')}
-          className="p-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors border border-slate-200/70"
+          className="p-2 rounded-xl transition-colors cursor-pointer"
+          style={{
+            color: 'var(--app-text-secondary)',
+            backgroundColor: 'var(--app-card)',
+            border: '1px solid var(--app-card-border)'
+          }}
         >
-          <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin text-[#397BFF]' : ''}`} />
+          <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} style={isRefreshing ? { color: 'var(--app-accent)' } : undefined} />
         </button>
 
         {/* Primary Action Button */}
