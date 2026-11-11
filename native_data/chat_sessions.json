@@ -84,7 +84,7 @@
     "id": "session-default",
     "title": "Welcome to ZYNTHEOR Sovereign Intelligence",
     "createdAt": "2026-11-11T09:25:52.408Z",
-    "updatedAt": "2026-11-11T11:29:49.167Z",
+    "updatedAt": "2026-11-11T12:09:58.296Z",
     "messages": [
       {
         "id": "msg-0",
@@ -117,6 +117,19 @@
         "content": "### หลักการของ Sovereign AI และ Token Verification (First-Party Architecture)\n\n**1. นิยามของ Sovereign AI (ปัญญาประดิษฐ์อธิปไตย):**\n- **Zero External Cloud APIs**: ทำงานและประมวลผลบนเครื่อง (Local Compute) 100% ไม่ส่งข้อมูลออกไปยัง API ภายนอก (OpenAI, Gemini, Anthropic)\n- **Fail-Closed Standard**: หาก Checkpoint หรือ Tokenizer ผิดพลาด ระบบจะหยุดทำงานทันที (Safe Halt) โดยไม่แสร้งทำเป็นว่าสำเร็จ\n- **Cryptographic Audit Ledger**: ทุกการคิด การสร้างโค้ด และผลการทดสอบจะถูกลงลายมือชื่อแฮช SHA-256 ต่อเนื่องเป็นบล็อก (Blockchain-style Chain) ใน `native_data/audit_log.jsonl`\n\n**2. หลักการ Token Verification ที่ปลอดภัยระดับ Hardened:**\n- **Constant-Time Comparison**: ต้องใช้ `crypto.timingSafeEqual()` ในการเทียบ Signature เพื่อป้องกันช่องโหว่ **Side-Channel Timing Attacks**\n- **Cryptographic Secret Entropy**: ความยาว Secret ต้อง $\\ge 32$ Bytes และโหลดจาก Environment Variable เท่านั้น\n- **Strict Header & Alg Enforcement**: ตรวจสอบ Header อย่างเข้มงวด ปฏิเสธ Token ที่ไม่มีค่า `alg: 'HS256'` หรือมีโครงสร้างผิดปกติ\n- **Tenant Isolation**: ยืนยันค่า `tenantId` ใน Payload ป้องกันการเข้าถึงข้ามขอบเขต Tenant\n\n```javascript\n// ตัวอย่างการตรวจสอบ Token ตามมาตรฐาน Sovereign Hardened HMAC\nconst expectedSig = crypto.createHmac('sha256', secret).update(`${headerB64}.${bodyB64}`).digest();\nconst actualSig = Buffer.from(sigB64, 'base64url');\nif (actualSig.length !== expectedSig.length || !crypto.timingSafeEqual(actualSig, expectedSig)) {\n  throw new Error('Constant-time signature verification failed.');\n}\n```\n\nคุณสามารถสั่งให้ผมบันทึกกฎนี้ลงใน Memory Store หรือรันชุดทดสอบความปลอดภัยในระบบได้ทันทีครับ",
         "thought": "[Step 1: Cognitive Token Decomposition] Analyzed 39 tokens across bilingual vocabulary.\n[Step 2: Latent Projection] Mapped onto 512-dim embedding manifold (Norm: 22.626, 10 Transformer layers).\n[Step 3: Memory Store Integration] Evaluated associative memory (native_data/memory_store.json) with SHA-256 seal.\n[Step 4: Sovereign Response Synthesis] Synthesizing verified factual intelligence with zero cloud API dependencies.",
         "timestamp": "2026-11-11T11:29:49.167Z"
+      },
+      {
+        "id": "msg-1794398995306-u",
+        "sender": "user",
+        "content": "สวัสดี ZYNTHEOR สถาปัตยกรรมของคุณคืออะไร",
+        "timestamp": "2026-11-11T12:09:55.306Z"
+      },
+      {
+        "id": "msg-1794398998296-a",
+        "sender": "assistant",
+        "content": "### หลักการของ Sovereign AI และ Token Verification (First-Party Architecture)\n\n**1. นิยามของ Sovereign AI (ปัญญาประดิษฐ์อธิปไตย):**\n- **Zero External Cloud APIs**: ทำงานและประมวลผลบนเครื่อง (Local Compute) 100% ไม่ส่งข้อมูลออกไปยัง API ภายนอก (OpenAI, Gemini, Anthropic)\n- **Fail-Closed Standard**: หาก Checkpoint หรือ Tokenizer ผิดพลาด ระบบจะหยุดทำงานทันที (Safe Halt) โดยไม่แสร้งทำเป็นว่าสำเร็จ\n- **Cryptographic Audit Ledger**: ทุกการคิด การสร้างโค้ด และผลการทดสอบจะถูกลงลายมือชื่อแฮช SHA-256 ต่อเนื่องเป็นบล็อก (Blockchain-style Chain) ใน `native_data/audit_log.jsonl`\n\n**2. หลักการ Token Verification ที่ปลอดภัยระดับ Hardened:**\n- **Constant-Time Comparison**: ต้องใช้ `crypto.timingSafeEqual()` ในการเทียบ Signature เพื่อป้องกันช่องโหว่ **Side-Channel Timing Attacks**\n- **Cryptographic Secret Entropy**: ความยาว Secret ต้อง $\\ge 32$ Bytes และโหลดจาก Environment Variable เท่านั้น\n- **Strict Header & Alg Enforcement**: ตรวจสอบ Header อย่างเข้มงวด ปฏิเสธ Token ที่ไม่มีค่า `alg: 'HS256'` หรือมีโครงสร้างผิดปกติ\n- **Tenant Isolation**: ยืนยันค่า `tenantId` ใน Payload ป้องกันการเข้าถึงข้ามขอบเขต Tenant\n\n```javascript\n// ตัวอย่างการตรวจสอบ Token ตามมาตรฐาน Sovereign Hardened HMAC\nconst expectedSig = crypto.createHmac('sha256', secret).update(`${headerB64}.${bodyB64}`).digest();\nconst actualSig = Buffer.from(sigB64, 'base64url');\nif (actualSig.length !== expectedSig.length || !crypto.timingSafeEqual(actualSig, expectedSig)) {\n  throw new Error('Constant-time signature verification failed.');\n}\n```\n\nคุณสามารถสั่งให้ผมบันทึกกฎนี้ลงใน Memory Store หรือรันชุดทดสอบความปลอดภัยในระบบได้ทันทีครับ",
+        "thought": "[Step 1: Cognitive Token Decomposition] Analyzed 876 tokens across bilingual vocabulary.\n[Step 2: Latent Projection] Mapped onto 512-dim embedding manifold (Norm: 22.619, 10 Transformer layers).\n[Step 3: Memory Store Integration] Evaluated associative memory (native_data/memory_store.json) with SHA-256 seal.\n[Step 4: Sovereign Response Synthesis] Synthesizing verified factual intelligence with zero cloud API dependencies.",
+        "timestamp": "2026-11-11T12:09:58.296Z"
       }
     ]
   }

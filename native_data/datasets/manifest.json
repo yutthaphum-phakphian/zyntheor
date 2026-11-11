@@ -1,5 +1,26 @@
 [
   {
+    "datasetId": "ds_1794398929653",
+    "name": "Sovereign Verification Dataset",
+    "version": "1.0.0",
+    "createdAt": "2026-11-11T12:08:49.654Z",
+    "sourceDocIds": [
+      "doc_1794398039736_umc9j",
+      "doc_1794398039735_aph6y",
+      "doc_1794398039734_igy57",
+      "doc_1794398039733_p78a9"
+    ],
+    "totalSamples": 5,
+    "trainSamples": 2,
+    "valSamples": 1,
+    "evalSamples": 2,
+    "totalTokensEstimate": 553,
+    "thaiScriptRatio": 0.317,
+    "englishScriptRatio": 0.683,
+    "datasetHash": "34b97d8b5cd6446cabdb0b8967666443f5ca1b86c072117d8eef3e81ca6776fe",
+    "status": "VERIFIED_READY"
+  },
+  {
     "datasetId": "ds_1794398472240",
     "name": "Sovereign Verification Dataset",
     "version": "1.0.0",
