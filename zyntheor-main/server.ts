@@ -144,6 +144,16 @@ for (let i = 5; i >= 0; i--) {
 }
 
 // 1. System Status API
+app.get('/api/health', (_req: Request, res: Response) => {
+  res.json({
+    success: true,
+    status: 'ok',
+    apiOnly: process.env.ZYNTHEOR_API_ONLY === '1',
+    uptimeSeconds: Math.floor(process.uptime()),
+    serverTime: new Date().toISOString()
+  });
+});
+
 app.get('/api/system/status', async (_req: Request, res: Response) => {
   try {
     sampleResources();
