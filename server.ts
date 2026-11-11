@@ -18,17 +18,21 @@ import { CommercialManager, LaunchPhase } from './lib/CommercialManager';
 import { NativeMemoryController } from './lib/NativeMemoryController';
 import { KnowledgeWorkspace } from './lib/KnowledgeWorkspace';
 import { KnowledgeIntelligenceEngine, parseMultiFormat } from './lib/KnowledgeIntelligenceEngine';
+import { parseBinaryDocument, bufferFromBase64, parserCapabilityReport } from './lib/DocumentBinaryParser';
+import { parseMultipartBuffer, readRequestBuffer } from './lib/multipartMemory';
 import {
   requireAuth,
   sealLogsServerSide,
   verifyLogsAgainstSeal,
+  loadLatestSealSnapshot,
   UI_TO_SOVEREIGN,
   SOVEREIGN_TO_UI,
   AuthenticatedRequest
 } from './lib/AuthMiddleware';
 import { SovereignIdentity, SovereignRole } from './lib/SovereignIdentity';
+import { TokenRevocation } from './lib/TokenRevocation';
 
-const PORT = 3000;
+const PORT = Number(process.env.PORT) || 3000;
 const app = express();
 
 app.use(express.json());
@@ -40,11 +44,11 @@ app.use(express.json());
  */
 function requireRole(allowedRoles: Array<'User' | 'Developer' | 'Administrator'>) {
   const rank: Record<string, number> = { User: 1, Developer: 2, Administrator: 3 };
-  let highest: 'User' | 'Developer' | 'Administrator' = 'User';
+  let lowest: 'User' | 'Developer' | 'Administrator' = allowedRoles[0] || 'User';
   for (const r of allowedRoles) {
-    if ((rank[r] || 0) > (rank[highest] || 0)) highest = r;
+    if ((rank[r] || 0) < (rank[lowest] || 0)) lowest = r;
   }
-  const minSovereign = UI_TO_SOVEREIGN[highest];
+  const minSovereign = UI_TO_SOVEREIGN[lowest];
   return requireAuth(minSovereign);
 }
 
@@ -139,6 +143,18 @@ for (let i = 5; i >= 0; i--) {
   sampleResources();
 }
 
+// 0. Lightweight Health Check
+app.get('/api/health', (_req: Request, res: Response) => {
+  res.json({
+    status: 'healthy',
+    uptime: process.uptime(),
+    timestamp: new Date().toISOString(),
+    apiOnly: process.env.ZYNTHEOR_API_ONLY === '1',
+    sovereign: true,
+    version: '1.0.0'
+  });
+});
+
 // 1. System Status API
 app.get('/api/system/status', async (_req: Request, res: Response) => {
   try {
@@ -191,7 +207,7 @@ app.get('/api/system/resources', (_req: Request, res: Response) => {
 });
 
 // 1b. Direct Native Inference Endpoint
-app.post('/api/native/inference', async (req: Request, res: Response) => {
+app.post('/api/native/inference', requireAuth('guest'), async (req: AuthenticatedRequest, res: Response) => {
   try {
     const prompt = req.body?.prompt || 'ทดสอบ';
     const role = req.body?.role || 'chat';
@@ -226,7 +242,7 @@ app.post('/api/native/inference', async (req: Request, res: Response) => {
 });
 
 // 2. NDJSON Agent Execution Stream (Planner -> Coder -> Reviewer -> Tester)
-app.post('/api/agent/execute', async (req: Request, res: Response) => {
+app.post('/api/agent/execute', requireAuth('guest'), async (req: AuthenticatedRequest, res: Response) => {
   const { goal } = req.body;
   if (!goal || typeof goal !== 'string') {
     return res.status(400).json({ error: 'Goal string is required' });
@@ -266,7 +282,7 @@ app.post('/api/agent/execute', async (req: Request, res: Response) => {
 });
 
 // 3. Real-World Execution Verification Suite (8 proofs)
-app.post('/api/verify/suite', async (_req: Request, res: Response) => {
+app.post('/api/verify/suite', requireAuth('developer'), async (_req: AuthenticatedRequest, res: Response) => {
   try {
     const provider = NativeNeuralLMProvider.getInstance();
     const result = await provider.verifySuite();
@@ -284,7 +300,7 @@ app.post('/api/verify/suite', async (_req: Request, res: Response) => {
 });
 
 // 3b. Language Integrity Test Suite (Thai, English, Code-Switching)
-app.post('/api/verify/language-integrity', async (_req: Request, res: Response) => {
+app.post('/api/verify/language-integrity', requireAuth('developer'), async (_req: AuthenticatedRequest, res: Response) => {
   try {
     const provider = NativeNeuralLMProvider.getInstance();
     const result = await provider.verifyLanguageIntegrity();
@@ -338,7 +354,7 @@ app.get('/api/audit', requireRole(['Developer', 'Administrator']), async (req: R
 });
 
 // 6. Workspace Files & Content
-app.get('/api/workspace/files', async (_req: Request, res: Response) => {
+app.get('/api/workspace/files', requireAuth('developer'), async (_req: AuthenticatedRequest, res: Response) => {
   try {
     const files = ToolGateway.listFiles();
     const details = files.map((relPath) => {
@@ -360,7 +376,7 @@ app.get('/api/workspace/files', async (_req: Request, res: Response) => {
   }
 });
 
-app.get('/api/workspace/file', async (req: Request, res: Response) => {
+app.get('/api/workspace/file', requireAuth('developer'), async (req: AuthenticatedRequest, res: Response) => {
   try {
     const filePath = req.query.path as string;
     if (!filePath) return res.status(400).json({ error: 'path query parameter is required' });
@@ -437,7 +453,7 @@ app.post('/api/commercial/phase', requireRole(['Administrator']), (req: Request,
 });
 
 // 8. Native Memory & Episodic Memory Controller
-app.get('/api/memory', async (_req: Request, res: Response) => {
+app.get('/api/memory', requireAuth('guest'), async (_req: AuthenticatedRequest, res: Response) => {
   try {
     const provider = NativeNeuralLMProvider.getInstance();
     const memory = await provider.getMemory();
@@ -447,7 +463,7 @@ app.get('/api/memory', async (_req: Request, res: Response) => {
   }
 });
 
-app.get('/api/memory/episodic', (_req: Request, res: Response) => {
+app.get('/api/memory/episodic', requireAuth('guest'), (_req: AuthenticatedRequest, res: Response) => {
   try {
     const memoryCtrl = NativeMemoryController.getInstance();
     const items = memoryCtrl.listAll();
@@ -458,7 +474,7 @@ app.get('/api/memory/episodic', (_req: Request, res: Response) => {
   }
 });
 
-app.post('/api/memory/episodic', (req: Request, res: Response) => {
+app.post('/api/memory/episodic', requireAuth('guest'), (req: AuthenticatedRequest, res: Response) => {
   try {
     const { key, value, category, metadata } = req.body;
     if (!key || value === undefined) {
@@ -472,7 +488,7 @@ app.post('/api/memory/episodic', (req: Request, res: Response) => {
   }
 });
 
-app.get('/api/memory/episodic/:key', (req: Request, res: Response) => {
+app.get('/api/memory/episodic/:key', requireAuth('guest'), (req: AuthenticatedRequest, res: Response) => {
   try {
     const memoryCtrl = NativeMemoryController.getInstance();
     const item = memoryCtrl.retrieveMemory(req.params.key);
@@ -485,7 +501,7 @@ app.get('/api/memory/episodic/:key', (req: Request, res: Response) => {
   }
 });
 
-app.put('/api/memory/episodic/:key', (req: Request, res: Response) => {
+app.put('/api/memory/episodic/:key', requireAuth('guest'), (req: AuthenticatedRequest, res: Response) => {
   try {
     const { value, category, metadata } = req.body;
     if (value === undefined) {
@@ -499,7 +515,7 @@ app.put('/api/memory/episodic/:key', (req: Request, res: Response) => {
   }
 });
 
-app.delete('/api/memory/episodic/:key', (req: Request, res: Response) => {
+app.delete('/api/memory/episodic/:key', requireAuth('guest'), (req: AuthenticatedRequest, res: Response) => {
   try {
     const memoryCtrl = NativeMemoryController.getInstance();
     const deleted = memoryCtrl.deleteMemory(req.params.key);
@@ -571,6 +587,20 @@ app.post('/api/auth/login', (req: Request, res: Response) => {
 });
 
 /** Validate current Bearer token and return session claims (server-verified). */
+
+/** Revoke current token (persistent jti denylist). */
+app.post('/api/auth/logout', requireAuth('guest'), (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const jti = req.tokenPayload?.jti;
+    if (jti) {
+      TokenRevocation.revoke(jti, { sub: req.sovereignUserId, reason: 'logout' });
+    }
+    res.json({ success: true, revoked: Boolean(jti), denylistSize: TokenRevocation.size() });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
 app.get('/api/auth/session', requireAuth('guest'), (req: AuthenticatedRequest, res: Response) => {
   const p = req.tokenPayload!;
   res.json({
@@ -637,7 +667,107 @@ app.post('/api/audit/verify-logs', requireAuth('guest'), (req: AuthenticatedRequ
   }
 });
 
-app.post('/api/identity/verify-security', (_req: Request, res: Response) => {
+
+/** Restore last server-sealed quick log snapshot (Integrity Auto-Recovery).
+ * Requires confirmed tamper: client must send confirmTampered=true and currentHash that does NOT match the seal.
+ * Writes a pre-restore backup of the client-presented logs (evidence preservation).
+ * Replay protection: each sealId can be restored once until a new seal is created.
+ */
+app.post('/api/audit/restore-logs', requireAuth('guest'), (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const userId = req.sovereignUserId || 'unknown';
+    const confirmTampered = req.body?.confirmTampered === true;
+    const currentHash = String(req.body?.currentHash || '');
+    const currentLogs = Array.isArray(req.body?.currentLogs) ? req.body.currentLogs.map(String) : [];
+
+    if (!confirmTampered) {
+      AuditLedger.append('GOVERNANCE', 'QUICK_LOGS_RESTORE_DENIED', {
+        userId, reason: 'CONFIRM_TAMPERED_REQUIRED'
+      });
+      return res.status(400).json({
+        success: false,
+        error: 'confirmTampered=true required — recovery only after verified tamper'
+      });
+    }
+
+    const snap = loadLatestSealSnapshot(userId);
+    if (!snap) {
+      AuditLedger.append('GOVERNANCE', 'QUICK_LOGS_RESTORE_FAILED', {
+        userId, reason: 'NO_SNAPSHOT'
+      });
+      return res.status(404).json({ success: false, error: 'No sealed snapshot available for this user' });
+    }
+
+    // Must present a currentHash that differs from the sealed content (tamper evidence)
+    if (!currentHash || currentHash === snap.contentHash) {
+      AuditLedger.append('GOVERNANCE', 'QUICK_LOGS_RESTORE_DENIED', {
+        userId, reason: 'NO_TAMPER_EVIDENCE', sealId: snap.sealId
+      });
+      return res.status(409).json({
+        success: false,
+        error: 'Recovery denied: currentHash matches seal or missing — no tamper evidence'
+      });
+    }
+
+    // Replay protection
+    const replayDir = path.resolve(process.cwd(), 'native_data', 'quick_log_seals');
+    const replayFile = path.join(replayDir, `restored_${snap.sealId}.flag`);
+    if (fs.existsSync(replayFile)) {
+      AuditLedger.append('GOVERNANCE', 'QUICK_LOGS_RESTORE_DENIED', {
+        userId, reason: 'REPLAY_BLOCKED', sealId: snap.sealId
+      });
+      return res.status(409).json({
+        success: false,
+        error: 'This seal was already restored. Re-seal logs before another recovery.'
+      });
+    }
+
+    // Backup client-presented (possibly tampered) logs — do not overwrite original seal snapshot
+    if (!fs.existsSync(replayDir)) fs.mkdirSync(replayDir, { recursive: true });
+    const backupPath = path.join(
+      replayDir,
+      `backup_before_restore_${userId}_${Date.now()}.json`
+    );
+    fs.writeFileSync(
+      backupPath,
+      JSON.stringify({
+        userId,
+        tenantId: req.sovereignTenantId,
+        currentHash,
+        currentLogs,
+        sealId: snap.sealId,
+        sealContentHash: snap.contentHash,
+        backedUpAt: new Date().toISOString()
+      }, null, 2),
+      'utf8'
+    );
+
+    fs.writeFileSync(replayFile, JSON.stringify({ restoredAt: new Date().toISOString(), userId }), 'utf8');
+
+    AuditLedger.append('GOVERNANCE', 'QUICK_LOGS_RESTORED', {
+      userId,
+      tenantId: req.sovereignTenantId,
+      sealId: snap.sealId,
+      contentHash: snap.contentHash.slice(0, 16),
+      priorHash: currentHash.slice(0, 16),
+      logCount: snap.logs.length,
+      backupPath: path.basename(backupPath)
+    });
+    res.json({
+      success: true,
+      status: 'RESTORED',
+      contentHash: snap.contentHash,
+      sealId: snap.sealId,
+      sealedAt: snap.sealedAt,
+      logs: snap.logs,
+      backup: path.basename(backupPath)
+    });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.post('/api/identity/verify-security', requireAuth('admin'), (_req: AuthenticatedRequest, res: Response) => {
   try {
     const identity = SovereignIdentity.getInstance();
     const results = identity.runSecuritySimulation();
@@ -668,7 +798,7 @@ app.post('/api/identity/issue-token', requireAuth('admin'), (req: AuthenticatedR
     // Accept either SovereignRole or UI role labels
     let sovereignRole: SovereignRole = 'developer';
     if (role === 'User' || role === 'Developer' || role === 'Administrator') {
-      sovereignRole = (UI_TO_SOVEREIGN as Record<string, SovereignRole>)[role] || 'developer';
+      sovereignRole = UI_TO_SOVEREIGN[role];
     } else if (role === 'guest' || role === 'developer' || role === 'operator' || role === 'admin' || role === 'auditor') {
       sovereignRole = role;
     }
@@ -764,7 +894,7 @@ function saveChatSessions(sessions: ChatSession[]) {
   fs.writeFileSync(CHAT_SESSIONS_FILE, JSON.stringify(sessions, null, 2), 'utf8');
 }
 
-app.get('/api/chat/sessions', (_req: Request, res: Response) => {
+app.get('/api/chat/sessions', requireAuth('guest'), (_req: AuthenticatedRequest, res: Response) => {
   try {
     const sessions = loadChatSessions();
     res.json({ success: true, sessions });
@@ -773,7 +903,7 @@ app.get('/api/chat/sessions', (_req: Request, res: Response) => {
   }
 });
 
-app.post('/api/chat/message', async (req: Request, res: Response) => {
+app.post('/api/chat/message', requireAuth('guest'), async (req: AuthenticatedRequest, res: Response) => {
   const { sessionId = 'session-default', message } = req.body;
   if (!message || typeof message !== 'string') {
     return res.status(400).json({ error: 'message string is required' });
@@ -904,15 +1034,24 @@ app.get('/api/knowledge/documents', requireAuth('guest'), (req: AuthenticatedReq
       search: search as string,
       tag: tag as string
     });
-    res.json({ success: true, count: docs.length, documents: docs });
+    const tenantId = req.sovereignTenantId;
+    const filtered = docs.filter((d: any) => {
+      if (d.tenantId && tenantId && d.tenantId !== tenantId) return false;
+      if (d.readRoles && Array.isArray(d.readRoles) && d.readRoles.length > 0) {
+        const role = req.sovereignRole || 'guest';
+        if (!d.readRoles.includes(role) && role !== 'admin') return false;
+      }
+      return true;
+    });
+    res.json({ success: true, count: filtered.length, documents: filtered });
   } catch (err: any) {
     res.status(500).json({ success: false, error: err.message });
   }
 });
 
-app.post('/api/knowledge/documents', requireRole(['Developer', 'Administrator']), (req: Request, res: Response) => {
+app.post('/api/knowledge/documents', requireRole(['Developer', 'Administrator']), (req: AuthenticatedRequest, res: Response) => {
   try {
-    const { title, content, collection, tags, format, source, provenance, curatedForTraining } = req.body;
+    const { title, content, collection, tags, format, source, provenance, curatedForTraining, readRoles } = req.body;
     if (!title || !content) {
       return res.status(400).json({ error: 'title and content are required' });
     }
@@ -925,7 +1064,9 @@ app.post('/api/knowledge/documents', requireRole(['Developer', 'Administrator'])
       format,
       source,
       provenance,
-      curatedForTraining
+      curatedForTraining,
+      tenantId: req.sovereignTenantId,
+      readRoles
     });
     res.json({ success: true, document: doc });
   } catch (err: any) {
@@ -1061,6 +1202,17 @@ app.get('/api/knowledge/ingest/jobs/:id', requireAuth('developer'), (req: Authen
   }
 });
 
+app.post('/api/knowledge/ingest/jobs/:id/resume', requireAuth('developer'), (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const engine = KnowledgeIntelligenceEngine.getInstance();
+    const job = engine.resumeJob(req.params.id);
+    res.json({ success: true, job });
+  } catch (err: any) {
+    res.status(400).json({ success: false, error: err.message });
+  }
+});
+
+
 app.post('/api/knowledge/retrieve/hybrid', requireAuth('guest'), (req: AuthenticatedRequest, res: Response) => {
   try {
     const { query, collection, limit, minScore } = req.body || {};
@@ -1122,6 +1274,121 @@ app.post('/api/knowledge/summarize', requireAuth('guest'), (req: AuthenticatedRe
     const engine = KnowledgeIntelligenceEngine.getInstance();
     const summary = engine.extractiveSummary(documentIds, Number(req.body?.maxSentences) || 5);
     res.json({ success: true, ...summary, method: 'extractive' });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+
+app.get('/api/knowledge/parsers', requireAuth('guest'), async (_req: AuthenticatedRequest, res: Response) => {
+  try {
+    const caps = await parserCapabilityReport();
+    res.json({
+      success: true,
+      parsers: caps,
+      limits: { maxBytes: 15 * 1024 * 1024, maxPages: 200 },
+      notes: {
+        pdf: caps.pdf ? 'pdf-parse available' : 'pdf-parse not installed',
+        docx: caps.docx ? 'mammoth available' : 'mammoth not installed',
+        ocr: caps.ocr ? 'tesseract.js available' : 'OCR not installed — scanned PDFs without text layer will fail closed'
+      }
+    });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+/** Parse binary PDF/DOCX — multipart file upload or JSON base64. Real extraction only. */
+app.post('/api/knowledge/parse-binary', requireAuth('developer'), async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const ct = String(req.headers['content-type'] || '');
+    let format: string | undefined;
+    let title: string | undefined;
+    let collection: string | undefined;
+    let ingest = false;
+    let buf: Buffer | null = null;
+    let originalname = '';
+
+    if (ct.includes('multipart/form-data')) {
+      const raw = await readRequestBuffer(req);
+      const parts = parseMultipartBuffer(raw, ct);
+      if (!parts.file) {
+        return res.status(400).json({ success: false, error: 'multipart field "file" required' });
+      }
+      buf = parts.file.buffer;
+      originalname = parts.file.originalname || '';
+      format = (parts.fields.format || '').toLowerCase();
+      title = parts.fields.title;
+      collection = parts.fields.collection;
+      ingest = parts.fields.ingest === 'true' || parts.fields.ingest === '1';
+      if (!format) {
+        if (originalname.toLowerCase().endsWith('.pdf') || parts.file.mimetype.includes('pdf')) format = 'pdf';
+        else if (originalname.toLowerCase().endsWith('.docx') || parts.file.mimetype.includes('wordprocessingml')) format = 'docx';
+      }
+    } else {
+      const body = req.body || {};
+      format = String(body.format || '').toLowerCase();
+      title = body.title;
+      collection = body.collection;
+      ingest = Boolean(body.ingest);
+      if (typeof body.base64 === 'string' && body.base64.length >= 8) {
+        if (body.base64.length > 28 * 1024 * 1024) {
+          return res.status(400).json({ success: false, error: 'payload too large' });
+        }
+        buf = bufferFromBase64(body.base64);
+      } else {
+        return res.status(400).json({ success: false, error: 'base64 payload or multipart file required' });
+      }
+    }
+
+    if (format !== 'pdf' && format !== 'docx') {
+      return res.status(400).json({ success: false, error: 'format must be pdf or docx' });
+    }
+    if (!buf) {
+      return res.status(400).json({ success: false, error: 'empty file buffer' });
+    }
+
+    const parsed = await parseBinaryDocument(buf, format as 'pdf' | 'docx');
+    // Basic Thai/English normalization on extracted text
+    let normalized = parsed.text || '';
+    normalized = normalized.replace(/\u00a0/g, ' ').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+
+    if (!parsed.success || !parsed.extracted) {
+      return res.status(422).json({
+        success: false,
+        extracted: false,
+        status: 'PARSE_FAILED',
+        parsed: { ...parsed, text: normalized },
+        error: parsed.errors.join('; ') || 'extraction failed'
+      });
+    }
+
+    let document = null;
+    if (ingest) {
+      const kw = KnowledgeWorkspace.getInstance();
+      document = kw.createDocument({
+        title: title || originalname || `Imported ${format.toUpperCase()}`,
+        content: normalized,
+        format: format as any,
+        collection: collection || 'Imports',
+        tags: [format, 'binary-import'],
+        provenance: `Binary ${format} extract pages=${parsed.pageCount} file=${originalname || 'inline'}`,
+        tenantId: req.sovereignTenantId
+      });
+    }
+
+    res.json({
+      success: true,
+      extracted: true,
+      status: ingest && document ? 'INDEXED' : 'PARSED_PREVIEW',
+      pageCount: parsed.pageCount,
+      pages: parsed.pages.map((p) => ({ page: p.page, charCount: p.charCount, preview: p.text.slice(0, 200) })),
+      text: normalized,
+      textLength: normalized.length,
+      warnings: parsed.warnings,
+      document,
+      meta: parsed.meta
+    });
   } catch (err: any) {
     res.status(500).json({ success: false, error: err.message });
   }
@@ -1206,26 +1473,34 @@ app.get('/api/model/inspect', requireRole(['Developer', 'Administrator']), async
   }
 });
 
-// Mount Vite middleware in development or serve static in production
+// Mount Vite middleware in development or serve static in production.
+// ZYNTHEOR_API_ONLY=1 skips Vite for live API acceptance tests.
 async function startServer() {
   const isProd = process.env.NODE_ENV === 'production';
+  const apiOnly = process.env.ZYNTHEOR_API_ONLY === '1';
 
-  if (!isProd) {
-    const vite = await createViteServer({
-      server: { middlewareMode: true },
-      appType: 'spa'
-    });
-    app.use(vite.middlewares);
-  } else {
+  if (!apiOnly && !isProd) {
+    try {
+      const vite = await createViteServer({
+        server: { middlewareMode: true },
+        appType: 'spa'
+      });
+      app.use(vite.middlewares);
+    } catch (err: any) {
+      console.warn('[Server] Vite unavailable — API-only mode:', err?.message || err);
+    }
+  } else if (!apiOnly && isProd) {
     const distPath = path.resolve(process.cwd(), 'dist');
-    app.use(express.static(distPath));
-    app.get('*', (_req: Request, res: Response) => {
-      res.sendFile(path.resolve(distPath, 'index.html'));
-    });
+    if (fs.existsSync(distPath)) {
+      app.use(express.static(distPath));
+      app.get('*', (_req: Request, res: Response) => {
+        res.sendFile(path.resolve(distPath, 'index.html'));
+      });
+    }
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`[ZYNTHEOR SOVEREIGN SERVER] Running on http://0.0.0.0:${PORT}`);
+    console.log(`[ZYNTHEOR SOVEREIGN SERVER] Running on http://0.0.0.0:${PORT} apiOnly=${apiOnly}`);
   });
 }
 

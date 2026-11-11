@@ -5,8 +5,11 @@
 
 import { Request, Response, NextFunction } from 'express';
 import crypto from 'crypto';
+import fs from 'fs';
+import path from 'path';
 import { SovereignIdentity, SovereignRole, TokenPayload } from './SovereignIdentity';
 import { AuditLedger } from './AuditLedger';
+import { TokenRevocation } from './TokenRevocation';
 
 /** UI-facing role labels mapped to SovereignIdentity roles */
 export type UiRole = 'User' | 'Developer' | 'Administrator';
@@ -118,6 +121,25 @@ export function requireAuth(minRole: SovereignRole = 'guest') {
 
     const payload = verification.payload;
 
+    if (payload.jti && TokenRevocation.isRevoked(payload.jti)) {
+      AuditLedger.append('GOVERNANCE', 'RBAC_ACCESS_DENIED', {
+        reason: 'TOKEN_REVOKED',
+        jti: payload.jti,
+        sub: payload.sub,
+        path: req.path,
+        method: req.method,
+        correlationId,
+        timestamp
+      });
+      return res.status(401).json({
+        success: false,
+        error: 'Token has been revoked.',
+        code: 'TOKEN_REVOKED',
+        correlationId
+      });
+    }
+
+
     // Tenant isolation: if request declares a tenant, it must match token
     const requestedTenant =
       (req.headers['x-zyntheor-tenant'] as string) ||
@@ -176,6 +198,48 @@ export function roleAtLeast(actual: SovereignRole, required: SovereignRole): boo
  * Server-controlled audit seal for agent logs.
  * HMAC over log content with identity master material — not stored in localStorage.
  */
+const SEAL_SNAPSHOT_DIR = path.resolve(process.cwd(), 'native_data', 'quick_log_seals');
+
+function saveSealSnapshot(sealId: string, contentHash: string, logs: string[], meta: { userId: string; tenantId: string }): void {
+  if (!fs.existsSync(SEAL_SNAPSHOT_DIR)) fs.mkdirSync(SEAL_SNAPSHOT_DIR, { recursive: true });
+  const snap = {
+    sealId,
+    contentHash,
+    userId: meta.userId,
+    tenantId: meta.tenantId,
+    sealedAt: new Date().toISOString(),
+    logs
+  };
+  const file = path.join(SEAL_SNAPSHOT_DIR, `${contentHash}.json`);
+  const tmp = file + '.tmp';
+  fs.writeFileSync(tmp, JSON.stringify(snap), 'utf8');
+  fs.renameSync(tmp, file);
+  // also write latest pointer per user
+  const latest = path.join(SEAL_SNAPSHOT_DIR, `latest_${meta.userId || 'unknown'}.json`);
+  fs.writeFileSync(latest, JSON.stringify({ contentHash, sealId, sealedAt: snap.sealedAt }), 'utf8');
+}
+
+export function loadLatestSealSnapshot(userId: string): { contentHash: string; sealId: string; logs: string[]; sealedAt: string } | null {
+  if (!fs.existsSync(SEAL_SNAPSHOT_DIR)) return null;
+  const latestPath = path.join(SEAL_SNAPSHOT_DIR, `latest_${userId || 'unknown'}.json`);
+  if (!fs.existsSync(latestPath)) return null;
+  try {
+    const ptr = JSON.parse(fs.readFileSync(latestPath, 'utf8'));
+    const snapPath = path.join(SEAL_SNAPSHOT_DIR, `${ptr.contentHash}.json`);
+    if (!fs.existsSync(snapPath)) return null;
+    const snap = JSON.parse(fs.readFileSync(snapPath, 'utf8'));
+    if (!Array.isArray(snap.logs)) return null;
+    return {
+      contentHash: snap.contentHash,
+      sealId: snap.sealId,
+      logs: snap.logs.map(String),
+      sealedAt: snap.sealedAt
+    };
+  } catch {
+    return null;
+  }
+}
+
 export function sealLogsServerSide(
   logs: string[],
   meta: { userId: string; tenantId: string; goal?: string }
@@ -184,6 +248,8 @@ export function sealLogsServerSide(
   const contentHash = crypto.createHash('sha256').update(content, 'utf8').digest('hex');
   const sealedAt = new Date().toISOString();
   const sealId = crypto.randomUUID();
+
+  saveSealSnapshot(sealId, contentHash, logs, { userId: meta.userId, tenantId: meta.tenantId });
 
   const record = AuditLedger.append('GOVERNANCE', 'QUICK_LOGS_SERVER_SEAL', {
     sealId,
