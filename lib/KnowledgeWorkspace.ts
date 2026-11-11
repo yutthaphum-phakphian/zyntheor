@@ -38,6 +38,8 @@ export interface KnowledgeDocument {
   byteSize: number;
   provenance: string;
   curatedForTraining: boolean;
+  tenantId?: string;
+  readRoles?: string[];
   parsedMetadata?: Record<string, any>;
 }
 
@@ -412,6 +414,8 @@ Each token payload enforces strict tenantId validation, role hierarchy checks, a
     language?: 'th' | 'en' | 'mixed';
     provenance?: string;
     curatedForTraining?: boolean;
+    tenantId?: string;
+    readRoles?: string[];
   }): KnowledgeDocument {
     const id = `doc_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
     const format = data.format || 'markdown';
@@ -438,6 +442,8 @@ Each token payload enforces strict tenantId validation, role hierarchy checks, a
       byteSize: Buffer.byteLength(cleanContent, 'utf8'),
       provenance: data.provenance || 'User imported knowledge note',
       curatedForTraining: Boolean(data.curatedForTraining),
+      tenantId: data.tenantId,
+      readRoles: data.readRoles,
       parsedMetadata: parsed.metadata
     };
 

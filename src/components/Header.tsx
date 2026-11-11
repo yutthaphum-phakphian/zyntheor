@@ -1,6 +1,6 @@
 import React from 'react';
 import { ModuleId, SystemStatusData } from '../types';
-import { Menu, ShieldCheck, Terminal, RefreshCw, Languages, Clock } from 'lucide-react';
+import { Menu, ShieldCheck, Terminal, RefreshCw, Languages, Clock, Keyboard } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import { LanguageSwitcher } from './LanguageSwitcher';
@@ -12,6 +12,7 @@ interface HeaderProps {
   onOpenQuickTask: () => void;
   onRefreshStatus: () => void;
   isRefreshing: boolean;
+  onOpenShortcuts?: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -20,7 +21,8 @@ export const Header: React.FC<HeaderProps> = ({
   onToggleMobile,
   onOpenQuickTask,
   onRefreshStatus,
-  isRefreshing
+  isRefreshing,
+  onOpenShortcuts
 }) => {
   const { t, lang } = useLanguage();
   const { session, role } = useAuth();
@@ -121,6 +123,23 @@ export const Header: React.FC<HeaderProps> = ({
           {phaseLabel}
         </div>
 
+        {/* Keyboard Shortcuts Trigger Button */}
+        {onOpenShortcuts && (
+          <button
+            onClick={onOpenShortcuts}
+            title={lang === 'th' ? 'แป้นพิมพ์ลัด (Ctrl+/ หรือ ?)' : 'Keyboard Shortcuts (Ctrl+/ or ?)'}
+            className="hidden sm:flex items-center gap-1 px-2.5 py-2 rounded-xl transition-colors cursor-pointer text-[11px] font-mono"
+            style={{
+              color: 'var(--app-text-secondary)',
+              backgroundColor: 'var(--app-card)',
+              border: '1px solid var(--app-card-border)'
+            }}
+          >
+            <Keyboard className="w-4 h-4 text-[#10B981]" />
+            <kbd className="hidden lg:inline-block px-1 py-0.2 text-[9px] bg-black/20 rounded border border-[#24483D]">?</kbd>
+          </button>
+        )}
+
         {/* Manual Refresh */}
         <button
           onClick={onRefreshStatus}
@@ -136,14 +155,18 @@ export const Header: React.FC<HeaderProps> = ({
           <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} style={isRefreshing ? { color: 'var(--app-accent)' } : undefined} />
         </button>
 
-        {/* Primary Action Button */}
+        {/* Primary Action Button with Shortcut Badge */}
         <button
           onClick={onOpenQuickTask}
-          className="flex items-center gap-2 px-4 py-2 text-xs font-bold text-white vivid-gradient-brand rounded-xl shadow-md shadow-emerald-950/40 hover:opacity-95 transition-all whitespace-nowrap cursor-pointer border border-emerald-400/20"
+          title={lang === 'th' ? 'สั่งการประมวลผลด่วน (Ctrl+K)' : 'Quick Dispatch Native Intelligence (Ctrl+K)'}
+          className="flex items-center gap-2 px-3.5 sm:px-4 py-2 text-xs font-bold text-white vivid-gradient-brand rounded-xl shadow-md shadow-emerald-950/40 hover:opacity-95 transition-all whitespace-nowrap cursor-pointer border border-emerald-400/20"
         >
           <Terminal className="w-4 h-4 text-[#FFB454]" />
           <span className="hidden sm:inline">{t('btn.run_agent')}</span>
           <span className="sm:hidden">{t('btn.run')}</span>
+          <kbd className="hidden md:inline-flex items-center px-1.5 py-0.5 text-[9px] font-mono font-normal bg-black/30 border border-emerald-400/30 rounded text-emerald-200">
+            ⌘K
+          </kbd>
         </button>
       </div>
     </header>

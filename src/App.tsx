@@ -30,7 +30,117 @@ import { GovernanceSecurity } from './components/modules/GovernanceSecurity';
 import { UserSettings } from './components/modules/UserSettings';
 import { AdminConsole } from './components/modules/AdminConsole';
 
-import { Terminal, X, Play, ShieldCheck, ShieldAlert, CheckCircle2, Copy, Check, Download, Search, Volume2, VolumeX, RotateCcw, Trash2, WrapText, FileJson, Printer, Camera, History, CheckSquare } from 'lucide-react';
+import { Terminal, X, Play, ShieldCheck, ShieldAlert, CheckCircle2, Copy, Check, Download, Search, Volume2, VolumeX, RotateCcw, Trash2, WrapText, FileJson, Printer, Camera, History, CheckSquare, Keyboard } from 'lucide-react';
+
+/**
+ * Basic syntax highlighting for native intelligence execution logs.
+ * Uses regex to parse and highlight common keywords like [ERROR], [INIT], [DONE], [TESTER], etc.
+ * with accessible, distinctive color themes.
+ */
+function renderHighlightedLog(text: string, theme: 'emerald_dark' | 'high_contrast'): React.ReactNode {
+  if (!text) return null;
+
+  // Regex matches bracketed keywords like [ERROR], [INIT], [DONE], [TESTER], [ARCHITECT], [CODER], [DEBUGGER], [AUDIT], [WARN], [STEP]
+  // or standalone status keywords like ERROR, FAIL, FAILED, FATAL, DONE, SUCCESS, PASSED, VERIFIED, INIT, START
+  const regex = /(\[(?:ERROR|INIT|DONE|TESTER|ARCHITECT|CODER|DEBUGGER|AUDIT|WARN|STEP)\]|\b(?:ERROR|FAIL|FAILED|FATAL)\b|\b(?:DONE|SUCCESS|PASSED|VERIFIED)\b|\b(?:INIT|START|STARTED)\b)/gi;
+
+  const parts = text.split(regex);
+  if (parts.length === 1) return text;
+
+  return parts.map((part, index) => {
+    if (!part) return null;
+    const lower = part.toLowerCase();
+
+    // Red / Rose for [ERROR], ERROR, FAIL, FAILED, FATAL
+    if (lower === '[error]' || lower === 'error' || lower === 'fail' || lower === 'failed' || lower === 'fatal') {
+      return (
+        <span
+          key={index}
+          className={`font-mono font-bold px-1.5 py-0.5 rounded text-[10.5px] inline-block ${
+            theme === 'high_contrast'
+              ? 'bg-rose-950 text-rose-200 border border-rose-500 shadow-sm'
+              : 'bg-rose-500/25 text-rose-200 border border-rose-500/40 shadow-sm shadow-rose-950/40'
+          }`}
+        >
+          {part}
+        </span>
+      );
+    }
+
+    // Cyan / Sky for [INIT], INIT, START, STARTED
+    if (lower === '[init]' || lower === 'init' || lower === 'start' || lower === 'started') {
+      return (
+        <span
+          key={index}
+          className={`font-mono font-bold px-1.5 py-0.5 rounded text-[10.5px] inline-block ${
+            theme === 'high_contrast'
+              ? 'bg-cyan-950 text-cyan-200 border border-cyan-400 shadow-sm'
+              : 'bg-cyan-500/25 text-cyan-200 border border-cyan-500/40 shadow-sm shadow-cyan-950/40'
+          }`}
+        >
+          {part}
+        </span>
+      );
+    }
+
+    // Emerald / Green for [DONE], DONE, SUCCESS, PASSED, VERIFIED
+    if (lower === '[done]' || lower === 'done' || lower === 'success' || lower === 'passed' || lower === 'verified') {
+      return (
+        <span
+          key={index}
+          className={`font-mono font-bold px-1.5 py-0.5 rounded text-[10.5px] inline-block ${
+            theme === 'high_contrast'
+              ? 'bg-emerald-950 text-emerald-200 border border-emerald-400 shadow-sm'
+              : 'bg-emerald-500/25 text-emerald-200 border border-emerald-500/40 shadow-sm shadow-emerald-950/40'
+          }`}
+        >
+          {part}
+        </span>
+      );
+    }
+
+    // Amber for [TESTER]
+    if (lower === '[tester]') {
+      return (
+        <span
+          key={index}
+          className={`font-mono font-bold px-1.5 py-0.5 rounded text-[10.5px] inline-block ${
+            theme === 'high_contrast'
+              ? 'bg-amber-950 text-amber-200 border border-amber-400 shadow-sm'
+              : 'bg-amber-500/25 text-amber-200 border border-amber-500/40 shadow-sm shadow-amber-950/40'
+          }`}
+        >
+          {part}
+        </span>
+      );
+    }
+
+    // Indigo / Violet for agent roles [ARCHITECT], [CODER], [DEBUGGER], [AUDIT], [WARN], [STEP]
+    if (
+      lower === '[architect]' ||
+      lower === '[coder]' ||
+      lower === '[debugger]' ||
+      lower === '[audit]' ||
+      lower === '[warn]' ||
+      lower === '[step]'
+    ) {
+      return (
+        <span
+          key={index}
+          className={`font-mono font-bold px-1.5 py-0.5 rounded text-[10.5px] inline-block ${
+            theme === 'high_contrast'
+              ? 'bg-indigo-950 text-indigo-200 border border-indigo-400 shadow-sm'
+              : 'bg-indigo-500/25 text-indigo-200 border border-indigo-500/40 shadow-sm shadow-indigo-950/40'
+          }`}
+        >
+          {part}
+        </span>
+      );
+    }
+
+    return <React.Fragment key={index}>{part}</React.Fragment>;
+  });
+}
 
 export default function App() {
   const { t, lang } = useLanguage();
@@ -40,6 +150,8 @@ export default function App() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [isQuickTaskOpen, setIsQuickTaskOpen] = useState(false);
+  const [isShortcutsModalOpen, setIsShortcutsModalOpen] = useState(false);
+  const quickGoalInputRef = useRef<HTMLInputElement | null>(null);
 
   // Quick Modal Execution State
   const [quickGoal, setQuickGoal] = useState('Build In-Memory LRU Cache with TTL');
@@ -409,6 +521,144 @@ export default function App() {
     }
   };
 
+  // Auto-focus quick goal input when modal opens
+  useEffect(() => {
+    if (isQuickTaskOpen) {
+      const timer = setTimeout(() => {
+        quickGoalInputRef.current?.focus();
+        quickGoalInputRef.current?.select();
+      }, 60);
+      return () => clearTimeout(timer);
+    }
+  }, [isQuickTaskOpen]);
+
+  // Global Keyboard Shortcut System for Power Users
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const isCtrlOrCmd = e.ctrlKey || e.metaKey;
+      const target = e.target as HTMLElement | null;
+      const isInput =
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.isContentEditable);
+
+      // 1. Ctrl+K or Cmd+K: Toggle Quick Task Modal
+      if (isCtrlOrCmd && (e.key === 'k' || e.key === 'K')) {
+        e.preventDefault();
+        setIsQuickTaskOpen((prev) => !prev);
+        return;
+      }
+
+      // 2. Ctrl+Enter or Cmd+Enter: Dispatch Native Intelligence Engine
+      if (isCtrlOrCmd && e.key === 'Enter') {
+        if (isQuickTaskOpen && !isQuickRunning && quickGoal.trim()) {
+          e.preventDefault();
+          handleRunQuickAgent();
+          return;
+        }
+      }
+
+      // 3. Escape: Close open modals/drawers in priority order
+      if (e.key === 'Escape') {
+        if (isShortcutsModalOpen) {
+          e.preventDefault();
+          setIsShortcutsModalOpen(false);
+          return;
+        }
+        if (isSnapshotDrawerOpen) {
+          e.preventDefault();
+          setIsSnapshotDrawerOpen(false);
+          return;
+        }
+        if (isQuickTaskOpen) {
+          e.preventDefault();
+          setIsQuickTaskOpen(false);
+          return;
+        }
+        if (isMobileOpen) {
+          e.preventDefault();
+          setIsMobileOpen(false);
+          return;
+        }
+      }
+
+      // 4. Ctrl+/ or Cmd+/ or ? (when not inside an input): Toggle Keyboard Shortcuts Cheat Sheet
+      if ((isCtrlOrCmd && (e.key === '/' || e.key === '?')) || (!isInput && e.key === '?')) {
+        e.preventDefault();
+        setIsShortcutsModalOpen((prev) => !prev);
+        return;
+      }
+
+      // 5. Alt+1 through Alt+9: Quick Module Navigation
+      if (e.altKey && !e.ctrlKey && !e.metaKey && e.key >= '1' && e.key <= '9') {
+        e.preventDefault();
+        const moduleMap: Record<string, ModuleId> = {
+          '1': 'command_center',
+          '2': 'conversational_intelligence',
+          '3': 'intelligence_core',
+          '4': 'dev_studio',
+          '5': 'research_lab',
+          '6': 'automation_center',
+          '7': 'knowledge_hub',
+          '8': 'model_laboratory',
+          '9': 'governance_security'
+        };
+        const targetModule = moduleMap[e.key];
+        if (targetModule) {
+          setActiveModule(targetModule);
+        }
+        return;
+      }
+
+      // 6. Shortcuts while Quick Task Modal is open
+      if (isQuickTaskOpen) {
+        // Ctrl+Shift+C: Copy logs
+        if (isCtrlOrCmd && e.shiftKey && (e.key === 'c' || e.key === 'C')) {
+          e.preventDefault();
+          handleCopyLogs();
+          return;
+        }
+        // Ctrl+Shift+D: Download logs
+        if (isCtrlOrCmd && e.shiftKey && (e.key === 'd' || e.key === 'D')) {
+          e.preventDefault();
+          handleDownloadLogs();
+          return;
+        }
+        // Ctrl+Shift+S: Take Snapshot
+        if (isCtrlOrCmd && e.shiftKey && (e.key === 's' || e.key === 'S')) {
+          e.preventDefault();
+          handleTakeSnapshot();
+          return;
+        }
+        // Alt+H: Toggle Snapshot Drawer
+        if (e.altKey && (e.key === 'h' || e.key === 'H')) {
+          e.preventDefault();
+          setIsSnapshotDrawerOpen((prev) => !prev);
+          return;
+        }
+        // Alt+C: Clear Logs
+        if (e.altKey && (e.key === 'c' || e.key === 'C')) {
+          e.preventDefault();
+          setQuickLogs([]);
+          return;
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [
+    isQuickTaskOpen,
+    isQuickRunning,
+    quickGoal,
+    isShortcutsModalOpen,
+    isSnapshotDrawerOpen,
+    isMobileOpen,
+    quickLogs,
+    snapshots
+  ]);
+
   const renderActiveModule = () => {
     switch (activeModule) {
       case 'command_center':
@@ -507,6 +757,7 @@ export default function App() {
           statusData={statusData}
           onToggleMobile={() => setIsMobileOpen(true)}
           onOpenQuickTask={() => setIsQuickTaskOpen(true)}
+          onOpenShortcuts={() => setIsShortcutsModalOpen(true)}
           onRefreshStatus={fetchStatus}
           isRefreshing={isRefreshing}
         />
@@ -565,14 +816,23 @@ export default function App() {
 
             <div className="p-6 space-y-4 overflow-y-auto">
               <div>
-                <label className="block text-xs font-bold mb-1.5" style={{ color: 'var(--app-text-secondary)' }}>
-                  {lang === 'th' ? 'เป้าหมายงาน หรือคำถามเพื่อการวิเคราะห์' : 'Task Specification & Problem Goal'}
-                </label>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="block text-xs font-bold" style={{ color: 'var(--app-text-secondary)' }}>
+                    {lang === 'th' ? 'เป้าหมายงาน หรือคำถามเพื่อการวิเคราะห์' : 'Task Specification & Problem Goal'}
+                  </label>
+                  <span className="text-[10px] font-mono opacity-80 flex items-center gap-1 text-[#A7BDB2]">
+                    <span>Dispatch:</span>
+                    <kbd className="px-1.5 py-0.2 rounded bg-black/40 text-[#10B981] border border-[#24483D] font-bold text-[9px]">
+                      Ctrl + Enter
+                    </kbd>
+                  </span>
+                </div>
                 <input
+                  ref={quickGoalInputRef}
                   type="text"
                   value={quickGoal}
                   onChange={(e) => setQuickGoal(e.target.value)}
-                  placeholder={lang === 'th' ? 'เช่น สร้าง In-Memory LRU Cache พร้อม TTL' : 'E.g. Build In-Memory LRU Cache with TTL and assertion tests'}
+                  placeholder={lang === 'th' ? 'เช่น สร้าง In-Memory LRU Cache พร้อม TTL (กด Ctrl+Enter เพื่อสั่งการ)' : 'E.g. Build In-Memory LRU Cache with TTL (Press Ctrl+Enter to dispatch)'}
                   className="w-full px-4 py-2.5 text-xs rounded-xl font-medium focus:outline-none transition-colors"
                   style={{
                     backgroundColor: 'var(--app-input-bg)',
@@ -820,6 +1080,19 @@ export default function App() {
                       ) : (
                         <Copy className="w-3.5 h-3.5" />
                       )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setIsShortcutsModalOpen(true)}
+                      title={lang === 'th' ? 'แป้นพิมพ์ลัด (Ctrl+/ หรือ ?)' : 'Keyboard Shortcuts (Ctrl+/ or ?)'}
+                      className={`flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-mono transition-colors cursor-pointer border ${
+                        logTheme === 'high_contrast'
+                          ? 'bg-zinc-900 text-white border-white/40 hover:bg-zinc-800'
+                          : 'bg-[#102B25] text-[#10B981] border-[#24483D] hover:border-[#10B981]'
+                      }`}
+                    >
+                      <Keyboard className="w-3.5 h-3.5" />
+                      <span className="hidden sm:inline">Shortcuts</span>
                     </button>
                     <button
                       type="button"
@@ -1158,7 +1431,7 @@ export default function App() {
                             </span>
                           )}
                           <span className={logTextWrap ? 'break-words whitespace-pre-wrap' : 'whitespace-nowrap'}>
-                            {message}
+                            {renderHighlightedLog(message, logTheme)}
                           </span>
                         </div>
                       );
@@ -1195,29 +1468,38 @@ export default function App() {
             </div>
 
             <div 
-              className="px-6 py-3 flex items-center justify-end gap-2"
+              className="px-6 py-3 flex items-center justify-between"
               style={{
                 borderTop: '1px solid var(--app-card-border)',
                 backgroundColor: 'var(--app-surface)'
               }}
             >
-              <button
-                onClick={() => setIsQuickTaskOpen(false)}
-                className="px-4 py-2 text-xs font-semibold transition-colors cursor-pointer"
-                style={{ color: 'var(--app-text-secondary)' }}
-              >
-                {lang === 'th' ? 'ปิด' : 'Close'}
-              </button>
-              <button
-                onClick={handleRunQuickAgent}
-                disabled={isQuickRunning}
-                className="flex items-center gap-1.5 px-5 py-2 text-xs font-bold text-white vivid-gradient-brand rounded-xl shadow-md hover:opacity-95 transition-all cursor-pointer disabled:opacity-50"
-              >
-                <Play className="w-3.5 h-3.5 fill-white" />
-                {isQuickRunning 
-                  ? (lang === 'th' ? 'กำลังประมวลผล...' : 'Dispatching Engine...') 
-                  : (lang === 'th' ? 'สั่งการประมวลผล' : 'Dispatch Engine')}
-              </button>
+              <div className="hidden sm:flex items-center gap-2 text-[11px] font-mono text-[#A7BDB2]">
+                <span>Shortcut:</span>
+                <kbd className="px-1.5 py-0.5 rounded bg-black/30 border border-[#24483D] text-[#10B981] font-bold text-[10px]">
+                  Ctrl + Enter
+                </kbd>
+                <span className="opacity-60">to dispatch</span>
+              </div>
+              <div className="flex items-center gap-2 ml-auto">
+                <button
+                  onClick={() => setIsQuickTaskOpen(false)}
+                  className="px-4 py-2 text-xs font-semibold transition-colors cursor-pointer"
+                  style={{ color: 'var(--app-text-secondary)' }}
+                >
+                  {lang === 'th' ? 'ปิด (Esc)' : 'Close (Esc)'}
+                </button>
+                <button
+                  onClick={handleRunQuickAgent}
+                  disabled={isQuickRunning}
+                  className="flex items-center gap-1.5 px-5 py-2 text-xs font-bold text-white vivid-gradient-brand rounded-xl shadow-md hover:opacity-95 transition-all cursor-pointer disabled:opacity-50"
+                >
+                  <Play className="w-3.5 h-3.5 fill-white" />
+                  {isQuickRunning 
+                    ? (lang === 'th' ? 'กำลังประมวลผล...' : 'Dispatching Engine...') 
+                    : (lang === 'th' ? 'สั่งการประมวลผล (Ctrl+Enter)' : 'Dispatch Engine (Ctrl+Enter)')}
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -1261,13 +1543,204 @@ export default function App() {
                     <div className="max-h-32 overflow-y-auto bg-[#0A1B18] p-2 rounded-lg border border-[#24483D] font-mono text-[10px] text-[#A7BDB2] space-y-1">
                       {snap.logs.map((l, i) => (
                         <div key={i} className="truncate">
-                          {i + 1}. {l}
+                          <span className="opacity-50 mr-1.5">{i + 1}.</span>
+                          {renderHighlightedLog(l, logTheme)}
                         </div>
                       ))}
                     </div>
                   </div>
                 ))
               )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Keyboard Shortcuts Cheat Sheet Modal */}
+      {isShortcutsModalOpen && (
+        <div className="fixed inset-0 z-[70] bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+          <div
+            className="rounded-3xl w-full max-w-xl border shadow-2xl overflow-hidden flex flex-col max-h-[85vh] transition-colors"
+            style={{
+              backgroundColor: 'var(--app-card)',
+              borderColor: 'var(--app-card-border)',
+              color: 'var(--app-text-primary)'
+            }}
+          >
+            <div
+              className="px-6 py-4 flex items-center justify-between"
+              style={{
+                borderBottom: '1px solid var(--app-card-border)',
+                backgroundColor: 'var(--app-surface)'
+              }}
+            >
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg vivid-gradient-brand flex items-center justify-center text-white font-bold shrink-0 shadow-sm">
+                  <Keyboard className="w-4 h-4 text-[#FFB454]" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-sm tracking-tight" style={{ color: 'var(--app-text-primary)' }}>
+                    {lang === 'th' ? 'แป้นพิมพ์ลัดสำหรับผู้ใช้ขั้นสูง' : 'Power User Keyboard Shortcuts'}
+                  </h3>
+                  <p className="text-[11px]" style={{ color: 'var(--app-text-secondary)' }}>
+                    {lang === 'th' ? 'สั่งการระบบ Native Intelligence ได้อย่างรวดเร็วโดยไม่ต้องใช้เมาส์' : 'Operate ZYNTHEOR at maximum velocity without mouse dependencies'}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsShortcutsModalOpen(false)}
+                className="p-1.5 rounded-lg transition-colors cursor-pointer"
+                style={{ color: 'var(--app-text-secondary)' }}
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-6 space-y-5 overflow-y-auto">
+              {/* Category 1: Execution & Dispatch */}
+              <div>
+                <h4 className="text-[11px] font-bold uppercase tracking-wider text-[#10B981] mb-2.5 flex items-center gap-1.5">
+                  <Terminal className="w-3.5 h-3.5" />
+                  <span>{lang === 'th' ? 'การสั่งการและควบคุม Modal' : 'Intelligence Dispatch & Modals'}</span>
+                </h4>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                  <div className="p-2.5 rounded-xl bg-[#0D211E] border border-[#24483D] flex items-center justify-between">
+                    <span className="text-[#A7BDB2]">{lang === 'th' ? 'เปิด/ปิด หน้าต่างด่วน' : 'Toggle Quick Task'}</span>
+                    <kbd className="px-2 py-0.5 rounded bg-black/40 text-[#FFB454] font-mono font-bold text-[11px] border border-[#24483D]">
+                      Ctrl + K
+                    </kbd>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-[#0D211E] border border-[#24483D] flex items-center justify-between">
+                    <span className="text-[#A7BDB2]">{lang === 'th' ? 'สั่งการประมวลผลทันที' : 'Dispatch Engine'}</span>
+                    <kbd className="px-2 py-0.5 rounded bg-black/40 text-[#10B981] font-mono font-bold text-[11px] border border-[#24483D]">
+                      Ctrl + Enter
+                    </kbd>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-[#0D211E] border border-[#24483D] flex items-center justify-between">
+                    <span className="text-[#A7BDB2]">{lang === 'th' ? 'ปิดหน้าต่าง / ถอยกลับ' : 'Close Active Modal'}</span>
+                    <kbd className="px-2 py-0.5 rounded bg-black/40 text-[#F0F7F3] font-mono font-bold text-[11px] border border-[#24483D]">
+                      Esc
+                    </kbd>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-[#0D211E] border border-[#24483D] flex items-center justify-between">
+                    <span className="text-[#A7BDB2]">{lang === 'th' ? 'เปิดหน้านี้ (คำแนะนำ)' : 'Show Shortcuts'}</span>
+                    <kbd className="px-2 py-0.5 rounded bg-black/40 text-[#10B981] font-mono font-bold text-[11px] border border-[#24483D]">
+                      Ctrl + / or ?
+                    </kbd>
+                  </div>
+                </div>
+              </div>
+
+              {/* Category 2: Trace & Terminal Actions */}
+              <div>
+                <h4 className="text-[11px] font-bold uppercase tracking-wider text-[#FFB454] mb-2.5 flex items-center gap-1.5">
+                  <History className="w-3.5 h-3.5" />
+                  <span>{lang === 'th' ? 'การจัดการบันทึกและสแนปช็อต' : 'Trace & Audit Log Management'}</span>
+                </h4>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                  <div className="p-2.5 rounded-xl bg-[#0D211E] border border-[#24483D] flex items-center justify-between">
+                    <span className="text-[#A7BDB2]">{lang === 'th' ? 'คัดลอกบันทึกทั้งหมด' : 'Copy Full Trace'}</span>
+                    <kbd className="px-2 py-0.5 rounded bg-black/40 text-[#F0F7F3] font-mono font-bold text-[11px] border border-[#24483D]">
+                      Ctrl + Shift + C
+                    </kbd>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-[#0D211E] border border-[#24483D] flex items-center justify-between">
+                    <span className="text-[#A7BDB2]">{lang === 'th' ? 'ดาวน์โหลดไฟล์ .log' : 'Download .log File'}</span>
+                    <kbd className="px-2 py-0.5 rounded bg-black/40 text-[#F0F7F3] font-mono font-bold text-[11px] border border-[#24483D]">
+                      Ctrl + Shift + D
+                    </kbd>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-[#0D211E] border border-[#24483D] flex items-center justify-between">
+                    <span className="text-[#A7BDB2]">{lang === 'th' ? 'บันทึก Snapshot' : 'Take Snapshot'}</span>
+                    <kbd className="px-2 py-0.5 rounded bg-black/40 text-[#10B981] font-mono font-bold text-[11px] border border-[#24483D]">
+                      Ctrl + Shift + S
+                    </kbd>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-[#0D211E] border border-[#24483D] flex items-center justify-between">
+                    <span className="text-[#A7BDB2]">{lang === 'th' ? 'ประวัติ Snapshots' : 'Snapshot Drawer'}</span>
+                    <kbd className="px-2 py-0.5 rounded bg-black/40 text-[#FFB454] font-mono font-bold text-[11px] border border-[#24483D]">
+                      Alt + H
+                    </kbd>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-[#0D211E] border border-[#24483D] flex items-center justify-between">
+                    <span className="text-[#A7BDB2]">{lang === 'th' ? 'ล้างบันทึกปัจจุบัน' : 'Clear Logs'}</span>
+                    <kbd className="px-2 py-0.5 rounded bg-black/40 text-rose-300 font-mono font-bold text-[11px] border border-[#24483D]">
+                      Alt + C
+                    </kbd>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-[#0D211E] border border-[#24483D] flex items-center justify-between">
+                    <span className="text-[#A7BDB2]">{lang === 'th' ? 'เลื่อนบนสุด / ล่างสุด' : 'Scroll Top / End'}</span>
+                    <kbd className="px-2 py-0.5 rounded bg-black/40 text-[#A7BDB2] font-mono font-bold text-[10px] border border-[#24483D]">
+                      Ctrl + Home / End
+                    </kbd>
+                  </div>
+                </div>
+              </div>
+
+              {/* Category 3: Quick Navigation */}
+              <div>
+                <h4 className="text-[11px] font-bold uppercase tracking-wider text-cyan-400 mb-2.5 flex items-center gap-1.5">
+                  <span>{lang === 'th' ? 'การสลับโมดูลระบบด่วน' : 'Rapid Module Switching (Alt + 1..9)'}</span>
+                </h4>
+                <div className="grid grid-cols-3 gap-2 text-[11px] font-mono">
+                  <div className="p-2 rounded-lg bg-[#0D211E] border border-[#24483D] flex items-center justify-between">
+                    <span className="text-[#A7BDB2] truncate">1. Command</span>
+                    <kbd className="text-[#FFB454]">Alt+1</kbd>
+                  </div>
+                  <div className="p-2 rounded-lg bg-[#0D211E] border border-[#24483D] flex items-center justify-between">
+                    <span className="text-[#A7BDB2] truncate">2. Chat</span>
+                    <kbd className="text-[#FFB454]">Alt+2</kbd>
+                  </div>
+                  <div className="p-2 rounded-lg bg-[#0D211E] border border-[#24483D] flex items-center justify-between">
+                    <span className="text-[#A7BDB2] truncate">3. Core</span>
+                    <kbd className="text-[#FFB454]">Alt+3</kbd>
+                  </div>
+                  <div className="p-2 rounded-lg bg-[#0D211E] border border-[#24483D] flex items-center justify-between">
+                    <span className="text-[#A7BDB2] truncate">4. DevStudio</span>
+                    <kbd className="text-[#FFB454]">Alt+4</kbd>
+                  </div>
+                  <div className="p-2 rounded-lg bg-[#0D211E] border border-[#24483D] flex items-center justify-between">
+                    <span className="text-[#A7BDB2] truncate">5. Research</span>
+                    <kbd className="text-[#FFB454]">Alt+5</kbd>
+                  </div>
+                  <div className="p-2 rounded-lg bg-[#0D211E] border border-[#24483D] flex items-center justify-between">
+                    <span className="text-[#A7BDB2] truncate">6. Auto</span>
+                    <kbd className="text-[#FFB454]">Alt+6</kbd>
+                  </div>
+                  <div className="p-2 rounded-lg bg-[#0D211E] border border-[#24483D] flex items-center justify-between">
+                    <span className="text-[#A7BDB2] truncate">7. Knowledge</span>
+                    <kbd className="text-[#FFB454]">Alt+7</kbd>
+                  </div>
+                  <div className="p-2 rounded-lg bg-[#0D211E] border border-[#24483D] flex items-center justify-between">
+                    <span className="text-[#A7BDB2] truncate">8. ModelLab</span>
+                    <kbd className="text-[#FFB454]">Alt+8</kbd>
+                  </div>
+                  <div className="p-2 rounded-lg bg-[#0D211E] border border-[#24483D] flex items-center justify-between">
+                    <span className="text-[#A7BDB2] truncate">9. Governance</span>
+                    <kbd className="text-[#FFB454]">Alt+9</kbd>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div
+              className="px-6 py-3 flex items-center justify-between"
+              style={{
+                borderTop: '1px solid var(--app-card-border)',
+                backgroundColor: 'var(--app-surface)'
+              }}
+            >
+              <span className="text-[11px] font-mono text-[#A7BDB2]">
+                {lang === 'th' ? 'รองรับทั้ง macOS (⌘) และ Windows/Linux (Ctrl)' : 'Compatible with macOS (Cmd) & Linux/Windows (Ctrl)'}
+              </span>
+              <button
+                type="button"
+                onClick={() => setIsShortcutsModalOpen(false)}
+                className="px-4 py-1.5 text-xs font-semibold rounded-xl bg-[#102B25] border border-[#24483D] text-[#F0F7F3] hover:border-[#10B981] transition-colors cursor-pointer"
+              >
+                {lang === 'th' ? 'ปิดหน้านี้ (Esc)' : 'Dismiss (Esc)'}
+              </button>
             </div>
           </div>
         </div>

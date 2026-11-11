@@ -644,6 +644,16 @@ export class KnowledgeIntelligenceEngine {
     return this.jobs.get(jobId);
   }
 
+  public resumeJob(jobId: string): IngestionJob {
+    const job = this.jobs.get(jobId);
+    if (!job) {
+      throw new Error(`Ingestion job '${jobId}' not found`);
+    }
+    job.updatedAt = new Date().toISOString();
+    this.saveJobs();
+    return job;
+  }
+
   public listJobs(): IngestionJob[] {
     return Array.from(this.jobs.values()).sort((a, b) =>
       a.createdAt < b.createdAt ? 1 : -1
