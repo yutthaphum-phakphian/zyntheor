@@ -198,7 +198,7 @@ export function roleAtLeast(actual: SovereignRole, required: SovereignRole): boo
  * Server-controlled audit seal for agent logs.
  * HMAC over log content with identity master material — not stored in localStorage.
  */
-const SEAL_SNAPSHOT_DIR = path.resolve(process.cwd(), 'native_data', 'quick_log_seals');
+const SEAL_SNAPSHOT_DIR = path.resolve(process.env.ZYNTHEOR_DATA_DIR || path.resolve(process.cwd(), 'native_data'), 'quick_log_seals');
 
 function saveSealSnapshot(sealId: string, contentHash: string, logs: string[], meta: { userId: string; tenantId: string }): void {
   if (!fs.existsSync(SEAL_SNAPSHOT_DIR)) fs.mkdirSync(SEAL_SNAPSHOT_DIR, { recursive: true });

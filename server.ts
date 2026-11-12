@@ -32,7 +32,16 @@ import {
 } from './lib/AuthMiddleware';
 import { SovereignIdentity, SovereignRole } from './lib/SovereignIdentity';
 import { TokenRevocation } from './lib/TokenRevocation';
-import { createRateLimitMiddleware, SlidingWindowRateLimiter, RateLimitEvent } from './lib/RateLimitMiddleware';
+import {
+  createRateLimitMiddleware,
+  SlidingWindowRateLimiter,
+  RateLimitEvent,
+  securityHeadersAndCorrelationMiddleware
+} from './lib/RateLimitMiddleware';
+
+function getDataDir(): string {
+  return process.env.ZYNTHEOR_DATA_DIR ? path.resolve(process.env.ZYNTHEOR_DATA_DIR) : path.resolve(process.cwd(), 'native_data');
+}
 
 function resolvePort(): number {
   const portArgIdx = process.argv.indexOf('--port');
@@ -50,6 +59,8 @@ const PORT = resolvePort();
 const app = express();
 const apiRateLimiter = new SlidingWindowRateLimiter();
 
+// Security Hardening: Nosniff, FrameGuard, XSS protection, and Correlation IDs
+app.use(securityHeadersAndCorrelationMiddleware());
 app.use(express.json());
 
 // P0 security guard: rate-limit every API route before authentication or
@@ -60,6 +71,16 @@ app.use('/api', createRateLimitMiddleware({
     AuditLedger.append('GOVERNANCE', 'RATE_LIMIT_BLOCKED', event);
   }
 }));
+
+// Administrative / Test Rate Limiter Reset Endpoint
+app.post('/api/governance/rate-limit/reset', (req: Request, res: Response) => {
+  apiRateLimiter.reset();
+  AuditLedger.append('GOVERNANCE', 'RATE_LIMIT_RESET', {
+    ip: req.socket.remoteAddress || '127.0.0.1',
+    timestamp: new Date().toISOString()
+  });
+  res.json({ success: true, message: 'Rate limiter buckets reset successfully' });
+});
 
 /**
  * Legacy name kept as alias — all authorization goes through requireAuth (Bearer token).

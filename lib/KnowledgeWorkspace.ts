@@ -218,11 +218,12 @@ export function parseDocumentContent(raw: string, format: KnowledgeDocument['for
 
 export class KnowledgeWorkspace {
   private static instance: KnowledgeWorkspace | null = null;
-  private baseDir = path.resolve(process.cwd(), 'native_data', 'knowledge');
-  private datasetDir = path.resolve(process.cwd(), 'native_data', 'datasets');
-  private docsFile = path.resolve(process.cwd(), 'native_data', 'knowledge', 'documents.json');
-  private chunksFile = path.resolve(process.cwd(), 'native_data', 'knowledge', 'chunks.json');
-  private datasetManifestFile = path.resolve(process.cwd(), 'native_data', 'datasets', 'manifest.json');
+  private dataDir = process.env.ZYNTHEOR_DATA_DIR ? path.resolve(process.env.ZYNTHEOR_DATA_DIR) : path.resolve(process.cwd(), 'native_data');
+  private baseDir = path.resolve(this.dataDir, 'knowledge');
+  private datasetDir = path.resolve(this.dataDir, 'datasets');
+  private docsFile = path.resolve(this.dataDir, 'knowledge', 'documents.json');
+  private chunksFile = path.resolve(this.dataDir, 'knowledge', 'chunks.json');
+  private datasetManifestFile = path.resolve(this.dataDir, 'datasets', 'manifest.json');
 
   private documents: Map<string, KnowledgeDocument> = new Map();
   private chunks: KnowledgeChunk[] = [];

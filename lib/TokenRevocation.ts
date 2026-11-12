@@ -9,8 +9,9 @@ import path from 'path';
 import crypto from 'crypto';
 import { AuditLedger } from './AuditLedger';
 
-const REVOKE_FILE = path.resolve(process.cwd(), 'native_data', 'revoked_jti.jsonl');
-const REVOKE_INDEX = path.resolve(process.cwd(), 'native_data', 'revoked_jti_index.json');
+const dataDir = process.env.ZYNTHEOR_DATA_DIR ? path.resolve(process.env.ZYNTHEOR_DATA_DIR) : path.resolve(process.cwd(), 'native_data');
+const REVOKE_FILE = path.resolve(dataDir, 'revoked_jti.jsonl');
+const REVOKE_INDEX = path.resolve(dataDir, 'revoked_jti_index.json');
 
 export class TokenRevocation {
   private static jtiSet: Set<string> = new Set();

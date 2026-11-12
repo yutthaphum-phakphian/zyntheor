@@ -631,5 +631,55 @@
     "parsedMetadata": {
       "headingCount": 0
     }
+  },
+  {
+    "id": "doc_1794479519728_dscoj",
+    "title": "TenantA Secret 1794479519722",
+    "content": "cross-tenant isolation probe content unique 3302f459",
+    "source": "Knowledge Workspace Upload",
+    "format": "markdown",
+    "collection": "RBAC",
+    "tags": [
+      "rbac"
+    ],
+    "language": "en",
+    "version": 1,
+    "createdAt": "2026-11-12T10:31:59.729Z",
+    "updatedAt": "2026-11-12T10:31:59.729Z",
+    "contentHash": "ec62793f226457a876c579fb6b5532c84905656e58c85e795d649e86196ca979",
+    "status": "indexed",
+    "chunksCount": 1,
+    "byteSize": 52,
+    "provenance": "rbac-test",
+    "curatedForTraining": false,
+    "tenantId": "tenant_a",
+    "parsedMetadata": {
+      "headingCount": 0
+    }
+  },
+  {
+    "id": "doc_1794479591532_u4a0y",
+    "title": "TenantA Secret 1794479591525",
+    "content": "cross-tenant isolation probe content unique 83fba8d1",
+    "source": "Knowledge Workspace Upload",
+    "format": "markdown",
+    "collection": "RBAC",
+    "tags": [
+      "rbac"
+    ],
+    "language": "en",
+    "version": 1,
+    "createdAt": "2026-11-12T10:33:11.532Z",
+    "updatedAt": "2026-11-12T10:33:11.532Z",
+    "contentHash": "50e85453b4f42b2b257c27432ee14ab34014caefba8399d508260abe0834059c",
+    "status": "indexed",
+    "chunksCount": 1,
+    "byteSize": 52,
+    "provenance": "rbac-test",
+    "curatedForTraining": false,
+    "tenantId": "tenant_a",
+    "parsedMetadata": {
+      "headingCount": 0
+    }
   }
 ]

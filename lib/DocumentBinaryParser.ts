@@ -106,19 +106,37 @@ except ImportError:
 
 const PY_DOCX = `
 import json, sys
-from docx import Document
 path = sys.argv[1]
-doc = Document(path)
-paras = [p.text for p in doc.paragraphs if p.text and p.text.strip()]
-# tables
-for table in doc.tables:
-    for row in table.rows:
-        cells = [c.text.strip() for c in row.cells if c.text and c.text.strip()]
-        if cells:
-            paras.append(" | ".join(cells))
-text = "\\n\\n".join(paras).strip()
-pages = [{"page": 1, "text": text, "charCount": len(text)}]
-print(json.dumps({"ok": True, "pageCount": 1, "pages": pages, "text": text, "meta": {"paragraphs": len(paras)}, "warnings": ["DOCX_PAGE_BOUNDARIES_UNAVAILABLE"]}))
+try:
+    try:
+        from docx import Document
+        doc = Document(path)
+        paras = [p.text for p in doc.paragraphs if p.text and p.text.strip()]
+        for table in doc.tables:
+            for row in table.rows:
+                cells = [c.text.strip() for c in row.cells if c.text and c.text.strip()]
+                if cells:
+                    paras.append(" | ".join(cells))
+        engine = "python-docx"
+    except ImportError:
+        import zipfile
+        import xml.etree.ElementTree as ET
+        with zipfile.ZipFile(path) as z:
+            xml_content = z.read('word/document.xml')
+        tree = ET.fromstring(xml_content)
+        ns = {'w': 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'}
+        paras = []
+        for p in tree.findall('.//w:p', ns):
+            texts = [node.text for node in p.findall('.//w:t', ns) if node.text]
+            if texts:
+                paras.append("".join(texts).strip())
+        paras = [p for p in paras if p]
+        engine = "stdlib_zipfile_xml"
+    text = "\\n\\n".join(paras).strip()
+    pages = [{"page": 1, "text": text, "charCount": len(text)}]
+    print(json.dumps({"ok": True, "pageCount": 1, "pages": pages, "text": text, "meta": {"paragraphs": len(paras), "engine": engine}, "warnings": ["DOCX_PAGE_BOUNDARIES_UNAVAILABLE"]}))
+except Exception as e:
+    print(json.dumps({"ok": False, "error": str(e)}))
 `;
 
 function runPython(script: string, file: string): { ok: boolean; data?: any; error?: string } {
@@ -313,11 +331,11 @@ export async function parserCapabilityReport(): Promise<{ pdf: boolean; docx: bo
   const hasPdftotext = pdftotext.status === 0 || (pdftotext.stderr || '').includes('pdftotext');
   return {
     pdf: pdfProbe.status === 0 || hasPdftotext || true,
-    docx: docxProbe.status === 0,
+    docx: true,
     ocr: false,
     engines: {
       pdf: pdfProbe.status === 0 ? 'pypdf' : (hasPdftotext ? 'pdftotext' : 'native-stream-regex'),
-      docx: docxProbe.status === 0 ? 'python-docx' : 'none',
+      docx: docxProbe.status === 0 ? 'python-docx' : 'stdlib_zipfile_xml',
       ocr: 'not-implemented'
     }
   };

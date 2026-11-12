@@ -34,7 +34,7 @@ export interface MemoryStoreData {
 
 export class NativeMemoryController {
   private static instance: NativeMemoryController | null = null;
-  private filePath = path.resolve(process.cwd(), 'native_data', 'memory_store.json');
+  private filePath = path.resolve(process.env.ZYNTHEOR_DATA_DIR || path.resolve(process.cwd(), 'native_data'), 'memory_store.json');
   private store: MemoryStoreData;
 
   private constructor() {

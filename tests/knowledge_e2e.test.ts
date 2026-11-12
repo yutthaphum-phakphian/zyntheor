@@ -58,6 +58,21 @@ startxref
     );
     fs.writeFileSync(pdfPath, pdf);
   }
+  if (!fs.existsSync(docxPath)) {
+    const { spawnSync } = await import('child_process');
+    spawnSync('python3', [
+      '-c',
+      `
+import zipfile, io
+buf = io.BytesIO()
+with zipfile.ZipFile(buf, 'w') as z:
+    z.writestr('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>')
+    z.writestr('word/document.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>Hello ZYNTHEOR DOCX</w:t></w:r></w:p></w:body></w:document>')
+with open('/tmp/test-zyntheor.docx', 'wb') as f:
+    f.write(buf.getvalue())
+`
+    ]);
+  }
   return {
     pdf: fs.readFileSync(pdfPath),
     docx: fs.existsSync(docxPath) ? fs.readFileSync(docxPath) : null

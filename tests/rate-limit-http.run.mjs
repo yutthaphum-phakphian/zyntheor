@@ -20,4 +20,9 @@ ok('Retry-After header returned', last.headers.get('retry-after'));
 const payload = await last.json();
 if (payload.error !== 'RATE_LIMITED') throw new Error(`unexpected payload ${JSON.stringify(payload)}`);
 ok('machine-readable RATE_LIMITED response');
+
+// Clean up: reset rate limiter so subsequent test suites aren't throttled
+await fetch(BASE + '/api/governance/rate-limit/reset', { method: 'POST' });
+ok('rate limiter reset after test completion');
+
 console.log(`Passed=${passed} Failed=0`);

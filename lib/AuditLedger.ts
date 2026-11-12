@@ -20,7 +20,12 @@ export interface AuditRecord {
 }
 
 export class AuditLedger {
-  private static filePath = path.resolve(process.cwd(), 'native_data', 'audit_log.jsonl');
+  public static get filePath(): string {
+    const dataDir = process.env.ZYNTHEOR_DATA_DIR
+      ? path.resolve(process.env.ZYNTHEOR_DATA_DIR)
+      : path.resolve(process.cwd(), 'native_data');
+    return path.join(dataDir, 'audit_log.jsonl');
+  }
   private static genesisHash = '0'.repeat(64);
 
   private static ensureFile(): void {

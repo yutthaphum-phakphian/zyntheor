@@ -23,6 +23,8 @@
     "test:security": "node tests/security-rbac-integrity.run.mjs",
     "test:benchmark": "node tests/native-benchmark.run.mjs",
     "test:live-training": "node tests/live-training-e2e.mjs",
+    "test:nlp": "tsx --test tests/execution-insights-nlp.test.ts",
+    "test:ci": "node tests/run-isolated-suites.mjs",
     "train:continue": "node tests/continue-training-e2e.mjs"
   },
   "dependencies": {

@@ -268,5 +268,25 @@
     "text": "Synthetic machine generated data for testing quarantine protocol.",
     "language": "en",
     "hash": "0b4108ada959d6d29bb00f639ea294fa8e934d1cbadc93bac0768aabaf05c5c6"
+  },
+  {
+    "id": "chk_doc_1794479519728_dscoj_0",
+    "documentId": "doc_1794479519728_dscoj",
+    "documentTitle": "TenantA Secret 1794479519722",
+    "collection": "RBAC",
+    "chunkIndex": 0,
+    "text": "cross-tenant isolation probe content unique 3302f459",
+    "language": "en",
+    "hash": "ec62793f226457a876c579fb6b5532c84905656e58c85e795d649e86196ca979"
+  },
+  {
+    "id": "chk_doc_1794479591532_u4a0y_0",
+    "documentId": "doc_1794479591532_u4a0y",
+    "documentTitle": "TenantA Secret 1794479591525",
+    "collection": "RBAC",
+    "chunkIndex": 0,
+    "text": "cross-tenant isolation probe content unique 83fba8d1",
+    "language": "en",
+    "hash": "50e85453b4f42b2b257c27432ee14ab34014caefba8399d508260abe0834059c"
   }
 ]

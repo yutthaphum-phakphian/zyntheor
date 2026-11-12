@@ -30,6 +30,7 @@ import { GovernanceSecurity } from './components/modules/GovernanceSecurity';
 import { UserSettings } from './components/modules/UserSettings';
 import { AdminConsole } from './components/modules/AdminConsole';
 import { ExecutionTimelineScrubber } from './components/ExecutionTimelineScrubber';
+import { ExecutionInsights, analyzeLogSentiment } from './components/ExecutionInsights';
 import { NavigationMacro, NavigationMacroStep } from './types';
 import {
   NavigationMacroManager,
@@ -427,6 +428,37 @@ export default function App() {
     restoreFromLedger,
     recompute: recomputeIntegrity
   } = useAuditIntegrity(quickLogs);
+
+  // Real-time Hit Counter computation for logSearchQuery across active logs
+  const searchHitsCount = React.useMemo(() => {
+    if (!logSearchQuery.trim()) return 0;
+    const q = logSearchQuery.toLowerCase();
+    let count = 0;
+    for (const log of quickLogs) {
+      if (logTagFilter !== 'ALL' && !log.startsWith(`[${logTagFilter}]`)) continue;
+      let idx = 0;
+      const lower = log.toLowerCase();
+      while ((idx = lower.indexOf(q, idx)) !== -1) {
+        count++;
+        idx += q.length;
+      }
+    }
+    return count;
+  }, [quickLogs, logSearchQuery, logTagFilter]);
+
+  const matchingLinesCount = React.useMemo(() => {
+    if (!logSearchQuery.trim()) return 0;
+    const q = logSearchQuery.toLowerCase();
+    return quickLogs.filter((log) => {
+      const matchTag = logTagFilter === 'ALL' || log.startsWith(`[${logTagFilter}]`);
+      return matchTag && log.toLowerCase().includes(q);
+    }).length;
+  }, [quickLogs, logSearchQuery, logTagFilter]);
+
+  // Real-time Sentiment analysis of the log stream
+  const logSentiment = React.useMemo(() => {
+    return analyzeLogSentiment(quickLogs);
+  }, [quickLogs]);
 
 
   useEffect(() => {
@@ -1308,6 +1340,24 @@ export default function App() {
                       {isTampered ? 'TAMPERED' : rollingHash ? `${rollingHash.slice(0, 8)}` : integrityStatus}
                     </span>
 
+                    {/* Real-time Stream Sentiment Pill */}
+                    {quickLogs.length > 0 && (
+                      <span
+                        data-testid="terminal-sentiment-pill"
+                        className={`flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-mono border ${
+                          logSentiment.label === 'POSITIVE'
+                            ? 'bg-[var(--brand-electric-cyan)]/15 text-[var(--brand-electric-cyan)] border-[var(--brand-electric-cyan)]/40'
+                            : logSentiment.label === 'NEGATIVE'
+                            ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+                            : 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                        }`}
+                        title={`Real-Time Stream Sentiment: ${logSentiment.label} (${logSentiment.confidence}%) | +${logSentiment.positiveCount} / -${logSentiment.negativeCount}`}
+                      >
+                        <Sparkles className="w-2.5 h-2.5" />
+                        <span>{logSentiment.label}</span>
+                      </span>
+                    )}
+
                     {/* Mini Sparkline Chart: Steps vs Errors over time */}
                     {quickLogs.length > 1 && (() => {
                       let errCount = 0;
@@ -1602,19 +1652,56 @@ export default function App() {
                       : 'bg-[var(--app-surface)] border-[var(--brand-border)]'
                   }`}
                 >
-                  <div className="relative flex-1 min-w-[160px]">
-                    <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--brand-muted-silver)]" />
+                  <div className="relative flex-1 min-w-[170px] flex items-center">
+                    <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--brand-muted-silver)] pointer-events-none" />
                     <input
                       type="text"
                       value={logSearchQuery}
                       onChange={(e) => setLogSearchQuery(e.target.value)}
                       placeholder={lang === 'th' ? 'ค้นหาในบันทึก...' : 'Filter logs by text...'}
-                      className={`w-full pl-8 pr-2.5 py-1 rounded-md text-[11px] focus:outline-none border ${
+                      className={`w-full pl-8 ${logSearchQuery ? 'pr-8' : 'pr-2.5'} py-1 rounded-md text-[11px] focus:outline-none border ${
                         logTheme === 'high_contrast'
                           ? 'bg-black text-white border-white/30 placeholder:text-zinc-500'
                           : 'bg-[var(--app-bg)] text-[var(--brand-soft-white)] border-[var(--brand-border)] placeholder:text-[var(--brand-muted-silver)]/60'
                       }`}
                     />
+                    {logSearchQuery && (
+                      <button
+                        type="button"
+                        onClick={() => setLogSearchQuery('')}
+                        title={lang === 'th' ? 'ล้างคำค้นหา' : 'Clear search query'}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--brand-muted-silver)] hover:text-white cursor-pointer p-0.5"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Visual Hit Counter next to log search input */}
+                  <div
+                    data-testid="log-hit-counter"
+                    className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-mono font-semibold shrink-0 transition-all border ${
+                      !logSearchQuery.trim()
+                        ? 'bg-[var(--app-bg)] text-[var(--brand-muted-silver)] border-[var(--brand-border)] opacity-80'
+                        : searchHitsCount > 0
+                        ? 'bg-[var(--brand-electric-cyan)]/15 text-[var(--brand-electric-cyan)] border-[var(--brand-electric-cyan)]/40 shadow-sm shadow-[var(--brand-electric-cyan)]/10'
+                        : 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+                    }`}
+                    title={
+                      logSearchQuery.trim()
+                        ? `${searchHitsCount} match${searchHitsCount === 1 ? '' : 'es'} across ${matchingLinesCount} log entries`
+                        : 'Hit Counter: Real-time match count for log search query'
+                    }
+                  >
+                    <span className="text-[10px] uppercase tracking-wider opacity-70">
+                      {lang === 'th' ? 'พบ:' : 'Hits:'}
+                    </span>
+                    <span className="font-bold text-xs">
+                      {searchHitsCount}
+                    </span>
+                    <span className="text-[10px] opacity-75">
+                      {searchHitsCount === 1 ? 'match' : 'matches'}
+                    </span>
                   </div>
                   <select
                     value={logTagFilter}
@@ -1958,6 +2045,19 @@ export default function App() {
                   <div ref={logsEndRef} />
                 </div>
               </div>
+
+              {/* Execution Insights Section with Real-Time Sentiment Indicator and NLP 3-Bullet Summary */}
+              {(quickDone || (!isQuickRunning && quickLogs.length > 1)) && (
+                <ExecutionInsights
+                  logs={quickLogs}
+                  goal={quickGoal}
+                  isFinished={quickDone || !isQuickRunning}
+                  totalExecMs={totalExecMs}
+                  verificationHash={verificationHash}
+                  lang={lang}
+                  theme={logTheme}
+                />
+              )}
 
               {quickDone && (
                 <div 

@@ -30,4 +30,18 @@ const afterWindow = limiter.consume('peer-a:POST:/api/auth/login', rule, 11_001)
 assert.equal(afterWindow.allowed, true);
 assert.equal(afterWindow.remaining, 1);
 
-console.log('Rate limiter unit tests: 5 assertions passed');
+// Test abuse budget tracking
+for (let i = 0; i < 16; i++) {
+  limiter.recordFault('abusive-peer', 1, 12_000);
+}
+const abuseCheck = limiter.consume('abusive-peer', rule, 12_001);
+assert.equal(abuseCheck.allowed, false, 'Abusive peer should be blocked');
+assert.equal(abuseCheck.abuseBlocked, true, 'Abuse flag should be set');
+
+// Test reset
+limiter.reset();
+assert.equal(limiter.snapshot().length, 0);
+const resetCheck = limiter.consume('abusive-peer', rule, 12_002);
+assert.equal(resetCheck.allowed, true, 'Reset should unquarantine peer');
+
+console.log('Rate limiter unit tests: 9 assertions passed');
