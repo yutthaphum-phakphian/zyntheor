@@ -258,5 +258,15 @@
     "text": "cross-tenant isolation probe content unique e38a06c5",
     "language": "en",
     "hash": "081b0054e7977d30183e266ac90d8a16fc4505338f6d765fa4cf2cf8b83d49c7"
+  },
+  {
+    "id": "chk_doc_1794476935562_h8u4l_0",
+    "documentId": "doc_1794476935562_h8u4l",
+    "documentTitle": "Synthetic Test Benchmark Generation",
+    "collection": "Synthetic_Test",
+    "chunkIndex": 0,
+    "text": "Synthetic machine generated data for testing quarantine protocol.",
+    "language": "en",
+    "hash": "0b4108ada959d6d29bb00f639ea294fa8e934d1cbadc93bac0768aabaf05c5c6"
   }
 ]
