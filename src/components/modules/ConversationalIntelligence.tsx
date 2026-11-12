@@ -1,9 +1,10 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { VividCard } from '../ui/VividCard';
 import { StatusBadge } from '../ui/StatusBadge';
 import { StreamingTokenDisplay } from '../StreamingTokenDisplay';
 import { useLanguage } from '../../context/LanguageContext';
-import { Citation, ChatMessage, ChatSession } from '../../types';
+import { useAuth } from '../../context/AuthContext';
+import { Citation, ChatMessage, ChatSession, StatusLevel } from '../../types';
 import {
   MessageSquare,
   Send,
@@ -30,6 +31,7 @@ import {
 
 export const ConversationalIntelligence: React.FC = () => {
   const { t, lang, setLang } = useLanguage();
+  const { authHeaders } = useAuth();
   const [sessions, setSessions] = useState<ChatSession[]>([]);
   const [activeSessionId, setActiveSessionId] = useState<string>('session-default');
   const [inputMessage, setInputMessage] = useState('');
@@ -41,24 +43,58 @@ export const ConversationalIntelligence: React.FC = () => {
   const [liveTokenCount, setLiveTokenCount] = useState<number>(0);
   const [liveThroughput, setLiveThroughput] = useState<number>(42500);
   const [ttftMs, setTtftMs] = useState<number>(14);
+  const [healthStatus, setHealthStatus] = useState<StatusLevel>('PARTIAL');
+  const [isEngineOnline, setIsEngineOnline] = useState<boolean>(false);
+  const [hostStatusText, setHostStatusText] = useState<string>('Pinging /api/health...');
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const composerRef = useRef<HTMLTextAreaElement>(null);
 
-  const fetchSessions = async () => {
+  // Dynamic Engine Health Ping
+  const checkEngineHealth = useCallback(async () => {
     try {
-      const res = await fetch('/api/chat/sessions');
+      const res = await fetch('/api/health');
+      if (res.ok) {
+        const data = await res.json();
+        if (data.status === 'healthy' || data.status === 'online') {
+          setHealthStatus('VERIFIED');
+          setIsEngineOnline(true);
+          setHostStatusText('Sovereign Engine Online');
+          return;
+        }
+      }
+      setHealthStatus('BLOCKED');
+      setIsEngineOnline(false);
+      setHostStatusText('Engine Degraded');
+    } catch {
+      setHealthStatus('BLOCKED');
+      setIsEngineOnline(false);
+      setHostStatusText('Engine Offline');
+    }
+  }, []);
+
+  useEffect(() => {
+    checkEngineHealth();
+    const interval = setInterval(checkEngineHealth, 10000);
+    return () => clearInterval(interval);
+  }, [checkEngineHealth]);
+
+  const fetchSessions = useCallback(async () => {
+    try {
+      const headers = authHeaders ? authHeaders() : {};
+      const res = await fetch('/api/chat/sessions', { headers });
+      if (!res.ok) return;
       const data = await res.json();
-      if (data.success && data.sessions.length > 0) {
+      if (data.success && Array.isArray(data.sessions) && data.sessions.length > 0) {
         setSessions(data.sessions);
       }
     } catch (err) {
       console.error('Failed to load chat sessions:', err);
     }
-  };
+  }, [authHeaders]);
 
   useEffect(() => {
     fetchSessions();
-  }, []);
+  }, [fetchSessions]);
 
   const activeSession = sessions.find((s) => s.id === activeSessionId) || sessions[0] || {
     id: 'session-default',
@@ -77,8 +113,8 @@ export const ConversationalIntelligence: React.FC = () => {
   }, [activeSession.messages, streamChunks]);
 
   const handleSendMessage = async (customText?: string) => {
-    const textToSend = customText || inputMessage;
-    if (!textToSend.trim() || isStreaming) return;
+    const textToSend = (customText || inputMessage).trim();
+    if (!textToSend || isStreaming) return;
 
     setInputMessage('');
     setIsStreaming(true);
@@ -99,39 +135,96 @@ export const ConversationalIntelligence: React.FC = () => {
       timestamp: new Date().toISOString()
     };
 
-    setSessions((prev) =>
-      prev.map((s) =>
-        s.id === activeSession.id
+    const targetSessionId = activeSession.id;
+
+    // Ensure session exists in state (do not drop user message if sessions was empty)
+    setSessions((prev) => {
+      const exists = prev.some((s) => s.id === targetSessionId);
+      if (!exists) {
+        const freshSession: ChatSession = {
+          ...activeSession,
+          id: targetSessionId,
+          title: textToSend.slice(0, 36),
+          messages: [...activeSession.messages, userMsg],
+          updatedAt: new Date().toISOString()
+        };
+        return [freshSession, ...prev];
+      }
+      return prev.map((s) =>
+        s.id === targetSessionId
           ? {
               ...s,
               title: s.messages.length <= 1 ? textToSend.slice(0, 36) : s.title,
-              messages: [...s.messages, userMsg]
+              messages: [...s.messages, userMsg],
+              updatedAt: new Date().toISOString()
             }
           : s
-      )
-    );
+      );
+    });
 
     try {
-      const response = await fetch('/api/chat/message', {
+      const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+        'X-Correlation-ID': correlationId,
+        ...(authHeaders ? authHeaders() : {})
+      };
+
+      const response = await fetch('/api/chat', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Correlation-ID': correlationId
-        },
+        headers,
         body: JSON.stringify({
-          sessionId: activeSession.id,
+          sessionId: targetSessionId,
           message: textToSend,
+          stream: true,
           correlationId
         })
       });
 
-      if (!response.body) throw new Error('No stream returned');
+      if (!response.ok) {
+        const errJson = await response.json().catch(() => ({}));
+        throw new Error(errJson.error || `HTTP ${response.status}: Failed to reach Sovereign Engine`);
+      }
+
+      const contentType = response.headers.get('content-type') || '';
+
+      // Non-streaming JSON response handling
+      if (contentType.includes('application/json') && !contentType.includes('ndjson')) {
+        const data = await response.json();
+        const replyText = data.reply || data.text || data.content || '';
+        const thought = data.thought || '';
+        const assistantMsg: ChatMessage = {
+          id: `msg-${Date.now()}-a`,
+          sender: 'assistant',
+          content: replyText,
+          thought: thought || undefined,
+          citations: data.citations,
+          inferenceMode: data.inferenceMode,
+          correlationId,
+          timestamp: new Date().toISOString()
+        };
+        setSessions((prev) =>
+          prev.map((s) =>
+            s.id === targetSessionId
+              ? { ...s, messages: [...s.messages, assistantMsg], updatedAt: new Date().toISOString() }
+              : s
+          )
+        );
+        return;
+      }
+
+      // Streaming NDJSON handling
+      if (!response.body) {
+        throw new Error('No stream body returned by chat server');
+      }
 
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
       let buffer = '';
       let accumulated = '';
       let tokenCounter = 0;
+      let finalThought = '';
+      let finalInferenceMode: any = undefined;
+      let finalCitations: Citation[] | undefined = undefined;
 
       while (true) {
         const { value, done } = await reader.read();
@@ -150,7 +243,7 @@ export const ConversationalIntelligence: React.FC = () => {
                 firstTokenReceived = true;
                 setTtftMs(Date.now() - startTime);
               }
-              accumulated += ev.text;
+              accumulated += ev.text || '';
               tokenCounter += 1;
               setLiveTokenCount(tokenCounter);
 
@@ -158,7 +251,8 @@ export const ConversationalIntelligence: React.FC = () => {
               if (accumulated.includes('<thought>') && accumulated.includes('</thought>')) {
                 const thoughtMatch = accumulated.match(/<thought>([\s\S]*?)<\/thought>/);
                 if (thoughtMatch) {
-                  setStreamThought(thoughtMatch[1].trim());
+                  finalThought = thoughtMatch[1].trim();
+                  setStreamThought(finalThought);
                   const cleaned = accumulated.replace(/<thought>[\s\S]*?<\/thought>/, '').trim();
                   setStreamChunks(cleaned);
                 } else {
@@ -172,17 +266,64 @@ export const ConversationalIntelligence: React.FC = () => {
                 setStreamChunks(accumulated);
               }
             } else if (ev.type === 'done') {
-              setStreamChunks('');
-              setStreamThought('');
-              await fetchSessions();
+              if (ev.thought) finalThought = ev.thought;
+              if (ev.fullText) accumulated = ev.fullText;
+              if (ev.inferenceMode) finalInferenceMode = ev.inferenceMode;
+              if (ev.citations) finalCitations = ev.citations;
+            } else if (ev.type === 'error') {
+              throw new Error(ev.error || 'Stream error from sovereign engine');
             }
-          } catch {
-            // ignore JSON line parse error
+          } catch (jsonErr: any) {
+            if (jsonErr?.message?.includes('Stream error')) throw jsonErr;
           }
         }
       }
+
+      // Finalize assistant message in session
+      let cleanContent = accumulated;
+      if (accumulated.includes('<thought>')) {
+        const thoughtMatch = accumulated.match(/<thought>([\s\S]*?)<\/thought>/);
+        if (thoughtMatch) {
+          finalThought = thoughtMatch[1].trim();
+          cleanContent = accumulated.replace(/<thought>[\s\S]*?<\/thought>/, '').trim();
+        }
+      }
+
+      if (cleanContent.trim()) {
+        const assistantMsg: ChatMessage = {
+          id: `msg-${Date.now()}-a`,
+          sender: 'assistant',
+          content: cleanContent,
+          thought: finalThought || undefined,
+          citations: finalCitations,
+          inferenceMode: finalInferenceMode,
+          correlationId,
+          timestamp: new Date().toISOString()
+        };
+
+        setSessions((prev) =>
+          prev.map((s) =>
+            s.id === targetSessionId
+              ? { ...s, messages: [...s.messages, assistantMsg], updatedAt: new Date().toISOString() }
+              : s
+          )
+        );
+      }
     } catch (err: any) {
       console.error('Chat error:', err);
+      const errorMsg: ChatMessage = {
+        id: `msg-${Date.now()}-err`,
+        sender: 'assistant',
+        content: `[Engine Fault] ${err.message || 'Failed to reach Python Sovereign Engine'}. Please ensure both the Node.js server and Python engine are running.`,
+        timestamp: new Date().toISOString()
+      };
+      setSessions((prev) =>
+        prev.map((s) =>
+          s.id === targetSessionId
+            ? { ...s, messages: [...s.messages, errorMsg], updatedAt: new Date().toISOString() }
+            : s
+        )
+      );
     } finally {
       setIsStreaming(false);
       setStreamChunks('');
@@ -242,7 +383,7 @@ export const ConversationalIntelligence: React.FC = () => {
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <h2 className="font-bold text-[var(--app-text-primary)] text-base">{t('chat.title')}</h2>
-                <StatusBadge status="VERIFIED" />
+                <StatusBadge status={healthStatus} />
                 <span className="px-2 py-0.5 rounded-md bg-[var(--app-surface)] border border-[var(--brand-border)] text-[var(--brand-electric-cyan)] text-[10px] font-bold">
                   TH / EN DUAL ENGINE
                 </span>
@@ -273,13 +414,24 @@ export const ConversationalIntelligence: React.FC = () => {
               <span>{lang === 'th' ? 'ไทย (TH)' : 'English (EN)'}</span>
             </button>
 
-            <div className="hidden sm:flex items-center gap-2 text-xs font-mono text-cyan-400 bg-[var(--app-surface)] px-3 py-1.5 rounded-xl border border-[var(--brand-border)]">
-              <ShieldCheck className="w-4 h-4 text-cyan-400" />
-              <span>Sovereign Localhost</span>
+            <div
+              className={`hidden sm:flex items-center gap-2 text-xs font-mono px-3 py-1.5 rounded-xl border transition-colors ${
+                isEngineOnline
+                  ? 'text-cyan-400 bg-[var(--app-surface)] border-cyan-500/30'
+                  : 'text-rose-400 bg-rose-500/10 border-rose-500/40'
+              }`}
+            >
+              {isEngineOnline ? (
+                <ShieldCheck className="w-4 h-4 text-cyan-400" />
+              ) : (
+                <ShieldAlert className="w-4 h-4 text-rose-400" />
+              )}
+              <span>{hostStatusText}</span>
             </div>
           </div>
         </div>
       </VividCard>
+
 
       {/* Main Chat Cockpit (2 Columns) - Order chat viewport first on mobile */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">

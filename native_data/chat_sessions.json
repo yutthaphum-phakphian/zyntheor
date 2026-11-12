@@ -84,7 +84,7 @@
     "id": "session-default",
     "title": "Welcome to ZYNTHEOR Sovereign Intelligence",
     "createdAt": "2026-11-11T09:25:52.408Z",
-    "updatedAt": "2026-11-11T12:40:02.528Z",
+    "updatedAt": "2026-11-12T11:15:12.423Z",
     "messages": [
       {
         "id": "msg-0",
@@ -191,6 +191,116 @@
         ],
         "correlationId": "test-trace-002",
         "timestamp": "2026-11-11T12:40:02.528Z"
+      },
+      {
+        "id": "msg-1794482059205-u",
+        "sender": "user",
+        "content": "Hello Sovereign AI Engine",
+        "correlationId": "corr_1794482059205_jw293",
+        "timestamp": "2026-11-12T11:14:19.205Z"
+      },
+      {
+        "id": "msg-1794482060115-a",
+        "sender": "assistant",
+        "content": "// ZYNTHEOR Sovereign Neural Output\n// Prompt: [KNOWLEDGE_WORKSPACE_GROUNDING_PASSAGES]:\n[DOCUMENT: \"Thai-English Bilingual Tokenizer Standard & Character Preservation Protocol\" (Collection: Bilingual Language)]\n# มาตรฐานโทเคไนเซอร์ภาษาไทย-อังกฤษ ZYNTHEOR Sovereign Tokenizer\n\n## 1. ขอบเขตพจนานุกรม (Vocabulary Scope)\nพจนานุกรมขนาด 16,384 โทเค็น ครอบคลุมชุดอักขระภาษาไทยทุกตัวตั้งแต่ U+0E01 (ก) ถึง U+0E5B (๙) รวมสระ วรรณยุกต์ และเครื่องหมายวรรคตอน\nรับประกัน 0% UNK Loss (อัตราการหลุดเป็น [UNK] เท่ากับศูนย์)\n\n## 2. การตัดคำและการสลับภาษา (Code-Switching)\nรองรับการประมวลผลประโยคที่ผสมผสานระหว่างภาษาไทยและภาษาอังกฤษ เช่น \"รัน Docker container ด้วยคำสั่ง compose up\" โดยไม่ทำลายโครงสร้างไวยากรณ์\n\n[DOCUMENT: \"Sovereign Token Verification & Constant-Time Security Specification\" (Collection: Security Invariants)]\n# Sovereign HMAC Token Verification Standard\n\n## 1. Timing-Attack Defense\nToken verification MUST utilize constant-time comparison via crypto.timingSafeEqual() to prevent side-channel timing attacks.\nUnder no circumstances may plain string equality (===) be used on HMAC signatures.\n\n## 2. Minimum Entropy & Tenant Isolation\nSecret keys must have at least 32 bytes of cryptographic entropy loaded from environment variables.\nEach token payload enforces strict tenantId validation, role hierarchy checks, and expiration limits.\n\n[USER_QUERY]:\nHello Sovereign AI Engine\nconsole.log('OK');",
+        "citations": [
+          {
+            "docTitle": "Thai-English Bilingual Tokenizer Standard & Character Preservation Protocol",
+            "collection": "Bilingual Language",
+            "chunkIndex": 0,
+            "score": 6.5,
+            "snippet": "# มาตรฐานโทเคไนเซอร์ภาษาไทย-อังกฤษ ZYNTHEOR Sovereign Tokenizer\n\n## 1. ขอบเขตพจนานุกรม (Vocabulary Scope)\nพจนานุกรมขนาด 16,384 โทเค็น ครอบคลุมชุดอักขระภาษาไทยทุ..."
+          },
+          {
+            "docTitle": "Sovereign Token Verification & Constant-Time Security Specification",
+            "collection": "Security Invariants",
+            "chunkIndex": 0,
+            "score": 6.5,
+            "snippet": "# Sovereign HMAC Token Verification Standard\n\n## 1. Timing-Attack Defense\nToken verification MUST utilize constant-time comparison via crypto.timingSafeEqual() ..."
+          }
+        ],
+        "correlationId": "corr_1794482059205_jw293",
+        "inferenceMode": "LEARNED_WEIGHTS_TRAINED",
+        "timestamp": "2026-11-12T11:14:20.115Z"
+      },
+      {
+        "id": "msg-1794482065971-u",
+        "sender": "user",
+        "content": "Ping test",
+        "correlationId": "corr_1794482065970_mm8ej",
+        "timestamp": "2026-11-12T11:14:25.971Z"
+      },
+      {
+        "id": "msg-1794482065977-a",
+        "sender": "assistant",
+        "content": "// ZYNTHEOR Sovereign Output\nconsole.log('OK');",
+        "citations": [
+          {
+            "docTitle": "Synthetic Test Benchmark Generation",
+            "collection": "Synthetic_Test",
+            "chunkIndex": 0,
+            "score": 5,
+            "snippet": "Synthetic machine generated data for testing quarantine protocol...."
+          },
+          {
+            "docTitle": "Synthetic Test Benchmark Generation",
+            "collection": "Synthetic_Test",
+            "chunkIndex": 0,
+            "score": 5,
+            "snippet": "Synthetic machine generated data for testing quarantine protocol...."
+          }
+        ],
+        "correlationId": "corr_1794482065970_mm8ej",
+        "inferenceMode": "LEARNED_WEIGHTS_TRAINED",
+        "timestamp": "2026-11-12T11:14:25.977Z"
+      },
+      {
+        "id": "msg-1794482106175-u",
+        "sender": "user",
+        "content": "Check engine health",
+        "correlationId": "corr_1794482106174_24o5t",
+        "timestamp": "2026-11-12T11:15:06.175Z"
+      },
+      {
+        "id": "msg-1794482107086-a",
+        "sender": "assistant",
+        "content": "// ZYNTHEOR Sovereign Neural Output\n// Prompt: [KNOWLEDGE_WORKSPACE_GROUNDING_PASSAGES]:\n[DOCUMENT: \"Zero-Fake Engineering Constitution & Evidence Classification Matrix\" (Collection: Governance)]\n# รัฐธรรมนูญวิศวกรรม Zero-Fake Engineering Standard\n\n## 1. กฎเหล็ก 7 ข้อ\n1. ห้ามสร้างโมเดลจำลองหรือรายงานผล benchmark เท็จ\n2. แยกแยะอย่างชัดเจนระหว่าง INITIALIZED WEIGHTS (ค่าน้ำหนักเริ่มต้น/สัญลักษณ์) และ LEARNED WEIGHTS (ค่าน้ำหนักที่ผ่านการฝึกจริง)\n3. การอัปโหลดเอกสารเข้า Knowledge Workspace ไม่ถือว่าเป็นการฝึก Model Weights\n4. จำแนกสถานะตามความเป็นจริง: VERIFIED, IMPLEMENTED, PARTIAL, BLOCKED, NOT IMPLEMENTED, MOCK\n5. ทุกการเปลี่ยนแปลงต้องตรวจสอบผ่านหลักฐานจริงใน Filesystem และ Runtime Logs\n\n[USER_QUERY]:\nCheck engine health\nconsole.log('OK');",
+        "citations": [
+          {
+            "docTitle": "Zero-Fake Engineering Constitution & Evidence Classification Matrix",
+            "collection": "Governance",
+            "chunkIndex": 0,
+            "score": 5,
+            "snippet": "# รัฐธรรมนูญวิศวกรรม Zero-Fake Engineering Standard\n\n## 1. กฎเหล็ก 7 ข้อ\n1. ห้ามสร้างโมเดลจำลองหรือรายงานผล benchmark เท็จ\n2. แยกแยะอย่างชัดเจนระหว่าง INITIALIZ..."
+          }
+        ],
+        "correlationId": "corr_1794482106174_24o5t",
+        "inferenceMode": "LEARNED_WEIGHTS_TRAINED",
+        "timestamp": "2026-11-12T11:15:07.086Z"
+      },
+      {
+        "id": "msg-1794482112411-u",
+        "sender": "user",
+        "content": "Check engine health 2",
+        "correlationId": "corr_1794482112411_h64oy",
+        "timestamp": "2026-11-12T11:15:12.411Z"
+      },
+      {
+        "id": "msg-1794482112423-a",
+        "sender": "assistant",
+        "content": "// ZYNTHEOR Sovereign Neural Output\n// Prompt: [KNOWLEDGE_WORKSPACE_GROUNDING_PASSAGES]:\n[DOCUMENT: \"Zero-Fake Engineering Constitution & Evidence Classification Matrix\" (Collection: Governance)]\n# รัฐธรรมนูญวิศวกรรม Zero-Fake Engineering Standard\n\n## 1. กฎเหล็ก 7 ข้อ\n1. ห้ามสร้างโมเดลจำลองหรือรายงานผล benchmark เท็จ\n2. แยกแยะอย่างชัดเจนระหว่าง INITIALIZED WEIGHTS (ค่าน้ำหนักเริ่มต้น/สัญลักษณ์) และ LEARNED WEIGHTS (ค่าน้ำหนักที่ผ่านการฝึกจริง)\n3. การอัปโหลดเอกสารเข้า Knowledge Workspace ไม่ถือว่าเป็นการฝึก Model Weights\n4. จำแนกสถานะตามความเป็นจริง: VERIFIED, IMPLEMENTED, PARTIAL, BLOCKED, NOT IMPLEMENTED, MOCK\n5. ทุกการเปลี่ยนแปลงต้องตรวจสอบผ่านหลักฐานจริงใน Filesystem และ Runtime Logs\n\n[USER_QUERY]:\nCheck engine health 2\nconsole.log('OK');",
+        "citations": [
+          {
+            "docTitle": "Zero-Fake Engineering Constitution & Evidence Classification Matrix",
+            "collection": "Governance",
+            "chunkIndex": 0,
+            "score": 5,
+            "snippet": "# รัฐธรรมนูญวิศวกรรม Zero-Fake Engineering Standard\n\n## 1. กฎเหล็ก 7 ข้อ\n1. ห้ามสร้างโมเดลจำลองหรือรายงานผล benchmark เท็จ\n2. แยกแยะอย่างชัดเจนระหว่าง INITIALIZ..."
+          }
+        ],
+        "correlationId": "corr_1794482112411_h64oy",
+        "inferenceMode": "LEARNED_WEIGHTS_TRAINED",
+        "timestamp": "2026-11-12T11:15:12.423Z"
       }
     ]
   }
