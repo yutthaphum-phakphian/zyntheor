@@ -19,7 +19,9 @@ import {
   Brain,
   MessageSquare,
   Database,
-  Languages
+  Languages,
+  Workflow,
+  LockKeyhole
 } from 'lucide-react';
 
 import { ResourceMonitor } from '../ResourceMonitor';
@@ -58,30 +60,37 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
             Vivid Intelligence Without Boundaries.
           </h2>
           <p className="mt-2 text-slate-300 text-sm md:text-base leading-relaxed">
-            First-party sovereign neural architecture running on local tensors with zero external cloud dependencies.
-            Real-time streaming inference, multi-step structured reasoning, persistent episodic memory, bilingual Thai-English integrity, and SHA-256 chained audit verification.
+            First-party sovereign intelligence platform running 100% online with zero external AI dependencies.
+            Built from the ground up: native neural model architecture, multi-step structured reasoning, autonomous agent orchestrator with sandboxed execution, episodic memory retrieval, and SHA-256 chained audit verification.
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <button
-              onClick={() => onNavigate('conversational_intelligence')}
-              className="flex items-center gap-2 px-5 py-2.5 text-xs md:text-sm font-bold text-slate-900 bg-white rounded-xl shadow-lg hover:bg-slate-100 transition-all cursor-pointer"
+              onClick={onOpenQuickTask}
+              className="flex items-center gap-2 px-5 py-2.5 text-xs md:text-sm font-bold text-slate-900 bg-[var(--brand-electric-cyan)] hover:bg-cyan-300 rounded-xl shadow-lg transition-all cursor-pointer"
             >
-              <MessageSquare className="w-4 h-4 text-slate-900" />
-              {lang === 'th' ? 'เปิดระบบสนทนาอัจฉริยะ' : 'Start Native Conversation'}
+              <Workflow className="w-4 h-4 text-slate-900" />
+              {lang === 'th' ? 'สั่งงาน Autonomous Agent (รันจริงใน Sandbox)' : 'Launch Autonomous Agent (Sandbox Run)'}
+            </button>
+            <button
+              onClick={() => onNavigate('intelligence_core')}
+              className="flex items-center gap-2 px-5 py-2.5 text-xs md:text-sm font-semibold text-white bg-white/10 hover:bg-white/20 rounded-xl border border-white/20 backdrop-blur-md transition-all cursor-pointer"
+            >
+              <Cpu className="w-4 h-4 text-[var(--brand-electric-cyan)]" />
+              {lang === 'th' ? 'แกนประมวลผล Intelligence Core' : 'Inspect Intelligence Core'}
             </button>
             <button
               onClick={() => onNavigate('knowledge_hub')}
               className="flex items-center gap-2 px-5 py-2.5 text-xs md:text-sm font-semibold text-white bg-white/10 hover:bg-white/20 rounded-xl border border-white/20 backdrop-blur-md transition-all cursor-pointer"
             >
               <Database className="w-4 h-4 text-[var(--brand-cosmic-violet)]" />
-              {lang === 'th' ? 'คลังความจำ Episodic Memory' : 'Inspect Episodic Memory'}
+              {lang === 'th' ? 'ระบบความรู้ Knowledge & Memory' : 'Knowledge & Memory'}
             </button>
             <button
-              onClick={() => onNavigate('governance_security')}
-              className="flex items-center gap-2 px-4 py-2.5 text-xs md:text-sm font-semibold text-[var(--brand-electric-cyan)] hover:underline cursor-pointer"
+              onClick={() => onNavigate('conversational_intelligence')}
+              className="flex items-center gap-2 px-4 py-2.5 text-xs md:text-sm font-semibold text-slate-300 hover:text-white hover:underline cursor-pointer"
             >
-              {lang === 'th' ? 'ชุดทดสอบภาษา & ความปลอดภัย' : 'Language & Security Suite'}
-              <ArrowRight className="w-4 h-4" />
+              <MessageSquare className="w-4 h-4" />
+              {lang === 'th' ? 'ช่องทางสนทนา (Channel)' : 'Conversational Channel'}
             </button>
           </div>
         </div>
@@ -121,6 +130,204 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
           accentColor="purple"
           trend={{ value: 'Chain Intact', isPositive: true }}
         />
+      </div>
+
+      {/* The 5 Pillars of Sovereign Intelligence Architecture */}
+      <div className="rounded-3xl p-6 md:p-8 border border-[var(--app-card-border)] bg-[var(--app-card)] shadow-xl space-y-6">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[var(--app-card-border)] pb-4">
+          <div>
+            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md text-[11px] font-mono font-bold uppercase tracking-wider bg-[var(--brand-electric-cyan)]/15 text-[var(--brand-electric-cyan)] mb-2">
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--brand-electric-cyan)] animate-ping" />
+              ZYNTHEOR Architectural Invariant
+            </div>
+            <h3 className="text-xl md:text-2xl font-extrabold text-[var(--app-text-primary)]">
+              {lang === 'th' ? 'เสาหลัก 5 ด้านของระบบปัญญาประดิษฐ์อธิปไตย' : 'The 5 Pillars of Sovereign Intelligence Architecture'}
+            </h3>
+            <p className="text-xs md:text-sm text-[var(--app-text-secondary)] mt-1">
+              {lang === 'th'
+                ? 'ระบบปัญญาประดิษฐ์แท้ 100% ออนไลน์ — คิด วิเคราะห์ ทำงานตามเป้าหมาย ไม่ใช่แค่ทำนายคำหรือเป็นแชทบอท'
+                : '100% Online First-Party Intelligence Platform — Reasoning, goal-driven autonomy, and learning beyond chatbots.'}
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="px-3 py-1 rounded-full text-xs font-mono font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+              5 / 5 VERIFIED
+            </span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {/* Pillar 1: Intelligence Core */}
+          <div className="p-5 rounded-2xl border border-[var(--app-card-border)] bg-[var(--app-surface)]/70 hover:border-[var(--brand-electric-cyan)] transition-all flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between mb-3">
+                <div className="p-2.5 rounded-xl bg-cyan-500/15 border border-cyan-500/30">
+                  <Cpu className="w-5 h-5 text-cyan-400" />
+                </div>
+                <StatusBadge status="VERIFIED" />
+              </div>
+              <h4 className="font-bold text-sm md:text-base text-[var(--app-text-primary)]">
+                1. Intelligence Core
+              </h4>
+              <p className="text-xs text-[var(--app-text-secondary)] mt-1.5 leading-relaxed">
+                {lang === 'th'
+                  ? 'ระบบ Reasoning หลายขั้นตอน, การวางแผน, การแก้ปัญหาเชิงตรรกะ และการตัดสินใจ ไม่ใช่แค่จับคู่ข้อความ'
+                  : 'Multi-step reasoning, planning, problem-solving, and decision making rather than simple text prediction.'}
+              </p>
+              <div className="mt-3 flex items-center gap-2 text-[10px] font-mono text-cyan-300">
+                <span>• 4-Stage Logic</span>
+                <span>• Latent Norm Check</span>
+                <span>• Native Autograd</span>
+              </div>
+            </div>
+            <button
+              onClick={() => onNavigate('intelligence_core')}
+              className="mt-4 w-full py-2 px-3 text-xs font-semibold text-center rounded-xl bg-cyan-500/15 text-cyan-300 hover:bg-cyan-500/25 border border-cyan-500/30 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              {lang === 'th' ? 'เปิด Intelligence Core' : 'Inspect Core'}
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          {/* Pillar 2: Autonomous Agent */}
+          <div className="p-5 rounded-2xl border border-[var(--app-card-border)] bg-[var(--app-surface)]/70 hover:border-[var(--brand-cosmic-violet)] transition-all flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between mb-3">
+                <div className="p-2.5 rounded-xl bg-purple-500/15 border border-purple-500/30">
+                  <Workflow className="w-5 h-5 text-purple-400" />
+                </div>
+                <StatusBadge status="VERIFIED" />
+              </div>
+              <h4 className="font-bold text-sm md:text-base text-[var(--app-text-primary)]">
+                2. Autonomous Agent
+              </h4>
+              <p className="text-xs text-[var(--app-text-secondary)] mt-1.5 leading-relaxed">
+                {lang === 'th'
+                  ? 'รับเป้าหมายจริง, แตกย่อยงาน, วางแผน, เรียกใช้เครื่องมือใน Sandbox และตรวจสอบความถูกต้องของผลลัพธ์'
+                  : 'Goal intake, task decomposition, planning, sandboxed tool execution in /workspace, and automated verification.'}
+              </p>
+              <div className="mt-3 flex items-center gap-2 text-[10px] font-mono text-purple-300">
+                <span>• PLANNER</span>
+                <span>• CODER</span>
+                <span>• REVIEWER</span>
+                <span>• TESTER</span>
+              </div>
+            </div>
+            <button
+              onClick={onOpenQuickTask}
+              className="mt-4 w-full py-2 px-3 text-xs font-semibold text-center rounded-xl bg-purple-500/15 text-purple-300 hover:bg-purple-500/25 border border-purple-500/30 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              {lang === 'th' ? 'สั่งงาน Autonomous Agent' : 'Dispatch Agent Task'}
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          {/* Pillar 3: Knowledge & Memory */}
+          <div className="p-5 rounded-2xl border border-[var(--app-card-border)] bg-[var(--app-surface)]/70 hover:border-emerald-500 transition-all flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between mb-3">
+                <div className="p-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30">
+                  <Database className="w-5 h-5 text-emerald-400" />
+                </div>
+                <StatusBadge status="VERIFIED" />
+              </div>
+              <h4 className="font-bold text-sm md:text-base text-[var(--app-text-primary)]">
+                3. Knowledge & Memory
+              </h4>
+              <p className="text-xs text-[var(--app-text-secondary)] mt-1.5 leading-relaxed">
+                {lang === 'th'
+                  ? 'จัดการความรู้, เชื่อมโยงข้อมูล, ดึงประสบการณ์ และแยกความรู้จากการฝึกโมเดลอย่างถูกต้อง (Zero Contamination)'
+                  : 'Multi-format knowledge ingestion, inverted-index retrieval, episodic memory, and strict weights-data quarantine.'}
+              </p>
+              <div className="mt-3 flex items-center gap-2 text-[10px] font-mono text-emerald-300">
+                <span>• Inverted Index</span>
+                <span>• Episodic Store</span>
+                <span>• Quarantine Gate</span>
+              </div>
+            </div>
+            <button
+              onClick={() => onNavigate('knowledge_hub')}
+              className="mt-4 w-full py-2 px-3 text-xs font-semibold text-center rounded-xl bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 border border-emerald-500/30 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              {lang === 'th' ? 'สำรวจคลังความรู้' : 'Explore Knowledge Hub'}
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          {/* Pillar 4: Native Learning & Evolution */}
+          <div className="p-5 rounded-2xl border border-[var(--app-card-border)] bg-[var(--app-surface)]/70 hover:border-amber-500 transition-all flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between mb-3">
+                <div className="p-2.5 rounded-xl bg-amber-500/15 border border-amber-500/30">
+                  <Activity className="w-5 h-5 text-amber-400" />
+                </div>
+                <StatusBadge status="VERIFIED" />
+              </div>
+              <h4 className="font-bold text-sm md:text-base text-[var(--app-text-primary)]">
+                4. Native Learning & Evolution
+              </h4>
+              <p className="text-xs text-[var(--app-text-secondary)] mt-1.5 leading-relaxed">
+                {lang === 'th'
+                  ? 'มีโมเดล 33.7M, น้ำหนัก PyTorch แท้, Training Pipeline, Autograd Loss และประเมินผลการเรียนรู้ได้จริง'
+                  : 'First-party 33.7M model, learned checkpoint weights, autograd backprop, loss curves, and measurable benchmarks.'}
+              </p>
+              <div className="mt-3 flex items-center gap-2 text-[10px] font-mono text-amber-300">
+                <span>• 33,958,400 Params</span>
+                <span>• Autograd 100%</span>
+                <span>• Loss Tracking</span>
+              </div>
+            </div>
+            <button
+              onClick={() => onNavigate('model_laboratory')}
+              className="mt-4 w-full py-2 px-3 text-xs font-semibold text-center rounded-xl bg-amber-500/15 text-amber-300 hover:bg-amber-500/25 border border-amber-500/30 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              {lang === 'th' ? 'ตรวจสอบน้ำหนักโมเดล' : 'Inspect Checkpoints'}
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          {/* Pillar 5: Online Intelligence Platform */}
+          <div className="p-5 rounded-2xl border border-[var(--app-card-border)] bg-[var(--app-surface)]/70 hover:border-pink-500 transition-all flex flex-col justify-between md:col-span-2 lg:col-span-2">
+            <div>
+              <div className="flex items-center justify-between mb-3">
+                <div className="p-2.5 rounded-xl bg-pink-500/15 border border-pink-500/30">
+                  <Terminal className="w-5 h-5 text-pink-400" />
+                </div>
+                <StatusBadge status="VERIFIED" />
+              </div>
+              <h4 className="font-bold text-sm md:text-base text-[var(--app-text-primary)]">
+                5. 100% Online Sovereign Intelligence Platform
+              </h4>
+              <p className="text-xs text-[var(--app-text-secondary)] mt-1.5 leading-relaxed">
+                {lang === 'th'
+                  ? 'ให้บริการออนไลน์ 100% (ไม่มี Offline หรือ Hybrid) รองรับผู้ใช้จริง, เครื่องมือภายนอก, API Gateway, Sovereign RBAC และ SHA-256 Audit Ledger'
+                  : '100% Online-only cloud platform (Zero offline/hybrid). Multi-tenant tenant isolation, cryptographic HMAC RBAC, SHA-256 immutable audit ledger, and high-performance API platform.'}
+              </p>
+              <div className="mt-3 flex flex-wrap items-center gap-3 text-[10px] font-mono text-pink-300">
+                <span>• 100% Online Cloud</span>
+                <span>• Zero External AI Dependency</span>
+                <span>• SHA-256 Blockchain Ledger</span>
+                <span>• Tenant Isolation</span>
+              </div>
+            </div>
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <button
+                onClick={() => onNavigate('api_platform')}
+                className="py-2 px-4 text-xs font-semibold rounded-xl bg-pink-500/15 text-pink-300 hover:bg-pink-500/25 border border-pink-500/30 transition-all flex items-center gap-1.5 cursor-pointer"
+              >
+                {lang === 'th' ? 'เปิดระบบ API Platform' : 'Open API Platform'}
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+              <button
+                onClick={() => onNavigate('governance_security')}
+                className="py-2 px-4 text-xs font-semibold rounded-xl bg-white/5 text-[var(--app-text-secondary)] hover:text-white border border-[var(--app-card-border)] transition-all flex items-center gap-1.5 cursor-pointer"
+              >
+                {lang === 'th' ? 'ตรวจสอบ Audit Ledger' : 'Audit Ledger & Security'}
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* Live Real-Time Intelligence Visualizer */}

@@ -192,7 +192,7 @@ function renderHighlightedLog(
 export default function App() {
   const { t, lang } = useLanguage();
   const { role, session } = useAuth();
-  const [activeModule, setActiveModule] = useState<ModuleId>('conversational_intelligence');
+  const [activeModule, setActiveModule] = useState<ModuleId>('command_center');
   const [statusData, setStatusData] = useState<SystemStatusData | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);

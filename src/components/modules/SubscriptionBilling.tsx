@@ -23,7 +23,7 @@ export const SubscriptionBilling: React.FC<SubscriptionBillingProps> = ({ status
       name: lang === 'th' ? 'รุ่นทดสอบเบต้าส่วนตัว (นักพัฒนา)' : 'Private Beta (Developer)',
       price: '$0',
       period: lang === 'th' ? 'ฟรีตลอดชีพ' : 'Forever free',
-      desc: lang === 'th' ? 'เหมาะสำหรับนักพัฒนาเดี่ยวที่ใช้งานระบบอธิปไตยออฟไลน์' : 'Ideal for single developers exploring sovereign offline intelligence.',
+      desc: lang === 'th' ? 'เหมาะสำหรับนักพัฒนาเดี่ยวที่ใช้งานระบบ Sovereign Cloud Intelligence แบบออนไลน์ 100%' : 'Ideal for developers deploying 100% online sovereign cloud intelligence.',
       features: [
         'Single-tenant Sandbox (/workspace)',
         '33.7M Native Neural Model',
