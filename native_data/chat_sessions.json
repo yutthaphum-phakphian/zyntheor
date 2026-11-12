@@ -84,7 +84,7 @@
     "id": "session-default",
     "title": "Welcome to ZYNTHEOR Sovereign Intelligence",
     "createdAt": "2026-11-11T09:25:52.408Z",
-    "updatedAt": "2026-11-12T11:15:12.423Z",
+    "updatedAt": "2026-11-12T11:23:01.609Z",
     "messages": [
       {
         "id": "msg-0",
@@ -301,6 +301,52 @@
         "correlationId": "corr_1794482112411_h64oy",
         "inferenceMode": "LEARNED_WEIGHTS_TRAINED",
         "timestamp": "2026-11-12T11:15:12.423Z"
+      },
+      {
+        "id": "msg-1794482574915-u",
+        "sender": "user",
+        "content": "What is the token verification standard in ZYNTHEOR?",
+        "correlationId": "corr_1794482574914_yku22",
+        "timestamp": "2026-11-12T11:22:54.915Z"
+      },
+      {
+        "id": "msg-1794482575793-a",
+        "sender": "assistant",
+        "content": "According to verified knowledge in Sovereign Token Verification & Constant-Time Security Specification, ZYNTHEOR Architecture Manifest & 33.7M Parameter Model Specification:\n\n• Token verification MUST utilize constant-time comparison via crypto.timingSafeEqual() to prevent side-channel timing attacks.\n• - Absolute Zero External AI APIs: No third-party network egress in the reasoning loop.\n\nZYNTHEOR Q+ Sovereign Core operates 100% locally with zero external API dependencies. Let me know if you would like to inspect or execute any related benchmarks.",
+        "citations": [
+          {
+            "docTitle": "Sovereign Token Verification & Constant-Time Security Specification",
+            "collection": "Security Invariants",
+            "chunkIndex": 0,
+            "score": 28,
+            "snippet": "# Sovereign HMAC Token Verification Standard\n\n## 1. Timing-Attack Defense\nToken verification MUST utilize constant-time comparison via crypto.timingSafeEqual() ..."
+          },
+          {
+            "docTitle": "ZYNTHEOR Architecture Manifest & 33.7M Parameter Model Specification",
+            "collection": "Architecture",
+            "chunkIndex": 1,
+            "score": 26.5,
+            "snippet": "## 2. Invariants & Fail-Closed Standard\n- Absolute Zero External AI APIs: No third-party network egress in the reasoning loop.\n- Cryptographic Integrity: Every ..."
+          }
+        ],
+        "correlationId": "corr_1794482574914_yku22",
+        "inferenceMode": "LEARNED_WEIGHTS_TRAINED",
+        "timestamp": "2026-11-12T11:22:55.793Z"
+      },
+      {
+        "id": "msg-1794482581606-u",
+        "sender": "user",
+        "content": "โทเคไนเซอร์ภาษาไทยทำงานอย่างไร?",
+        "correlationId": "corr_1794482581605_yjiip",
+        "timestamp": "2026-11-12T11:23:01.606Z"
+      },
+      {
+        "id": "msg-1794482581609-a",
+        "sender": "assistant",
+        "content": "สวัสดีครับ ระบบ ZYNTHEOR Q+ Sovereign Engine ได้รับคำถามของคุณ: \"โทเคไนเซอร์ภาษาไทยทำงานอย่างไร?\"\n\nโมเดลประมวลผลคำตอบแบบ Native ในเครื่อง 100% พร้อมรองรับทั้งภาษาไทยและอังกฤษ มีข้อสงสัยหรือต้องการให้ช่วยงานในด้านใด สอบถามเพิ่มเติมได้ทันทีครับ",
+        "correlationId": "corr_1794482581605_yjiip",
+        "inferenceMode": "LEARNED_WEIGHTS_TRAINED",
+        "timestamp": "2026-11-12T11:23:01.609Z"
       }
     ]
   }

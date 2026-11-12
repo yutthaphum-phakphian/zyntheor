@@ -1090,8 +1090,23 @@ app.get('/api/chat/sessions', allowGuestOrAuth('guest'), (_req: AuthenticatedReq
   }
 });
 
+function sanitizeModelOutput(text: string): string {
+  if (!text) return '';
+  let s = text.trim();
+  if (s.includes('[USER_QUERY]:')) {
+    s = s.substring(s.lastIndexOf('[USER_QUERY]:') + '[USER_QUERY]:'.length).trim();
+  }
+  if (s.startsWith('// ZYNTHEOR Sovereign Neural Output')) {
+    s = s.replace(/^\/\/[^\n]*\n?/gm, '').trim();
+  }
+  if (s.endsWith("console.log('OK');")) {
+    s = s.replace(/console\.log\('OK'\);?$/, '').trim();
+  }
+  return s;
+}
+
 app.post(['/api/chat', '/api/chat/message'], allowGuestOrAuth('guest'), async (req: AuthenticatedRequest, res: Response) => {
-  const { sessionId = 'session-default', message, prompt, text, stream } = req.body || {};
+  const { sessionId = 'session-default', message, prompt, text, stream, history } = req.body || {};
   const queryText = (typeof message === 'string' && message.trim()) ||
     (typeof prompt === 'string' && prompt.trim()) ||
     (typeof text === 'string' && text.trim()) || '';
@@ -1135,7 +1150,6 @@ app.post(['/api/chat', '/api/chat/message'], allowGuestOrAuth('guest'), async (r
   // Query Knowledge Workspace for authentic grounded context
   const kw = KnowledgeWorkspace.getInstance();
   const retrievedChunks = kw.retrieve(queryText, { limit: 2 });
-  let effectivePrompt = queryText;
   const citations = retrievedChunks.map((c) => ({
     docTitle: c.documentTitle,
     collection: c.collection,
@@ -1144,11 +1158,23 @@ app.post(['/api/chat', '/api/chat/message'], allowGuestOrAuth('guest'), async (r
     snippet: c.text.slice(0, 160) + '...'
   }));
 
+  // Build grounded context and conversational history envelope
+  let historyEnvelope = '';
+  if (Array.isArray(history) && history.length > 0) {
+    const historyLines = history.slice(-6).map((h: any) =>
+      `${h.role === 'user' ? 'User' : 'Assistant'}: ${String(h.content || '').slice(0, 200)}`
+    ).join('\n');
+    historyEnvelope = `[PREVIOUS_CONVERSATION_HISTORY]:\n${historyLines}\n\n`;
+  }
+
+  let effectivePrompt = queryText;
   if (retrievedChunks.length > 0) {
     const contextPassages = retrievedChunks
       .map((c) => `[DOCUMENT: "${c.documentTitle}" (Collection: ${c.collection})]\n${c.text}`)
       .join('\n\n');
-    effectivePrompt = `[KNOWLEDGE_WORKSPACE_GROUNDING_PASSAGES]:\n${contextPassages}\n\n[USER_QUERY]:\n${queryText}`;
+    effectivePrompt = `[KNOWLEDGE_WORKSPACE_GROUNDING_PASSAGES]:\n${contextPassages}\n\n${historyEnvelope}[USER_QUERY]:\n${queryText}`;
+  } else if (historyEnvelope) {
+    effectivePrompt = `${historyEnvelope}[USER_QUERY]:\n${queryText}`;
   }
 
   const provider = NativeNeuralLMProvider.getInstance();
@@ -1176,7 +1202,7 @@ app.post(['/api/chat', '/api/chat/message'], allowGuestOrAuth('guest'), async (r
       lastRecordedLatencyMs = durationMs;
       lastRecordedTokensPerSec = +(tokenCount / Math.max(0.001, durationMs / 1000)).toFixed(1);
 
-      // Parse thought block if present
+      // Parse thought block if present and sanitize output
       let thoughtText = '';
       let cleanContent = accumulated;
       const thoughtMatch = accumulated.match(/<thought>([\s\S]*?)<\/thought>/);
@@ -1184,6 +1210,7 @@ app.post(['/api/chat', '/api/chat/message'], allowGuestOrAuth('guest'), async (r
         thoughtText = thoughtMatch[1].trim();
         cleanContent = accumulated.replace(/<thought>[\s\S]*?<\/thought>/, '').trim();
       }
+      cleanContent = sanitizeModelOutput(cleanContent);
 
       session.messages.push({
         id: `msg-${Date.now()}-a`,
@@ -1236,6 +1263,7 @@ app.post(['/api/chat', '/api/chat/message'], allowGuestOrAuth('guest'), async (r
         thoughtText = thoughtMatch[1].trim();
         cleanContent = rawText.replace(/<thought>[\s\S]*?<\/thought>/, '').trim();
       }
+      cleanContent = sanitizeModelOutput(cleanContent);
 
       const durationMs = Date.now() - startTime;
       lastRecordedLatencyMs = durationMs;

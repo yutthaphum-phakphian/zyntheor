@@ -26,13 +26,61 @@ import {
   ChevronRight,
   Hash,
   ShieldAlert,
-  History
+  History,
+  Clock
 } from 'lucide-react';
+
+const CHAT_SESSION_STORAGE_KEY = 'zyntheor_chat_history';
+
+function loadSessionStorageHistory(): ChatSession[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = window.sessionStorage.getItem(CHAT_SESSION_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    }
+  } catch (err) {
+    console.warn('[SessionStorage] Failed to read chat history:', err);
+  }
+  return [];
+}
+
+function formatMessageTime(isoString?: string): string {
+  try {
+    const d = isoString ? new Date(isoString) : new Date();
+    if (isNaN(d.getTime())) {
+      return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  } catch {
+    return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  }
+}
+
+export function sanitizeDisplayContent(raw: string): string {
+  if (!raw) return '';
+  let cleaned = raw;
+  if (cleaned.includes('[USER_QUERY]:')) {
+    const parts = cleaned.split('[USER_QUERY]:');
+    cleaned = parts[parts.length - 1].trim();
+  }
+  if (cleaned.includes('[KNOWLEDGE_WORKSPACE_GROUNDING_PASSAGES]:')) {
+    cleaned = cleaned.replace(/\[KNOWLEDGE_WORKSPACE_GROUNDING_PASSAGES\]:[\s\S]*?(?=\n\n|$)/, '').trim();
+  }
+  if (cleaned.startsWith('// ZYNTHEOR Sovereign Neural Output')) {
+    cleaned = cleaned.replace(/^\/\/[^\n]*\n?/gm, '').trim();
+  }
+  if (cleaned.endsWith("console.log('OK');")) {
+    cleaned = cleaned.replace(/console\.log\('OK'\);?$/, '').trim();
+  }
+  return cleaned;
+}
 
 export const ConversationalIntelligence: React.FC = () => {
   const { t, lang, setLang } = useLanguage();
   const { authHeaders } = useAuth();
-  const [sessions, setSessions] = useState<ChatSession[]>([]);
+  const [sessions, setSessions] = useState<ChatSession[]>(() => loadSessionStorageHistory());
   const [activeSessionId, setActiveSessionId] = useState<string>('session-default');
   const [inputMessage, setInputMessage] = useState('');
   const [isStreaming, setIsStreaming] = useState(false);
@@ -48,6 +96,17 @@ export const ConversationalIntelligence: React.FC = () => {
   const [hostStatusText, setHostStatusText] = useState<string>('Pinging /api/health...');
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const composerRef = useRef<HTMLTextAreaElement>(null);
+
+  // Sync session history to sessionStorage whenever sessions state updates
+  useEffect(() => {
+    if (typeof window !== 'undefined' && sessions.length > 0) {
+      try {
+        window.sessionStorage.setItem(CHAT_SESSION_STORAGE_KEY, JSON.stringify(sessions));
+      } catch (err) {
+        console.warn('[SessionStorage] Failed to save chat history:', err);
+      }
+    }
+  }, [sessions]);
 
   // Dynamic Engine Health Ping
   const checkEngineHealth = useCallback(async () => {
@@ -85,7 +144,11 @@ export const ConversationalIntelligence: React.FC = () => {
       if (!res.ok) return;
       const data = await res.json();
       if (data.success && Array.isArray(data.sessions) && data.sessions.length > 0) {
-        setSessions(data.sessions);
+        setSessions((prev) => {
+          // If we already have local session history in sessionStorage, merge
+          if (prev.length > 0) return prev;
+          return data.sessions;
+        });
       }
     } catch (err) {
       console.error('Failed to load chat sessions:', err);
@@ -163,6 +226,11 @@ export const ConversationalIntelligence: React.FC = () => {
     });
 
     try {
+      const historyPayload = activeSession.messages.slice(-6).map((m) => ({
+        role: m.sender,
+        content: sanitizeDisplayContent(m.content)
+      }));
+
       const headers: Record<string, string> = {
         'Content-Type': 'application/json',
         'X-Correlation-ID': correlationId,
@@ -175,6 +243,7 @@ export const ConversationalIntelligence: React.FC = () => {
         body: JSON.stringify({
           sessionId: targetSessionId,
           message: textToSend,
+          history: historyPayload,
           stream: true,
           correlationId
         })
@@ -190,7 +259,7 @@ export const ConversationalIntelligence: React.FC = () => {
       // Non-streaming JSON response handling
       if (contentType.includes('application/json') && !contentType.includes('ndjson')) {
         const data = await response.json();
-        const replyText = data.reply || data.text || data.content || '';
+        const replyText = sanitizeDisplayContent(data.reply || data.text || data.content || '');
         const thought = data.thought || '';
         const assistantMsg: ChatMessage = {
           id: `msg-${Date.now()}-a`,
@@ -497,15 +566,21 @@ export const ConversationalIntelligence: React.FC = () => {
                 <div className={`max-w-3xl space-y-2 ${msg.sender === 'user' ? 'items-end' : ''}`}>
                   {msg.sender === 'assistant' ? (
                     <StreamingTokenDisplay
-                      content={msg.content}
+                      content={sanitizeDisplayContent(msg.content)}
                       thoughtContent={msg.thought}
                       isStreaming={false}
                       tokenCount={Math.max(28, Math.round(msg.content.length / 3.8))}
                       tokensPerSec={42500}
                     />
                   ) : (
-                    <div className="p-4 rounded-2xl bg-[var(--app-surface)] border border-[var(--brand-border)] text-[var(--brand-soft-white)] font-medium rounded-tr-sm shadow-md whitespace-pre-wrap">
-                      {msg.content}
+                    <div className="flex flex-col items-end">
+                      <div className="p-4 rounded-2xl bg-[var(--app-surface)] border border-[var(--brand-border)] text-[var(--brand-soft-white)] font-medium rounded-tr-sm shadow-md whitespace-pre-wrap">
+                        {sanitizeDisplayContent(msg.content)}
+                      </div>
+                      <div className="flex items-center gap-1.5 mt-1 pr-1 text-[10px] font-mono text-[var(--brand-muted-silver)] opacity-80">
+                        <Clock className="w-3 h-3 text-[var(--brand-muted-silver)]" />
+                        <span>{formatMessageTime(msg.timestamp)}</span>
+                      </div>
                     </div>
                   )}
 
@@ -552,7 +627,7 @@ export const ConversationalIntelligence: React.FC = () => {
                     <div className="flex items-center justify-between gap-3 text-[11px] text-slate-400 pl-1 flex-wrap">
                       <div className="flex items-center gap-3">
                         <button
-                          onClick={() => copyText(msg.id, msg.content)}
+                          onClick={() => copyText(msg.id, sanitizeDisplayContent(msg.content))}
                           className="hover:text-slate-200 flex items-center gap-1 cursor-pointer transition-colors"
                         >
                           {copiedId === msg.id ? (
@@ -579,6 +654,11 @@ export const ConversationalIntelligence: React.FC = () => {
                         >
                           <ThumbsDown className="w-3 h-3" />
                         </button>
+
+                        <div className="flex items-center gap-1.5 text-[10px] font-mono text-[var(--brand-muted-silver)] opacity-85">
+                          <Clock className="w-3 h-3 text-[var(--brand-muted-silver)]" />
+                          <span>{formatMessageTime(msg.timestamp)}</span>
+                        </div>
                       </div>
 
                       <div className="flex items-center gap-1.5 flex-wrap">
@@ -620,7 +700,7 @@ export const ConversationalIntelligence: React.FC = () => {
                 </div>
                 <div className="max-w-3xl flex-1">
                   <StreamingTokenDisplay
-                    content={streamChunks}
+                    content={sanitizeDisplayContent(streamChunks)}
                     thoughtContent={streamThought}
                     isStreaming={true}
                     tokenCount={liveTokenCount}
