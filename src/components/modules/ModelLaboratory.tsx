@@ -3,6 +3,7 @@ import { VividCard } from '../ui/VividCard';
 import { MetricCard } from '../ui/MetricCard';
 import { StatusBadge } from '../ui/StatusBadge';
 import { useLanguage } from '../../context/LanguageContext';
+import { useAuth } from '../../context/AuthContext';
 import { HardwareMonitor } from '../HardwareMonitor';
 import { TrainingProgress } from '../TrainingProgress';
 import { MemoryShardMap } from '../MemoryShardMap';
@@ -28,6 +29,7 @@ import {
 
 export const ModelLaboratory: React.FC = () => {
   const { lang, formatNumber } = useLanguage();
+  const { authHeaders } = useAuth();
   const [modelStatus, setModelStatus] = useState<any>(null);
   const [datasets, setDatasets] = useState<any[]>([]);
   const [selectedDatasetId, setSelectedDatasetId] = useState<string>('');
@@ -38,6 +40,8 @@ export const ModelLaboratory: React.FC = () => {
   const [trainResult, setTrainResult] = useState<any>(null);
   const [exportResult, setExportResult] = useState<any>(null);
   const [isGradOverlayOpen, setIsGradOverlayOpen] = useState(false);
+  const [lossHistory, setLossHistory] = useState<any[]>([]);
+  const [failClosedError, setFailClosedError] = useState<string | null>(null);
 
   const layerNorms: LayerGradientNorm[] = trainResult?.layer_gradient_norms
     ? Object.entries(trainResult.layer_gradient_norms).map(([layer, norm]) => ({
@@ -48,23 +52,44 @@ export const ModelLaboratory: React.FC = () => {
 
   const fetchModelAndDatasets = async () => {
     setIsRefreshing(true);
+    setFailClosedError(null);
     try {
-      const [inspectRes, dsRes] = await Promise.all([
-        fetch('/api/model/inspect').then((r) => r.json()),
-        fetch('/api/knowledge/datasets').then((r) => r.json())
+      const headers = authHeaders();
+      const [inspectRes, dsRes, lossRes] = await Promise.all([
+        fetch('/api/model/inspect', { headers }).then((r) => r.json()).catch((e) => ({ success: false, error: e.message })),
+        fetch('/api/knowledge/datasets', { headers }).then((r) => r.json()).catch(() => ({ success: false })),
+        fetch('/api/model/loss-history', { headers }).then((r) => r.json()).catch(() => ({ success: false }))
       ]);
 
       if (inspectRes.success) {
-        setModelStatus(inspectRes);
+        if (inspectRes.status === 'NOT_FOUND' || inspectRes.exists === false || inspectRes.valid_magic === false) {
+          setFailClosedError(
+            inspectRes.error ||
+              'FAIL_CLOSED: Native PyTorch/Transformer model weights are missing or corrupted. Model training and inference are strictly halted under Zero-Fake policy.'
+          );
+        } else {
+          setModelStatus(inspectRes);
+        }
+      } else {
+        setFailClosedError(
+          inspectRes.error ||
+            'FAIL_CLOSED: Native PyTorch engine bridge is offline. Real weights verification failed.'
+        );
       }
+
       if (dsRes.success) {
         setDatasets(dsRes.datasets || []);
         if (dsRes.datasets?.length > 0 && !selectedDatasetId) {
           setSelectedDatasetId(dsRes.datasets[0].datasetId);
         }
       }
-    } catch (err) {
+
+      if (lossRes.success && Array.isArray(lossRes.history)) {
+        setLossHistory(lossRes.history);
+      }
+    } catch (err: any) {
       console.error('Failed to load model laboratory data:', err);
+      setFailClosedError(`FAIL_CLOSED: Internal bridge communication failure: ${err?.message || err}`);
     } finally {
       setIsRefreshing(false);
     }
@@ -75,12 +100,13 @@ export const ModelLaboratory: React.FC = () => {
   }, []);
 
   const handleExecuteTraining = async () => {
+    if (failClosedError) return;
     setIsTraining(true);
     setTrainResult(null);
     try {
       const res = await fetch('/api/model/train', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { ...authHeaders(), 'Content-Type': 'application/json' },
         body: JSON.stringify({
           datasetId: selectedDatasetId,
           epochs: trainingEpochs
@@ -89,10 +115,16 @@ export const ModelLaboratory: React.FC = () => {
       const data = await res.json();
       if (data.success) {
         setTrainResult(data);
+        if (Array.isArray(data.loss_history)) {
+          setLossHistory(data.loss_history);
+        }
         fetchModelAndDatasets();
+      } else {
+        setFailClosedError(data.error || 'FAIL_CLOSED: Training step aborted.');
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error('Training run error:', err);
+      setFailClosedError(`FAIL_CLOSED: Training error: ${err?.message || err}`);
     } finally {
       setIsTraining(false);
     }
@@ -104,7 +136,7 @@ export const ModelLaboratory: React.FC = () => {
     try {
       const res = await fetch('/api/model/export', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { ...authHeaders(), 'Content-Type': 'application/json' },
         body: JSON.stringify({
           step: trainResult?.training_step || 1,
           loss: trainResult?.loss_after || 0.38
@@ -127,9 +159,26 @@ export const ModelLaboratory: React.FC = () => {
   const totalParams = modelStatus?.metadata?.total_params || 33958400;
   const checkpointHash = modelStatus?.payload_sha256 || modelStatus?.metadata?.sha256 || '4c9389ebb639f3f8...';
   const tensorCount = modelStatus?.metadata?.serialized_tensors_count || 82;
-
   return (
     <div className="space-y-6">
+      {/* Fail-Closed Sovereign Security Banner */}
+      {failClosedError && (
+        <div className="p-4 rounded-xl border border-rose-500/50 bg-rose-950/40 text-rose-200 flex items-start gap-3 shadow-lg shadow-rose-950/30">
+          <AlertTriangle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
+          <div className="space-y-1">
+            <div className="text-xs font-bold font-mono uppercase tracking-wider text-rose-300">
+              {lang === 'th' ? 'ระบบหยุดทำงานอัตโนมัติ (FAIL-CLOSED INVARIANT)' : 'FAIL-CLOSED ENFORCEMENT ACTIVE'}
+            </div>
+            <p className="text-xs leading-relaxed text-rose-100">
+              {failClosedError}
+            </p>
+            <p className="text-[11px] font-mono text-rose-300/80">
+              Zero-Fake Sovereign Policy: No mock training, simulated gradient descent, or synthetic loss curves are permitted.
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* Metric Strip - Emerald Amber Canonical */}
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
         <MetricCard
@@ -370,7 +419,12 @@ export const ModelLaboratory: React.FC = () => {
       </div>
 
       <HardwareMonitor isTraining={isTraining} memoryBudgetMb={512} />
-      <TrainingProgress trainResult={trainResult} epochs={trainingEpochs} isTraining={isTraining} />
+      <TrainingProgress
+        trainResult={trainResult}
+        epochs={trainingEpochs}
+        isTraining={isTraining}
+        lossHistory={lossHistory}
+      />
       <MemoryShardMap isTraining={isTraining} hasTrainedStep={Boolean(trainResult)} />
 
       <GradientNormOverlay

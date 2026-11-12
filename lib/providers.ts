@@ -285,4 +285,8 @@ export class NativeNeuralLMProvider {
   public async inspectCheckpoint(): Promise<any> {
     return this.sendCommand<any>('inspect_checkpoint');
   }
+
+  public async getLossHistory(): Promise<any> {
+    return this.sendCommand<any>('get_loss_history');
+  }
 }

@@ -403,6 +403,16 @@ def main():
                 sys.stdout.write(json.dumps(insp_res) + "\n")
                 sys.stdout.flush()
 
+            elif cmd == "get_loss_history":
+                history = shared_trainer.get_loss_history()
+                sys.stdout.write(json.dumps({
+                    "id": req_id,
+                    "success": True,
+                    "history": history,
+                    "model_status": "ONLINE" if model.weights_loaded else "FAIL_CLOSED"
+                }) + "\n")
+                sys.stdout.flush()
+
             else:
                 sys.stdout.write(json.dumps({
                     "id": req_id,

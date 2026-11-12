@@ -1532,6 +1532,16 @@ app.get('/api/model/inspect', requireRole(['Developer', 'Administrator']), async
   }
 });
 
+app.get('/api/model/loss-history', requireRole(['Developer', 'Administrator']), async (_req: Request, res: Response) => {
+  try {
+    const provider = NativeNeuralLMProvider.getInstance();
+    const historyResult = await provider.getLossHistory();
+    res.json({ success: true, ...historyResult });
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err.message, status: 'FAIL_CLOSED' });
+  }
+});
+
 // Mount Vite middleware in development or serve static in production.
 // ZYNTHEOR_API_ONLY=1 skips Vite for live API acceptance tests.
 async function startServer() {
