@@ -29,15 +29,52 @@ import { AnalyticsBI } from './components/modules/AnalyticsBI';
 import { GovernanceSecurity } from './components/modules/GovernanceSecurity';
 import { UserSettings } from './components/modules/UserSettings';
 import { AdminConsole } from './components/modules/AdminConsole';
+import { ExecutionTimelineScrubber } from './components/ExecutionTimelineScrubber';
 
-import { Terminal, X, Play, ShieldCheck, ShieldAlert, CheckCircle2, Copy, Check, Download, Search, Volume2, VolumeX, RotateCcw, Trash2, WrapText, FileJson, Printer, Camera, History, CheckSquare, Keyboard, PanelRightClose, PanelRightOpen, Activity, Database, LockKeyhole, Network, Sparkles } from 'lucide-react';
+import { Terminal, X, Play, ShieldCheck, ShieldAlert, CheckCircle2, Copy, Check, Download, Search, Volume2, VolumeX, RotateCcw, Trash2, WrapText, FileJson, FileSpreadsheet, Tag, Printer, Camera, History, CheckSquare, Keyboard, PanelRightClose, PanelRightOpen, Activity, Database, LockKeyhole, Network, Sparkles } from 'lucide-react';
 
 /**
- * Basic syntax highlighting for native intelligence execution logs.
- * Uses regex to parse and highlight common keywords like [ERROR], [INIT], [DONE], [TESTER], etc.
- * with accessible, distinctive color themes.
+ * Dynamically highlights matching substrings for the currently active search query.
  */
-function renderHighlightedLog(text: string, theme: 'emerald_dark' | 'high_contrast'): React.ReactNode {
+function highlightSearchTerm(
+  text: string,
+  searchQuery?: string,
+  theme: 'emerald_dark' | 'high_contrast' = 'emerald_dark'
+): React.ReactNode {
+  if (!text || !searchQuery || !searchQuery.trim()) return text;
+
+  const escaped = searchQuery.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const regex = new RegExp(`(${escaped})`, 'gi');
+  const segments = text.split(regex);
+  if (segments.length === 1) return text;
+
+  return segments.map((seg, i) => {
+    if (seg.toLowerCase() === searchQuery.trim().toLowerCase()) {
+      return (
+        <mark
+          key={i}
+          className={`font-semibold px-0.5 rounded ${
+            theme === 'high_contrast'
+              ? 'bg-amber-300 text-black shadow-sm'
+              : 'bg-[var(--brand-electric-cyan)]/35 text-[var(--brand-electric-cyan)] border-b border-[var(--brand-electric-cyan)]'
+          }`}
+        >
+          {seg}
+        </mark>
+      );
+    }
+    return seg;
+  });
+}
+
+/**
+ * Basic syntax highlighting for native intelligence execution logs with dynamic search term highlighting.
+ */
+function renderHighlightedLog(
+  text: string,
+  theme: 'emerald_dark' | 'high_contrast',
+  searchQuery?: string
+): React.ReactNode {
   if (!text) return null;
 
   // Regex matches bracketed keywords like [ERROR], [INIT], [DONE], [TESTER], [ARCHITECT], [CODER], [DEBUGGER], [AUDIT], [WARN], [STEP]
@@ -45,7 +82,7 @@ function renderHighlightedLog(text: string, theme: 'emerald_dark' | 'high_contra
   const regex = /(\[(?:ERROR|INIT|DONE|TESTER|ARCHITECT|CODER|DEBUGGER|AUDIT|WARN|STEP)\]|\b(?:ERROR|FAIL|FAILED|FATAL)\b|\b(?:DONE|SUCCESS|PASSED|VERIFIED)\b|\b(?:INIT|START|STARTED)\b)/gi;
 
   const parts = text.split(regex);
-  if (parts.length === 1) return text;
+  if (parts.length === 1) return highlightSearchTerm(text, searchQuery, theme);
 
   return parts.map((part, index) => {
     if (!part) return null;
@@ -138,7 +175,7 @@ function renderHighlightedLog(text: string, theme: 'emerald_dark' | 'high_contra
       );
     }
 
-    return <React.Fragment key={index}>{part}</React.Fragment>;
+    return <React.Fragment key={index}>{highlightSearchTerm(part, searchQuery, theme)}</React.Fragment>;
   });
 }
 
@@ -229,6 +266,15 @@ export default function App() {
     return '';
   });
   const [logLatencyMs, setLogLatencyMs] = useState<number | null>(null);
+  const [scrubIndex, setScrubIndex] = useState<number | null>(null);
+  const [logContextMenu, setLogContextMenu] = useState<{
+    visible: boolean;
+    x: number;
+    y: number;
+    logIndex: number;
+    logText: string;
+  } | null>(null);
+  const [contextToast, setContextToast] = useState<string | null>(null);
   const lastLogTimeRef = useRef<number | null>(null);
   const lastSpokenIndexRef = useRef<number>(-1);
   const logsContainerRef = useRef<HTMLDivElement | null>(null);
@@ -289,25 +335,44 @@ export default function App() {
     }
   }, [quickLogs, ttsEnabled, ttsRate, ttsPitch, ttsVolume]);
 
+  // Scroll to scrubbed log entry when user interacts with timeline scrubber
   useEffect(() => {
-    const timer = setInterval(() => {
-      if (typeof window !== 'undefined') {
-        try {
-          localStorage.setItem('zyntheor_quick_logs', JSON.stringify(quickLogs));
-          localStorage.setItem(
-            `zyntheor_session_${session.userId}`,
-            JSON.stringify({
-              quickLogs,
-              logTagFilter,
-              ttsSettings: { ttsRate, ttsPitch, ttsVolume, ttsVoiceUri }
-            })
-          );
-        } catch {
-          // ignore storage quota errors
-        }
+    if (scrubIndex !== null && typeof document !== 'undefined') {
+      const el = document.getElementById(`log-entry-${scrubIndex}`);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
-    }, 5000);
-    return () => clearInterval(timer);
+    }
+  }, [scrubIndex]);
+
+  // Periodic auto-save (every 30 seconds) of current quickLogs to localStorage for session restoration
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const saveSession = () => {
+      try {
+        localStorage.setItem('zyntheor_quick_logs', JSON.stringify(quickLogs));
+        localStorage.setItem('zyntheor_quick_logs_saved_at', new Date().toISOString());
+        localStorage.setItem(
+          `zyntheor_session_${session.userId}`,
+          JSON.stringify({
+            quickLogs,
+            logTagFilter,
+            ttsSettings: { ttsRate, ttsPitch, ttsVolume, ttsVoiceUri }
+          })
+        );
+      } catch {
+        // ignore storage quota errors
+      }
+    };
+
+    const autoSaveTimer = setInterval(saveSession, 30000);
+    window.addEventListener('beforeunload', saveSession);
+
+    return () => {
+      clearInterval(autoSaveTimer);
+      window.removeEventListener('beforeunload', saveSession);
+    };
   }, [quickLogs, logTagFilter, ttsRate, ttsPitch, ttsVolume, ttsVoiceUri, session.userId]);
 
   // rolling hash now owned by useAuditIntegrity(quickLogs)
@@ -377,6 +442,83 @@ export default function App() {
     a.download = `zyntheor-agent-session-${timestamp}.json`;
     a.click();
     URL.revokeObjectURL(url);
+  };
+
+  const handleExportLogsCsv = () => {
+    if (quickLogs.length === 0) return;
+    const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+    const escapeCsv = (str: string) => {
+      const escaped = str.replace(/"/g, '""');
+      return `"${escaped}"`;
+    };
+
+    const header = ['timestamp', 'tag', 'message'].join(',');
+    const rows = quickLogs.map((entry, idx) => {
+      const entryTime = new Date(Date.now() - (quickLogs.length - 1 - idx) * 450).toISOString();
+      const match = entry.match(/^\[([A-Z0-9_]+)\]\s*(.*)$/);
+      const tag = match ? match[1] : 'INFO';
+      const message = match ? match[2] : entry;
+      return [escapeCsv(entryTime), escapeCsv(tag), escapeCsv(message)].join(',');
+    });
+
+    const csvContent = [header, ...rows].join('\r\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `zyntheor-agent-logs-${timestamp}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  useEffect(() => {
+    if (!logContextMenu?.visible) return;
+    const handleClick = () => setLogContextMenu(null);
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLogContextMenu(null);
+    };
+    window.addEventListener('click', handleClick);
+    window.addEventListener('keydown', handleKey);
+    return () => {
+      window.removeEventListener('click', handleClick);
+      window.removeEventListener('keydown', handleKey);
+    };
+  }, [logContextMenu]);
+
+  const handleContextMenuCopy = async () => {
+    if (!logContextMenu) return;
+    try {
+      await navigator.clipboard.writeText(logContextMenu.logText);
+      setContextToast(lang === 'th' ? 'คัดลอกบรรทัดแล้ว' : 'Line copied to clipboard');
+      setTimeout(() => setContextToast(null), 2000);
+    } catch (err) {
+      console.error('Failed to copy line:', err);
+    }
+    setLogContextMenu(null);
+  };
+
+  const handleContextMenuClear = () => {
+    if (!logContextMenu) return;
+    const targetIdx = logContextMenu.logIndex;
+    setQuickLogs((prev) => prev.filter((_, i) => i !== targetIdx));
+    setContextToast(lang === 'th' ? `ลบบรรทัด #${targetIdx + 1} แล้ว` : `Cleared line #${targetIdx + 1}`);
+    setTimeout(() => setContextToast(null), 2000);
+    setLogContextMenu(null);
+  };
+
+  const handleContextMenuCategorizeTester = () => {
+    if (!logContextMenu) return;
+    const targetIdx = logContextMenu.logIndex;
+    setQuickLogs((prev) =>
+      prev.map((l, i) => {
+        if (i !== targetIdx) return l;
+        const stripped = l.replace(/^\[[A-Z0-9_]+\]\s*/, '');
+        return `[TESTER] ${stripped}`;
+      })
+    );
+    setContextToast(lang === 'th' ? 'กำหนดประเภทเป็น [TESTER] แล้ว' : 'Categorized as [TESTER]');
+    setTimeout(() => setContextToast(null), 2000);
+    setLogContextMenu(null);
   };
 
   const handleExportLogsPdf = () => {
@@ -785,6 +927,11 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[var(--app-bg)] text-[var(--app-text-primary)] flex transition-colors duration-200 app-shell">
+      {/* Accessibility: Skip to main content link for keyboard users */}
+      <a href="#main-content" className="skip-to-content">
+        {lang === 'th' ? 'ข้ามไปยังเนื้อหาหลัก' : 'Skip to main content'}
+      </a>
+
       {/* Sidebar for Desktop & Mobile Drawer */}
       <Sidebar
         activeModule={activeModule}
@@ -806,7 +953,7 @@ export default function App() {
         />
 
         <div className="app-workspace">
-          <main className="flex-1 p-4 md:p-8 w-full mx-auto pb-24 lg:pb-12 min-w-0">
+          <main id="main-content" tabIndex={-1} className="flex-1 p-4 md:p-8 w-full mx-auto pb-24 lg:pb-12 min-w-0 focus:outline-none">
             <div className="aurora-backdrop" aria-hidden="true"><AuroraMark /></div>
             {activeModule === 'conversational_intelligence' && <div className="workspace-kicker"><span className="eyebrow">INTELLIGENCE FIRST</span><span className="live-dot" /> Native inference surface</div>}
             {renderActiveModule()}
@@ -932,6 +1079,55 @@ export default function App() {
                       {isTampered ? <ShieldAlert className="w-3 h-3" /> : <ShieldCheck className="w-3 h-3" />}
                       {isTampered ? 'TAMPERED' : rollingHash ? `${rollingHash.slice(0, 8)}` : integrityStatus}
                     </span>
+
+                    {/* Mini Sparkline Chart: Steps vs Errors over time */}
+                    {quickLogs.length > 1 && (() => {
+                      let errCount = 0;
+                      const total = quickLogs.length;
+                      const pts: string[] = [];
+                      const errDots: Array<{ x: number; y: number }> = [];
+
+                      quickLogs.forEach((l, i) => {
+                        const isErr = /\[ERROR\]|fail|error|fatal|exception/i.test(l);
+                        if (isErr) errCount++;
+                        const x = Number(((i / Math.max(1, total - 1)) * 58 + 3).toFixed(1));
+                        const progress = (i + 1) / total;
+                        const y = Number(Math.max(2, Math.min(14, 13 - progress * 9 + (isErr ? 3 : 0))).toFixed(1));
+                        pts.push(`${x},${y}`);
+                        if (isErr) errDots.push({ x, y });
+                      });
+
+                      return (
+                        <div
+                          className="hidden sm:flex items-center gap-1.5 px-2 py-0.5 rounded border border-[var(--brand-border)] bg-[var(--app-bg)]/80"
+                          title={`Execution Steps vs Errors: ${total} steps, ${errCount} errors over time`}
+                        >
+                          <span className="text-[9px] font-mono text-[var(--brand-muted-silver)] uppercase tracking-wider">
+                            Trend
+                          </span>
+                          <svg
+                            width="64"
+                            height="16"
+                            viewBox="0 0 64 16"
+                            role="img"
+                            aria-label="Execution steps versus errors over time sparkline"
+                            className="overflow-visible"
+                          >
+                            <polyline
+                              fill="none"
+                              stroke="var(--brand-electric-cyan)"
+                              strokeWidth="1.5"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              points={pts.join(' ')}
+                            />
+                            {errDots.map((d, di) => (
+                              <circle key={di} cx={d.x} cy={d.y} r="2" fill="var(--brand-aurora-coral)" />
+                            ))}
+                          </svg>
+                        </div>
+                      );
+                    })()}
                   </div>
                   {isTampered && (
                     <div className="mx-3 mt-2 px-3 py-2 rounded-lg bg-rose-950/80 border border-rose-500/60 text-rose-200 text-[11px] font-mono flex flex-col gap-2 animate-pulse">
@@ -1085,6 +1281,20 @@ export default function App() {
                       }`}
                     >
                       <FileJson className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleExportLogsCsv}
+                      disabled={quickLogs.length === 0}
+                      title={lang === 'th' ? 'ส่งออก CSV' : 'Export to CSV'}
+                      aria-label="Export to CSV"
+                      className={`p-1.5 rounded-md transition-colors cursor-pointer border disabled:opacity-40 disabled:cursor-not-allowed ${
+                        logTheme === 'high_contrast'
+                          ? 'bg-zinc-900 text-white border-white/40 hover:bg-zinc-800'
+                          : 'bg-[var(--app-surface)] text-[var(--brand-soft-white)] border-[var(--brand-border)] hover:border-[var(--brand-electric-cyan)] hover:text-[var(--brand-electric-cyan)]'
+                      }`}
+                    >
+                      <FileSpreadsheet className="w-3.5 h-3.5" />
                     </button>
                     <button
                       type="button"
@@ -1246,24 +1456,27 @@ export default function App() {
                       title="TTS Volume Gain"
                     />
                   </div>
-                  {ttsVoices.length > 0 && (
+                  <div className="flex items-center gap-1.5 text-[10px] font-mono text-[var(--brand-muted-silver)]">
+                    <label htmlFor="tts-voice-dropdown" className="text-[10px] shrink-0">Voice</label>
                     <select
+                      id="tts-voice-dropdown"
                       value={ttsVoiceUri}
                       onChange={(e) => {
                         setTtsVoiceUri(e.target.value);
                         localStorage.setItem('zyntheor_tts_voice', e.target.value);
                       }}
-                      className="max-w-[140px] px-2 py-1 rounded-md text-[10px] font-mono bg-[var(--app-bg)] text-[var(--brand-soft-white)] border border-[var(--brand-border)] cursor-pointer"
-                      title="Select TTS Voice"
+                      aria-label="Select system voice from speechSynthesis"
+                      className="max-w-[150px] px-2 py-1 rounded-md text-[10px] font-mono bg-[var(--app-bg)] text-[var(--brand-soft-white)] border border-[var(--brand-border)] cursor-pointer truncate"
+                      title="Choose preferred system voice for log reading"
                     >
-                      <option value="">Default Voice</option>
+                      <option value="">{ttsVoices.length > 0 ? 'Default Voice' : 'Default (Scanning voices...)'}</option>
                       {ttsVoices.map((v) => (
                         <option key={v.voiceURI} value={v.voiceURI}>
-                          {v.name} ({v.lang})
+                          {v.name} ({v.lang}){v.default ? ' [Default]' : ''}
                         </option>
                       ))}
                     </select>
-                  )}
+                  </div>
                 </div>
                 {bulkMode && selectedLogIndices.length > 0 && (
                   <div className="px-3.5 py-1.5 flex items-center gap-2 bg-[var(--app-surface)] border-b border-[var(--brand-border)] text-[10px] font-mono">
@@ -1369,6 +1582,19 @@ export default function App() {
                     Ctrl+Home/End · Ctrl+C
                   </span>
                 </div>
+
+                {/* Interactive Execution Timeline Scrubber with Performance Heatmap & System State Snapshots */}
+                {quickLogs.length > 0 && (
+                  <div className="p-3 border-b border-[var(--brand-border)] bg-[var(--app-surface)]">
+                    <ExecutionTimelineScrubber
+                      logs={quickLogs}
+                      activeIndex={scrubIndex}
+                      onSelectIndex={setScrubIndex}
+                      lang={lang}
+                    />
+                  </div>
+                )}
+
                 <div
                   ref={logsContainerRef}
                   tabIndex={0}
@@ -1445,7 +1671,23 @@ export default function App() {
                       return (
                         <div
                           key={idx}
-                          className={`text-[11px] leading-relaxed flex items-start gap-2 ${
+                          id={`log-entry-${idx}`}
+                          onContextMenu={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            setLogContextMenu({
+                              visible: true,
+                              x: e.clientX,
+                              y: e.clientY,
+                              logIndex: idx,
+                              logText: log
+                            });
+                          }}
+                          className={`text-[11px] leading-relaxed flex items-start gap-2 p-1 rounded transition-colors select-text ${
+                            scrubIndex === idx
+                              ? 'bg-cyan-500/15 border border-cyan-400/60 ring-1 ring-cyan-400/40 shadow-sm'
+                              : ''
+                          } ${
                             logTheme === 'high_contrast' ? 'text-white' : 'text-[var(--brand-soft-white)]'
                           }`}
                         >
@@ -1479,7 +1721,7 @@ export default function App() {
                             </span>
                           )}
                           <span className={logTextWrap ? 'break-words whitespace-pre-wrap' : 'whitespace-nowrap'}>
-                            {renderHighlightedLog(message, logTheme)}
+                            {renderHighlightedLog(message, logTheme, logSearchQuery)}
                           </span>
                         </div>
                       );
@@ -1550,6 +1792,67 @@ export default function App() {
               </div>
             </div>
           </div>
+
+          {/* Right-click Context Menu for Log Entries */}
+          {logContextMenu?.visible && (
+            <div
+              style={{
+                position: 'fixed',
+                left: `${Math.min(logContextMenu.x, (typeof window !== 'undefined' ? window.innerWidth : 800) - 220)}px`,
+                top: `${Math.min(logContextMenu.y, (typeof window !== 'undefined' ? window.innerHeight : 600) - 180)}px`,
+                zIndex: 99999
+              }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-52 rounded-xl border border-[var(--brand-border)] bg-[var(--app-surface-elevated)] shadow-2xl p-1.5 font-mono text-xs flex flex-col gap-1 backdrop-blur-md"
+              role="menu"
+              aria-label="Log entry context menu"
+            >
+              <div className="px-2 py-1 text-[10px] text-[var(--brand-muted-silver)] border-b border-[var(--brand-border)] flex items-center justify-between">
+                <span>Line #{logContextMenu.logIndex + 1}</span>
+                <kbd className="text-[9px] opacity-70">Esc</kbd>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleContextMenuCopy}
+                className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[11px] text-[var(--brand-soft-white)] hover:bg-[var(--app-bg)] hover:text-[var(--brand-electric-cyan)] transition-colors cursor-pointer text-left w-full"
+                role="menuitem"
+              >
+                <Copy className="w-3.5 h-3.5 text-[var(--brand-electric-cyan)]" />
+                <span>{lang === 'th' ? 'คัดลอกบรรทัด' : 'Copy line'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleContextMenuCategorizeTester}
+                className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[11px] text-[var(--brand-soft-white)] hover:bg-[var(--app-bg)] hover:text-[var(--brand-aurora-coral)] transition-colors cursor-pointer text-left w-full"
+                role="menuitem"
+              >
+                <Tag className="w-3.5 h-3.5 text-[var(--brand-aurora-coral)]" />
+                <span>{lang === 'th' ? 'ระบุเป็น [TESTER]' : 'Categorize as [TESTER]'}</span>
+              </button>
+
+              <div className="border-t border-[var(--brand-border)] my-0.5" />
+
+              <button
+                type="button"
+                onClick={handleContextMenuClear}
+                className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[11px] text-rose-300 hover:bg-rose-500/20 hover:text-rose-200 transition-colors cursor-pointer text-left w-full"
+                role="menuitem"
+              >
+                <Trash2 className="w-3.5 h-3.5 text-rose-400" />
+                <span>{lang === 'th' ? 'ลบบรรทัดนี้' : 'Clear line'}</span>
+              </button>
+            </div>
+          )}
+
+          {/* Context Feedback Toast */}
+          {contextToast && (
+            <div className="fixed bottom-6 right-6 z-[99999] px-3 py-1.5 rounded-lg bg-[var(--app-surface-elevated)] border border-[var(--brand-electric-cyan)] text-[var(--brand-electric-cyan)] font-mono text-xs shadow-xl flex items-center gap-2">
+              <Check className="w-3.5 h-3.5 text-[var(--brand-electric-cyan)]" />
+              <span>{contextToast}</span>
+            </div>
+          )}
         </div>
       )}
 

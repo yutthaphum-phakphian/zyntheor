@@ -178,5 +178,15 @@
     "text": "cross-tenant isolation probe content unique 21cc1f98",
     "language": "en",
     "hash": "076f029c9c01e128b7967152f7e4845323c8e308b8b9066b6197b11e4d29fff2"
+  },
+  {
+    "id": "chk_doc_1794471125278_tgoyj_0",
+    "documentId": "doc_1794471125278_tgoyj",
+    "documentTitle": "TenantA Secret 1794471125271",
+    "collection": "RBAC",
+    "chunkIndex": 0,
+    "text": "cross-tenant isolation probe content unique f16a6a89",
+    "language": "en",
+    "hash": "f132f310e32848f136c37db5e6fd7359454ed7006e602951581e5f3b55b55610"
   }
 ]

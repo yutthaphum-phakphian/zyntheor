@@ -45,16 +45,18 @@
     color-scheme: dark;
   }
 
-  [data-theme="light"], html:not(.dark)[data-theme="light"] {
-    --app-bg: var(--brand-soft-white);
+  .light, [data-theme="light"], html:not(.dark)[data-theme="light"] {
+    --brand-soft-white: #0C0F1D;
+    --brand-muted-silver: #424B66;
+    --app-bg: #F4F6FF;
     --app-bg-secondary: #E8EBF8;
     --app-surface: #FFFFFF;
     --app-surface-elevated: #F7F8FF;
     --app-card: #FFFFFF;
     --app-card-border: #CBD1E5;
-    --app-text-primary: var(--brand-deep-space);
-    --app-text-secondary: #59627F;
-    --app-input-bg: var(--brand-soft-white);
+    --app-text-primary: #0C0F1D;
+    --app-text-secondary: #424B66;
+    --app-input-bg: #FFFFFF;
     --app-accent: #0D9DB7;
     --app-accent-deep: #6243E5;
     --app-accent-glow: rgba(13, 157, 183, .16);
@@ -137,7 +139,41 @@
   button, a, [role="button"] { min-height: 44px; }
   .icon-button { width: 44px; height: 44px; }
 }
-@media (prefers-reduced-motion: reduce) { .aurora-orbit, .knowledge-skeleton { animation: none; } *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .aurora-orbit, .knowledge-skeleton, .animate-spin, .animate-pulse {
+    animation: none !important;
+  }
+}
+
+/* Accessibility: Keyboard bypass navigation link */
+.skip-to-content {
+  position: fixed;
+  top: -100px;
+  left: 1rem;
+  z-index: 99999;
+  padding: 0.75rem 1.25rem;
+  background-color: var(--brand-midnight-navy);
+  color: var(--brand-electric-cyan);
+  border: 2px solid var(--brand-electric-cyan);
+  border-radius: 0.75rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+  transition: top 0.2s ease-in-out;
+}
+.skip-to-content:focus {
+  top: 1rem;
+  outline: 2px solid var(--brand-electric-cyan);
+  outline-offset: 3px;
+}
 
 /* Custom scrollbars with restrained Cosmic Aurora highlights */
 ::-webkit-scrollbar {
