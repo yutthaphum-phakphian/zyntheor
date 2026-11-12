@@ -174,7 +174,7 @@ export const ModelLaboratory: React.FC = () => {
             className="p-2 rounded-xl text-[var(--app-text-secondary)] hover:text-[var(--app-text-primary)] hover:bg-[var(--app-bg-secondary)] transition-colors cursor-pointer"
             title="Refresh status"
           >
-            <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin text-[#10B981]' : ''}`} />
+            <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin text-[var(--brand-electric-cyan)]' : ''}`} />
           </button>
         }
       >
@@ -187,7 +187,7 @@ export const ModelLaboratory: React.FC = () => {
               <select
                 value={selectedDatasetId}
                 onChange={(e) => setSelectedDatasetId(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl text-xs bg-[var(--app-input-bg)] border border-[var(--app-card-border)] text-[var(--app-text-primary)] focus:outline-none focus:border-[#10B981] cursor-pointer"
+                className="w-full px-3 py-2 rounded-xl text-xs bg-[var(--app-input-bg)] border border-[var(--app-card-border)] text-[var(--app-text-primary)] focus:outline-none focus:border-[var(--brand-electric-cyan)] cursor-pointer"
               >
                 {datasets.map((ds) => (
                   <option key={ds.datasetId} value={ds.datasetId}>
@@ -210,7 +210,7 @@ export const ModelLaboratory: React.FC = () => {
                 max={5}
                 value={trainingEpochs}
                 onChange={(e) => setTrainingEpochs(Math.max(1, parseInt(e.target.value) || 1))}
-                className="w-full px-3 py-2 rounded-xl text-xs bg-[var(--app-input-bg)] border border-[var(--app-card-border)] text-[var(--app-text-primary)] focus:outline-none focus:border-[#10B981]"
+                className="w-full px-3 py-2 rounded-xl text-xs bg-[var(--app-input-bg)] border border-[var(--app-card-border)] text-[var(--app-text-primary)] focus:outline-none focus:border-[var(--brand-electric-cyan)]"
               />
             </div>
 
@@ -218,19 +218,19 @@ export const ModelLaboratory: React.FC = () => {
               <button
                 onClick={handleExecuteTraining}
                 disabled={isTraining}
-                className="flex-1 px-5 py-2.5 rounded-xl text-xs font-bold text-white vivid-gradient-emerald shadow-md shadow-emerald-950/40 hover:opacity-95 transition-all cursor-pointer flex items-center justify-center gap-2"
+                className="flex-1 px-5 py-2.5 rounded-xl text-xs font-bold text-white vivid-gradient-emerald shadow-md shadow-cyan-950/40 hover:opacity-95 transition-all cursor-pointer flex items-center justify-center gap-2"
               >
-                <Zap className="w-4 h-4 text-[#FFB454]" />
+                <Zap className="w-4 h-4 text-[var(--brand-aurora-coral)]" />
                 <span>{isTraining ? (lang === 'th' ? 'กำลังฝึกโมเดล...' : 'Training Model...') : (lang === 'th' ? 'เริ่มฝึกจริง (Train Step)' : 'Run Training Step')}</span>
               </button>
 
               <button
                 onClick={handleExportCheckpoint}
                 disabled={isExporting}
-                className="px-4 py-2.5 rounded-xl text-xs font-bold text-[var(--app-text-primary)] bg-[var(--app-input-bg)] border border-[var(--app-card-border)] hover:border-[#10B981] transition-all cursor-pointer flex items-center gap-1.5"
+                className="px-4 py-2.5 rounded-xl text-xs font-bold text-[var(--app-text-primary)] bg-[var(--app-input-bg)] border border-[var(--app-card-border)] hover:border-[var(--brand-electric-cyan)] transition-all cursor-pointer flex items-center gap-1.5"
                 title="Export atomic checkpoint"
               >
-                <Download className="w-4 h-4 text-[#10B981]" />
+                <Download className="w-4 h-4 text-[var(--brand-electric-cyan)]" />
                 <span className="hidden sm:inline">Export Checkpoint</span>
               </button>
             </div>
@@ -238,8 +238,8 @@ export const ModelLaboratory: React.FC = () => {
 
           {/* Real Training Metrics Feedback */}
           {trainResult && (
-            <div className="p-4 rounded-xl bg-[var(--app-input-bg)] border border-[#10B981]/40 space-y-3">
-              <div className="flex items-center justify-between text-xs font-bold text-[#10B981]">
+            <div className="p-4 rounded-xl bg-[var(--app-input-bg)] border border-[var(--brand-electric-cyan)]/40 space-y-3">
+              <div className="flex items-center justify-between text-xs font-bold text-[var(--brand-electric-cyan)]">
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4" />
                   <span>{lang === 'th' ? 'ยืนยันผลการฝึกจริง (Zero-Fake Verified Training Proof)' : 'Empirical Training Run Verification'}</span>
@@ -256,29 +256,29 @@ export const ModelLaboratory: React.FC = () => {
                 </div>
                 <div className="p-3 rounded-lg bg-[var(--app-surface)] border border-[var(--app-card-border)]">
                   <div className="text-[10px] text-[var(--app-text-secondary)] uppercase">Final Loss</div>
-                  <div className="text-base font-bold text-[#10B981] mt-0.5">{trainResult.loss_after}</div>
+                  <div className="text-base font-bold text-[var(--brand-electric-cyan)] mt-0.5">{trainResult.loss_after}</div>
                 </div>
                 <div className="p-3 rounded-lg bg-[var(--app-surface)] border border-[var(--app-card-border)]">
                   <div className="text-[10px] text-[var(--app-text-secondary)] uppercase">Loss Delta</div>
-                  <div className="text-base font-bold text-[#FFB454] mt-0.5">-{trainResult.loss_reduction_pct}%</div>
+                  <div className="text-base font-bold text-[var(--brand-aurora-coral)] mt-0.5">-{trainResult.loss_reduction_pct}%</div>
                 </div>
                 <div className="p-3 rounded-lg bg-[var(--app-surface)] border border-[var(--app-card-border)]">
                   <div className="text-[10px] text-[var(--app-text-secondary)] uppercase">Param Delta L2</div>
-                  <div className="text-base font-bold text-[#10B981] mt-0.5">+{trainResult.param_mutation_delta}</div>
+                  <div className="text-base font-bold text-[var(--brand-electric-cyan)] mt-0.5">+{trainResult.param_mutation_delta}</div>
                 </div>
               </div>
 
               <div className="text-[11px] text-[var(--app-text-secondary)] font-mono flex items-center justify-between pt-1 border-t border-[var(--app-card-border)]">
                 <span>Avg Gradient Norm: {trainResult.avg_gradient_norm}</span>
-                <span className="text-[#10B981] font-bold">✓ Parameters Mathematically Mutated</span>
+                <span className="text-[var(--brand-electric-cyan)] font-bold">✓ Parameters Mathematically Mutated</span>
               </div>
             </div>
           )}
 
           {/* Export Result Notification */}
           {exportResult && (
-            <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs font-mono space-y-1">
-              <div className="flex items-center gap-2 font-bold text-[#10B981]">
+            <div className="p-4 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-xs font-mono space-y-1">
+              <div className="flex items-center gap-2 font-bold text-[var(--brand-electric-cyan)]">
                 <CheckCircle2 className="w-4 h-4" />
                 <span>{lang === 'th' ? 'ส่งออก Checkpoint ไบนารีเต็มรูปแบบสำเร็จ (Atomic Safe Replace)' : 'Full Tensor Checkpoint Atomically Exported'}</span>
               </div>
@@ -312,7 +312,7 @@ export const ModelLaboratory: React.FC = () => {
             </thead>
             <tbody className="divide-y divide-[var(--app-card-border)]">
               <tr className="hover:bg-[var(--app-bg-secondary)]">
-                <td className="py-2.5 pl-1 font-bold text-[#10B981]">token_embeddings.weight</td>
+                <td className="py-2.5 pl-1 font-bold text-[var(--brand-electric-cyan)]">token_embeddings.weight</td>
                 <td className="py-2.5 text-[var(--app-text-primary)]">[16384, 512]</td>
                 <td className="py-2.5 text-[var(--app-text-primary)] font-bold">8,388,608</td>
                 <td className="py-2.5 text-[var(--app-text-secondary)]">Float32</td>
@@ -349,9 +349,9 @@ export const ModelLaboratory: React.FC = () => {
               <tr className="bg-[var(--app-bg-secondary)] font-bold">
                 <td className="py-3 pl-1 text-[var(--app-text-primary)] uppercase">Total Architecture Weights</td>
                 <td className="py-3 text-[var(--app-text-primary)]">10 Blocks · 8 Heads</td>
-                <td className="py-3 text-[#10B981] font-bold text-sm">33,958,400 Params</td>
+                <td className="py-3 text-[var(--brand-electric-cyan)] font-bold text-sm">33,958,400 Params</td>
                 <td className="py-3 text-[var(--app-text-secondary)]">135.8 MB</td>
-                <td className="py-3 text-right pr-1 text-[#10B981]">100% COMPLETE</td>
+                <td className="py-3 text-right pr-1 text-[var(--brand-electric-cyan)]">100% COMPLETE</td>
               </tr>
             </tbody>
           </table>
@@ -363,7 +363,7 @@ export const ModelLaboratory: React.FC = () => {
         <button
           type="button"
           onClick={() => setIsGradOverlayOpen(true)}
-          className="px-3.5 py-1.5 rounded-lg text-xs font-bold border border-[#24483D] bg-[#102B25] text-[#F0F7F3] hover:border-[#10B981] transition-colors cursor-pointer"
+          className="px-3.5 py-1.5 rounded-lg text-xs font-bold border border-[var(--brand-border)] bg-[var(--app-surface)] text-[var(--brand-soft-white)] hover:border-[var(--brand-electric-cyan)] transition-colors cursor-pointer"
         >
           Inspect Per-Layer Gradient Norms
         </button>

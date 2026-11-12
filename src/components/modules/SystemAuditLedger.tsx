@@ -81,9 +81,9 @@ export const SystemAuditLedger: React.FC<SystemAuditLedgerProps> = ({ className 
       case 'REVIEWER':
         return 'bg-purple-50 text-purple-700 border-purple-200/60';
       case 'TESTER':
-        return 'bg-emerald-50 text-emerald-700 border-emerald-200/60';
+        return 'bg-cyan-50 text-cyan-700 border-cyan-200/60';
       case 'COMMERCIAL':
-        return 'bg-amber-50 text-amber-700 border-amber-200/60';
+        return 'bg-rose-50 text-rose-700 border-rose-200/60';
       case 'EVOLVER':
         return 'bg-pink-50 text-pink-700 border-pink-200/60';
       default:
@@ -172,7 +172,7 @@ export const SystemAuditLedger: React.FC<SystemAuditLedgerProps> = ({ className 
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Filter by action name, task ID, command, or SHA-256 hash..."
-                className="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#00D9FF]/30 font-medium text-slate-800"
+                className="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--brand-electric-cyan)]/30 font-medium text-slate-800"
               />
             </div>
 
@@ -265,9 +265,9 @@ export const SystemAuditLedger: React.FC<SystemAuditLedgerProps> = ({ className 
                         {isExpanded && (
                           <tr className="bg-slate-50/90">
                             <td colSpan={6} className="p-4 border-b border-slate-200">
-                              <div className="bg-[#17172B] rounded-xl p-4 text-slate-300 font-mono text-xs space-y-3">
+                              <div className="bg-[var(--app-surface)] rounded-xl p-4 text-slate-300 font-mono text-xs space-y-3">
                                 <div className="flex items-center justify-between text-slate-400 border-b border-slate-800 pb-2">
-                                  <span className="flex items-center gap-1.5 text-emerald-400 font-bold">
+                                  <span className="flex items-center gap-1.5 text-cyan-400 font-bold">
                                     <CheckCircle2 className="w-4 h-4" /> Cryptographic Linkage Verified
                                   </span>
                                   <span className="text-[10px] text-slate-400">
@@ -284,7 +284,7 @@ export const SystemAuditLedger: React.FC<SystemAuditLedgerProps> = ({ className 
                                   </div>
                                   <div>
                                     <span className="text-slate-400">Current Entry Hash:</span>
-                                    <div className="text-[#00D9FF] break-all select-all mt-0.5 font-bold">
+                                    <div className="text-[var(--brand-electric-cyan)] break-all select-all mt-0.5 font-bold">
                                       {rec.entry_hash}
                                     </div>
                                   </div>
@@ -299,7 +299,7 @@ export const SystemAuditLedger: React.FC<SystemAuditLedgerProps> = ({ className 
 
                                 <div>
                                   <span className="text-slate-400 text-[11px]">Verified Block Payload:</span>
-                                  <pre className="mt-1 p-2 bg-black/50 rounded border border-slate-800 text-[11px] text-emerald-300 overflow-x-auto max-h-48">
+                                  <pre className="mt-1 p-2 bg-black/50 rounded border border-slate-800 text-[11px] text-cyan-300 overflow-x-auto max-h-48">
                                     {JSON.stringify(rec.payload, null, 2)}
                                   </pre>
                                 </div>

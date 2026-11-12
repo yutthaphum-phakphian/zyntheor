@@ -37,6 +37,7 @@ export interface ChatMessage {
   thought?: string;
   citations?: Citation[];
   correlationId?: string;
+  inferenceMode?: 'LEARNED_WEIGHTS_TRAINED' | 'DETERMINISTIC_SYNTHESIS_FALLBACK';
   timestamp: string;
 }
 
@@ -88,12 +89,15 @@ export interface SystemStatusData {
     currentPhase: 'PRIVATE_BETA' | 'PUBLIC_BETA' | 'COMMERCIAL_LAUNCH';
     activeTenantId: string;
     activePlanId: string;
+    pricingMode?: 'MEASURED_USAGE' | 'PLANNING_PREVIEW';
+    isSimulated?: boolean;
     tasksCompleted: number;
     tasksFailed: number;
     taskCompletionRate: number;
     totalTokensProcessed: number;
     cloudApiCostUsd: number;
     nativeComputeCostUsd: number;
+    measuredRevenueUsd?: number;
     simulatedRevenueUsd: number;
     grossMarginPct: number;
     readinessChecklist: Record<string, { passed: boolean; evidence: string }>;

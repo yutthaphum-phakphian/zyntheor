@@ -15,6 +15,7 @@ import { TaskOrchestrator } from './lib/TaskOrchestrator';
 import { AuditLedger } from './lib/AuditLedger';
 import { ToolGateway } from './lib/ToolGateway';
 import { CommercialManager, LaunchPhase } from './lib/CommercialManager';
+import { TaskScheduler } from './lib/TaskScheduler';
 import { NativeMemoryController } from './lib/NativeMemoryController';
 import { KnowledgeWorkspace } from './lib/KnowledgeWorkspace';
 import { KnowledgeIntelligenceEngine, parseMultiFormat } from './lib/KnowledgeIntelligenceEngine';
@@ -31,11 +32,34 @@ import {
 } from './lib/AuthMiddleware';
 import { SovereignIdentity, SovereignRole } from './lib/SovereignIdentity';
 import { TokenRevocation } from './lib/TokenRevocation';
+import { createRateLimitMiddleware, SlidingWindowRateLimiter, RateLimitEvent } from './lib/RateLimitMiddleware';
 
-const PORT = Number(process.env.PORT) || 3000;
+function resolvePort(): number {
+  const portArgIdx = process.argv.indexOf('--port');
+  if (portArgIdx !== -1 && process.argv[portArgIdx + 1]) {
+    const p = Number(process.argv[portArgIdx + 1]);
+    if (!isNaN(p) && p > 0) return p;
+  }
+  if (process.env.APP_PORT) {
+    const p = Number(process.env.APP_PORT);
+    if (!isNaN(p) && p > 0) return p;
+  }
+  return 3000;
+}
+const PORT = resolvePort();
 const app = express();
+const apiRateLimiter = new SlidingWindowRateLimiter();
 
 app.use(express.json());
+
+// P0 security guard: rate-limit every API route before authentication or
+// expensive native/knowledge work. Login and token issuance use tighter rules.
+app.use('/api', createRateLimitMiddleware({
+  limiter: apiRateLimiter,
+  onBlocked: (event: RateLimitEvent) => {
+    AuditLedger.append('GOVERNANCE', 'RATE_LIMIT_BLOCKED', event);
+  }
+}));
 
 /**
  * Legacy name kept as alias — all authorization goes through requireAuth (Bearer token).
@@ -155,6 +179,13 @@ app.get('/api/health', (_req: Request, res: Response) => {
   });
 });
 
+// Restricted security telemetry for operators; event data is in-memory and
+// intentionally contains no credentials or request bodies.
+app.get('/api/system/security-events', requireAuth('admin'), (_req: AuthenticatedRequest, res: Response) => {
+  const events = apiRateLimiter.snapshot();
+  res.json({ success: true, events, count: events.length });
+});
+
 // 1. System Status API
 app.get('/api/system/status', async (_req: Request, res: Response) => {
   try {
@@ -228,6 +259,7 @@ app.post('/api/native/inference', requireAuth('guest'), async (req: Authenticate
       architecture: 'Transformer-33.7M',
       totalParams: 33958400,
       checkpointHash: result.checkpoint_hash,
+      inference_mode: result.inference_mode || 'DETERMINISTIC_SYNTHESIS_FALLBACK',
       prompt,
       response: result.text,
       inputTokens: result.input_tokens_count,
@@ -450,6 +482,28 @@ app.post('/api/commercial/phase', requireRole(['Administrator']), (req: Request,
   if (!phase) return res.status(400).json({ error: 'phase is required' });
   CommercialManager.getInstance().setPhase(phase as LaunchPhase);
   res.json({ success: true, metrics: CommercialManager.getInstance().getMetrics() });
+});
+
+// Real Server-Side Task Scheduler Routes (Automation Center)
+app.get('/api/automation/jobs', (_req: Request, res: Response) => {
+  const scheduler = TaskScheduler.getInstance();
+  res.json({ success: true, jobs: scheduler.getJobs() });
+});
+
+app.post('/api/automation/trigger', requireAuth('guest'), async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const scheduler = TaskScheduler.getInstance();
+    const { jobId } = req.body || {};
+    if (jobId) {
+      const updated = await scheduler.runJob(jobId);
+      res.json({ success: true, job: updated, jobs: scheduler.getJobs() });
+    } else {
+      const updated = await scheduler.runAll();
+      res.json({ success: true, jobs: updated });
+    }
+  } catch (err: any) {
+    res.status(500).json({ success: false, error: err.message });
+  }
 });
 
 // 8. Native Memory & Episodic Memory Controller
@@ -798,7 +852,7 @@ app.post('/api/identity/issue-token', requireAuth('admin'), (req: AuthenticatedR
     // Accept either SovereignRole or UI role labels
     let sovereignRole: SovereignRole = 'developer';
     if (role === 'User' || role === 'Developer' || role === 'Administrator') {
-      sovereignRole = UI_TO_SOVEREIGN[role];
+      sovereignRole = UI_TO_SOVEREIGN[role as keyof typeof UI_TO_SOVEREIGN];
     } else if (role === 'guest' || role === 'developer' || role === 'operator' || role === 'admin' || role === 'auditor') {
       sovereignRole = role;
     }
@@ -852,6 +906,7 @@ interface ChatMessage {
     snippet: string;
   }>;
   correlationId?: string;
+  inferenceMode?: string;
   timestamp: string;
 }
 
@@ -965,11 +1020,12 @@ app.post('/api/chat/message', requireAuth('guest'), async (req: AuthenticatedReq
   let tokenCount = 0;
 
   try {
-    await provider.chatStream(effectivePrompt, 'chat', (chunk) => {
+    const streamResult = await provider.chatStream(effectivePrompt, 'chat', (chunk) => {
       accumulated += chunk;
       tokenCount += 1;
       res.write(JSON.stringify({ type: 'chunk', text: chunk, correlationId }) + '\n');
     }, { correlation_id: correlationId });
+    const inferenceMode = streamResult?.inference_mode || 'DETERMINISTIC_SYNTHESIS_FALLBACK';
 
     const durationMs = Date.now() - startTime;
     lastRecordedLatencyMs = durationMs;
@@ -991,6 +1047,7 @@ app.post('/api/chat/message', requireAuth('guest'), async (req: AuthenticatedReq
       thought: thoughtText || undefined,
       citations: citations.length > 0 ? citations : undefined,
       correlationId,
+      inferenceMode,
       timestamp: new Date().toISOString()
     });
     session.updatedAt = new Date().toISOString();
@@ -999,6 +1056,7 @@ app.post('/api/chat/message', requireAuth('guest'), async (req: AuthenticatedReq
     AuditLedger.append('SYSTEM', 'CHAT_INTERACTION_RECORDED', {
       sessionId,
       correlationId,
+      inferenceMode,
       promptChars: message.length,
       responseChars: cleanContent.length,
       hasThought: Boolean(thoughtText),
@@ -1010,6 +1068,7 @@ app.post('/api/chat/message', requireAuth('guest'), async (req: AuthenticatedReq
     res.write(JSON.stringify({
       type: 'done',
       correlationId,
+      inferenceMode,
       fullText: cleanContent,
       thought: thoughtText,
       citations,

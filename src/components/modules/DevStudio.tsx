@@ -350,13 +350,13 @@ export const DevStudio: React.FC = () => {
               value={goal}
               onChange={(e) => setGoal(e.target.value)}
               placeholder="Enter software engineering goal for Multi-Agent Orchestrator..."
-              className="flex-1 px-4 py-2.5 text-xs md:text-sm bg-[#102B25] border border-[#24483D] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#10B981]/30 font-medium text-[#F0F7F3] placeholder-[#A7BDB2]/60"
+              className="flex-1 px-4 py-2.5 text-xs md:text-sm bg-[var(--app-surface)] border border-[var(--brand-border)] rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--brand-electric-cyan)]/30 font-medium text-[var(--brand-soft-white)] placeholder-[var(--brand-muted-silver)]/60"
             />
             <div className="flex items-center gap-2">
               <button
                 onClick={handleRunAgent}
                 disabled={isRunning}
-                className="flex items-center gap-2 px-6 py-2.5 text-xs md:text-sm font-bold text-white vivid-gradient-emerald rounded-xl shadow-md shadow-emerald-950/40 hover:opacity-95 transition-all cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                className="flex items-center gap-2 px-6 py-2.5 text-xs md:text-sm font-bold text-white vivid-gradient-emerald rounded-xl shadow-md shadow-cyan-950/40 hover:opacity-95 transition-all cursor-pointer disabled:opacity-50 whitespace-nowrap"
               >
                 <Play className="w-4 h-4 fill-white" />
                 <span>{isRunning ? `Orchestrating (${activeAgentRole})...` : 'Execute Sovereign Multi-Agent'}</span>
@@ -366,12 +366,12 @@ export const DevStudio: React.FC = () => {
 
           {/* Quick Presets */}
           <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="text-[#A7BDB2] font-semibold text-[11px] uppercase">Goal Presets:</span>
+            <span className="text-[var(--brand-muted-silver)] font-semibold text-[11px] uppercase">Goal Presets:</span>
             {presets.map((preset) => (
               <button
                 key={preset.label}
                 onClick={() => setGoal(preset.goal)}
-                className="px-2.5 py-1 rounded-lg bg-[#102B25] hover:bg-[#16372E] border border-[#24483D] text-[#A7BDB2] hover:text-[#10B981] transition-colors text-[11px] font-medium cursor-pointer"
+                className="px-2.5 py-1 rounded-lg bg-[var(--app-surface)] hover:bg-[var(--brand-cyan-surface)] border border-[var(--brand-border)] text-[var(--brand-muted-silver)] hover:text-[var(--brand-electric-cyan)] transition-colors text-[11px] font-medium cursor-pointer"
               >
                 {preset.label}
               </button>
@@ -393,14 +393,14 @@ export const DevStudio: React.FC = () => {
                 <button
                   onClick={() => setIsCreatingFile(!isCreatingFile)}
                   title="New File"
-                  className="p-1 rounded-lg hover:bg-[#16372E] text-[#10B981] transition-colors cursor-pointer"
+                  className="p-1 rounded-lg hover:bg-[var(--brand-cyan-surface)] text-[var(--brand-electric-cyan)] transition-colors cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
                 </button>
                 <button
                   onClick={fetchFiles}
                   title="Refresh Files"
-                  className="p-1 rounded-lg hover:bg-[#16372E] text-[#A7BDB2] hover:text-[#F0F7F3] transition-colors cursor-pointer"
+                  className="p-1 rounded-lg hover:bg-[var(--brand-cyan-surface)] text-[var(--brand-muted-silver)] hover:text-[var(--brand-soft-white)] transition-colors cursor-pointer"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
                 </button>
@@ -409,26 +409,26 @@ export const DevStudio: React.FC = () => {
           >
             {/* Create File Form */}
             {isCreatingFile && (
-              <form onSubmit={handleCreateFile} className="mb-3 p-2 rounded-xl bg-[#071B18] border border-[#24483D] space-y-2">
+              <form onSubmit={handleCreateFile} className="mb-3 p-2 rounded-xl bg-[var(--app-bg)] border border-[var(--brand-border)] space-y-2">
                 <input
                   type="text"
                   required
                   value={newFileName}
                   onChange={(e) => setNewFileName(e.target.value)}
                   placeholder="e.g. validator.js or test.py"
-                  className="w-full px-2.5 py-1.5 text-xs bg-[#102B25] border border-[#24483D] rounded-lg text-[#F0F7F3] focus:outline-none focus:border-[#10B981]"
+                  className="w-full px-2.5 py-1.5 text-xs bg-[var(--app-surface)] border border-[var(--brand-border)] rounded-lg text-[var(--brand-soft-white)] focus:outline-none focus:border-[var(--brand-electric-cyan)]"
                 />
                 <div className="flex justify-end gap-1.5">
                   <button
                     type="button"
                     onClick={() => setIsCreatingFile(false)}
-                    className="px-2 py-1 text-[11px] text-[#A7BDB2] hover:text-[#F0F7F3] cursor-pointer"
+                    className="px-2 py-1 text-[11px] text-[var(--brand-muted-silver)] hover:text-[var(--brand-soft-white)] cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="px-2.5 py-1 text-[11px] font-bold text-white bg-emerald-600 rounded-lg hover:bg-emerald-500 cursor-pointer"
+                    className="px-2.5 py-1 text-[11px] font-bold text-white bg-cyan-600 rounded-lg hover:bg-cyan-500 cursor-pointer"
                   >
                     Create
                   </button>
@@ -437,12 +437,12 @@ export const DevStudio: React.FC = () => {
             )}
 
             <div className="space-y-1 text-xs">
-              <div className="flex items-center justify-between px-2 py-1 text-[10px] uppercase font-bold text-[#A7BDB2] tracking-wider">
+              <div className="flex items-center justify-between px-2 py-1 text-[10px] uppercase font-bold text-[var(--brand-muted-silver)] tracking-wider">
                 <span>Files ({workspaceFiles.length})</span>
                 <span>Size</span>
               </div>
               {workspaceFiles.length === 0 ? (
-                <div className="p-3 text-center text-[#A7BDB2] text-xs italic">
+                <div className="p-3 text-center text-[var(--brand-muted-silver)] text-xs italic">
                   No files in /workspace. Click "+" to create or run an agent.
                 </div>
               ) : (
@@ -451,19 +451,19 @@ export const DevStudio: React.FC = () => {
                     key={file.path}
                     className={`group w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl font-mono text-xs transition-colors ${
                       selectedFile === file.path
-                        ? 'bg-[#16372E] text-[#10B981] font-bold border border-[#10B981]/40'
-                        : 'text-[#A7BDB2] hover:bg-[#102B25] hover:text-[#F0F7F3]'
+                        ? 'bg-[var(--brand-cyan-surface)] text-[var(--brand-electric-cyan)] font-bold border border-[var(--brand-electric-cyan)]/40'
+                        : 'text-[var(--brand-muted-silver)] hover:bg-[var(--app-surface)] hover:text-[var(--brand-soft-white)]'
                     }`}
                   >
                     <button
                       onClick={() => fetchFileContent(file.path)}
                       className="flex items-center gap-2 truncate text-left flex-1 cursor-pointer"
                     >
-                      <FileCode className="w-3.5 h-3.5 shrink-0 text-[#10B981]" />
+                      <FileCode className="w-3.5 h-3.5 shrink-0 text-[var(--brand-electric-cyan)]" />
                       <span className="truncate">{file.path}</span>
                     </button>
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className="text-[10px] text-[#A7BDB2] tabular-nums">
+                      <span className="text-[10px] text-[var(--brand-muted-silver)] tabular-nums">
                         {file.sizeBytes} B
                       </span>
                       <button
@@ -489,45 +489,45 @@ export const DevStudio: React.FC = () => {
               {/* Role 1: PLANNER */}
               <div className={`p-2.5 rounded-xl border transition-all ${
                 roleStatuses.PLANNER === 'ACTIVE'
-                  ? 'bg-emerald-950/60 border-emerald-500 shadow-sm shadow-emerald-900/40'
+                  ? 'bg-cyan-950/60 border-cyan-500 shadow-sm shadow-cyan-900/40'
                   : roleStatuses.PLANNER === 'SUCCESS'
-                  ? 'bg-[#102B25] border-emerald-500/40'
-                  : 'bg-[#0D211E] border-[#24483D]'
+                  ? 'bg-[var(--app-surface)] border-cyan-500/40'
+                  : 'bg-[var(--app-surface)] border-[var(--brand-border)]'
               }`}>
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-emerald-400 flex items-center gap-1.5">
+                  <span className="font-bold text-cyan-400 flex items-center gap-1.5">
                     1. PLANNER
-                    {roleStatuses.PLANNER === 'ACTIVE' && <Activity className="w-3 h-3 text-emerald-400 animate-pulse" />}
+                    {roleStatuses.PLANNER === 'ACTIVE' && <Activity className="w-3 h-3 text-cyan-400 animate-pulse" />}
                   </span>
                   <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${
-                    roleStatuses.PLANNER === 'SUCCESS' ? 'bg-emerald-500/20 text-emerald-300' : 'text-[#A7BDB2]'
+                    roleStatuses.PLANNER === 'SUCCESS' ? 'bg-cyan-500/20 text-cyan-300' : 'text-[var(--brand-muted-silver)]'
                   }`}>
                     {roleStatuses.PLANNER}
                   </span>
                 </div>
-                <div className="text-[11px] text-[#A7BDB2] mt-0.5">Formulates step-by-step sovereign architecture</div>
+                <div className="text-[11px] text-[var(--brand-muted-silver)] mt-0.5">Formulates step-by-step sovereign architecture</div>
               </div>
 
               {/* Role 2: CODER */}
               <div className={`p-2.5 rounded-xl border transition-all ${
                 roleStatuses.CODER === 'ACTIVE'
-                  ? 'bg-amber-950/60 border-amber-500 shadow-sm shadow-amber-900/40'
+                  ? 'bg-rose-950/60 border-rose-500 shadow-sm shadow-rose-900/40'
                   : roleStatuses.CODER === 'SUCCESS'
-                  ? 'bg-[#102B25] border-emerald-500/40'
-                  : 'bg-[#0D211E] border-[#24483D]'
+                  ? 'bg-[var(--app-surface)] border-cyan-500/40'
+                  : 'bg-[var(--app-surface)] border-[var(--brand-border)]'
               }`}>
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-amber-400 flex items-center gap-1.5">
+                  <span className="font-bold text-rose-400 flex items-center gap-1.5">
                     2. CODER
-                    {roleStatuses.CODER === 'ACTIVE' && <Activity className="w-3 h-3 text-amber-400 animate-pulse" />}
+                    {roleStatuses.CODER === 'ACTIVE' && <Activity className="w-3 h-3 text-rose-400 animate-pulse" />}
                   </span>
                   <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${
-                    roleStatuses.CODER === 'SUCCESS' ? 'bg-emerald-500/20 text-emerald-300' : 'text-[#A7BDB2]'
+                    roleStatuses.CODER === 'SUCCESS' ? 'bg-cyan-500/20 text-cyan-300' : 'text-[var(--brand-muted-silver)]'
                   }`}>
                     {roleStatuses.CODER}
                   </span>
                 </div>
-                <div className="text-[11px] text-[#A7BDB2] mt-0.5">Synthesizes executable code via streaming</div>
+                <div className="text-[11px] text-[var(--brand-muted-silver)] mt-0.5">Synthesizes executable code via streaming</div>
               </div>
 
               {/* Role 3: REVIEWER */}
@@ -535,10 +535,10 @@ export const DevStudio: React.FC = () => {
                 roleStatuses.REVIEWER === 'ACTIVE'
                   ? 'bg-teal-950/60 border-teal-500 shadow-sm shadow-teal-900/40'
                   : roleStatuses.REVIEWER === 'RETRY'
-                  ? 'bg-amber-950/60 border-amber-500'
+                  ? 'bg-rose-950/60 border-rose-500'
                   : roleStatuses.REVIEWER === 'SUCCESS'
-                  ? 'bg-[#102B25] border-emerald-500/40'
-                  : 'bg-[#0D211E] border-[#24483D]'
+                  ? 'bg-[var(--app-surface)] border-cyan-500/40'
+                  : 'bg-[var(--app-surface)] border-[var(--brand-border)]'
               }`}>
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-teal-400 flex items-center gap-1.5">
@@ -547,43 +547,43 @@ export const DevStudio: React.FC = () => {
                   </span>
                   <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${
                     roleStatuses.REVIEWER === 'SUCCESS'
-                      ? 'bg-emerald-500/20 text-emerald-300'
+                      ? 'bg-cyan-500/20 text-cyan-300'
                       : roleStatuses.REVIEWER === 'RETRY'
-                      ? 'bg-amber-500/20 text-amber-300'
-                      : 'text-[#A7BDB2]'
+                      ? 'bg-rose-500/20 text-rose-300'
+                      : 'text-[var(--brand-muted-silver)]'
                   }`}>
                     {roleStatuses.REVIEWER}
                   </span>
                 </div>
-                <div className="text-[11px] text-[#A7BDB2] mt-0.5">Validates security invariants & no-eval policy</div>
+                <div className="text-[11px] text-[var(--brand-muted-silver)] mt-0.5">Validates security invariants & no-eval policy</div>
               </div>
 
               {/* Role 4: TESTER */}
               <div className={`p-2.5 rounded-xl border transition-all ${
                 roleStatuses.TESTER === 'ACTIVE'
-                  ? 'bg-emerald-950/60 border-emerald-500 shadow-sm shadow-emerald-900/40'
+                  ? 'bg-cyan-950/60 border-cyan-500 shadow-sm shadow-cyan-900/40'
                   : roleStatuses.TESTER === 'SUCCESS'
-                  ? 'bg-[#102B25] border-emerald-500/40'
+                  ? 'bg-[var(--app-surface)] border-cyan-500/40'
                   : roleStatuses.TESTER === 'ERROR'
                   ? 'bg-rose-950/60 border-rose-500'
-                  : 'bg-[#0D211E] border-[#24483D]'
+                  : 'bg-[var(--app-surface)] border-[var(--brand-border)]'
               }`}>
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-emerald-300 flex items-center gap-1.5">
+                  <span className="font-bold text-cyan-300 flex items-center gap-1.5">
                     4. TESTER
-                    {roleStatuses.TESTER === 'ACTIVE' && <Activity className="w-3 h-3 text-emerald-400 animate-pulse" />}
+                    {roleStatuses.TESTER === 'ACTIVE' && <Activity className="w-3 h-3 text-cyan-400 animate-pulse" />}
                   </span>
                   <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${
                     roleStatuses.TESTER === 'SUCCESS'
-                      ? 'bg-emerald-500/20 text-emerald-300'
+                      ? 'bg-cyan-500/20 text-cyan-300'
                       : roleStatuses.TESTER === 'ERROR'
                       ? 'bg-rose-500/20 text-rose-300'
-                      : 'text-[#A7BDB2]'
+                      : 'text-[var(--brand-muted-silver)]'
                   }`}>
                     {roleStatuses.TESTER}
                   </span>
                 </div>
-                <div className="text-[11px] text-[#A7BDB2] mt-0.5">Runs sandbox execution via ToolGateway</div>
+                <div className="text-[11px] text-[var(--brand-muted-silver)] mt-0.5">Runs sandbox execution via ToolGateway</div>
               </div>
             </div>
           </VividCard>
@@ -591,29 +591,29 @@ export const DevStudio: React.FC = () => {
 
         {/* Center / Main Column: Code Editor, Terminal, Sandbox & Audit (6 cols) */}
         <div className="lg:col-span-6 space-y-4">
-          <div className="bg-[#102B25] rounded-2xl border border-[#24483D] shadow-sm overflow-hidden">
+          <div className="bg-[var(--app-surface)] rounded-2xl border border-[var(--brand-border)] shadow-sm overflow-hidden">
             {/* Tab Bar */}
-            <div className="px-4 py-2.5 border-b border-[#24483D] flex flex-wrap items-center justify-between gap-2 bg-[#0D211E]">
+            <div className="px-4 py-2.5 border-b border-[var(--brand-border)] flex flex-wrap items-center justify-between gap-2 bg-[var(--app-surface)]">
               <div className="flex flex-wrap items-center gap-1.5">
                 <button
                   onClick={() => setActiveTab('editor')}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1.5 ${
                     activeTab === 'editor'
-                      ? 'bg-[#16372E] text-[#10B981] shadow-sm border border-[#10B981]/40'
-                      : 'text-[#A7BDB2] hover:text-[#F0F7F3]'
+                      ? 'bg-[var(--brand-cyan-surface)] text-[var(--brand-electric-cyan)] shadow-sm border border-[var(--brand-electric-cyan)]/40'
+                      : 'text-[var(--brand-muted-silver)] hover:text-[var(--brand-soft-white)]'
                   }`}
                 >
                   <FileCode className="w-3.5 h-3.5" />
                   <span>Editor ({selectedFile || 'None'})</span>
-                  {hasUnsavedChanges && <span className="w-2 h-2 rounded-full bg-amber-400" title="Unsaved changes" />}
+                  {hasUnsavedChanges && <span className="w-2 h-2 rounded-full bg-rose-400" title="Unsaved changes" />}
                 </button>
 
                 <button
                   onClick={() => setActiveTab('terminal')}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer ${
                     activeTab === 'terminal'
-                      ? 'bg-[#16372E] text-[#10B981] shadow-sm border border-[#10B981]/40'
-                      : 'text-[#A7BDB2] hover:text-[#F0F7F3]'
+                      ? 'bg-[var(--brand-cyan-surface)] text-[var(--brand-electric-cyan)] shadow-sm border border-[var(--brand-electric-cyan)]/40'
+                      : 'text-[var(--brand-muted-silver)] hover:text-[var(--brand-soft-white)]'
                   }`}
                 >
                   <Terminal className="w-3.5 h-3.5" />
@@ -624,11 +624,11 @@ export const DevStudio: React.FC = () => {
                   onClick={() => setActiveTab('sandbox')}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer ${
                     activeTab === 'sandbox'
-                      ? 'bg-[#16372E] text-[#10B981] shadow-sm border border-[#10B981]/40'
-                      : 'text-[#A7BDB2] hover:text-[#F0F7F3]'
+                      ? 'bg-[var(--brand-cyan-surface)] text-[var(--brand-electric-cyan)] shadow-sm border border-[var(--brand-electric-cyan)]/40'
+                      : 'text-[var(--brand-muted-silver)] hover:text-[var(--brand-soft-white)]'
                   }`}
                 >
-                  <Play className="w-3.5 h-3.5 text-[#F59E0B]" />
+                  <Play className="w-3.5 h-3.5 text-[var(--brand-aurora-coral)]" />
                   <span>Sandbox Runner</span>
                 </button>
 
@@ -639,8 +639,8 @@ export const DevStudio: React.FC = () => {
                   }}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer ${
                     activeTab === 'audit'
-                      ? 'bg-[#16372E] text-[#10B981] shadow-sm border border-[#10B981]/40'
-                      : 'text-[#A7BDB2] hover:text-[#F0F7F3]'
+                      ? 'bg-[var(--brand-cyan-surface)] text-[var(--brand-electric-cyan)] shadow-sm border border-[var(--brand-electric-cyan)]/40'
+                      : 'text-[var(--brand-muted-silver)] hover:text-[var(--brand-soft-white)]'
                   }`}
                 >
                   <History className="w-3.5 h-3.5 text-indigo-400" />
@@ -656,8 +656,8 @@ export const DevStudio: React.FC = () => {
                     disabled={isSaving || !hasUnsavedChanges}
                     className={`flex items-center gap-1 text-xs px-3 py-1 rounded-lg font-bold transition-all cursor-pointer ${
                       hasUnsavedChanges
-                        ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-sm'
-                        : 'bg-[#102B25] text-[#A7BDB2] opacity-60 cursor-not-allowed'
+                        ? 'bg-cyan-600 hover:bg-cyan-500 text-white shadow-sm'
+                        : 'bg-[var(--app-surface)] text-[var(--brand-muted-silver)] opacity-60 cursor-not-allowed'
                     }`}
                   >
                     <Save className="w-3.5 h-3.5" />
@@ -666,9 +666,9 @@ export const DevStudio: React.FC = () => {
 
                   <button
                     onClick={copyCode}
-                    className="flex items-center gap-1 text-xs text-[#A7BDB2] hover:text-[#F0F7F3] px-2 py-1 rounded hover:bg-[#16372E] cursor-pointer"
+                    className="flex items-center gap-1 text-xs text-[var(--brand-muted-silver)] hover:text-[var(--brand-soft-white)] px-2 py-1 rounded hover:bg-[var(--brand-cyan-surface)] cursor-pointer"
                   >
-                    {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                    {copied ? <Check className="w-3.5 h-3.5 text-cyan-400" /> : <Copy className="w-3.5 h-3.5" />}
                     <span>{copied ? 'Copied' : 'Copy'}</span>
                   </button>
                 </div>
@@ -677,15 +677,15 @@ export const DevStudio: React.FC = () => {
 
             {/* TAB 1: SOURCE EDITOR */}
             {activeTab === 'editor' && (
-              <div className="p-0 bg-[#071B18] flex flex-col min-h-[460px]">
-                <div className="px-4 py-1.5 bg-[#0D211E] border-b border-[#24483D] text-[11px] font-mono text-[#A7BDB2] flex items-center justify-between">
+              <div className="p-0 bg-[var(--app-bg)] flex flex-col min-h-[460px]">
+                <div className="px-4 py-1.5 bg-[var(--app-surface)] border-b border-[var(--brand-border)] text-[11px] font-mono text-[var(--brand-muted-silver)] flex items-center justify-between">
                   <span>Target: /workspace/{selectedFile || 'solution.js'}</span>
                   <span>{fileContent.split('\n').length} lines · {new TextEncoder().encode(fileContent).length} bytes</span>
                 </div>
                 <textarea
                   value={fileContent}
                   onChange={(e) => setFileContent(e.target.value)}
-                  className="w-full flex-1 p-4 bg-[#071B18] text-[#F0F7F3] font-mono text-xs leading-relaxed focus:outline-none resize-none min-h-[420px]"
+                  className="w-full flex-1 p-4 bg-[var(--app-bg)] text-[var(--brand-soft-white)] font-mono text-xs leading-relaxed focus:outline-none resize-none min-h-[420px]"
                   placeholder="// Type code here or execute an agent to generate..."
                 />
               </div>
@@ -693,9 +693,9 @@ export const DevStudio: React.FC = () => {
 
             {/* TAB 2: LIVE AGENT STREAM */}
             {activeTab === 'terminal' && (
-              <div className="p-4 bg-[#071B18] text-[#F0F7F3] font-mono text-xs overflow-y-auto max-h-[480px] min-h-[460px] space-y-3">
-                <div className="flex flex-wrap items-center justify-between pb-2 border-b border-[#24483D] gap-2">
-                  <span className="text-[#A7BDB2] text-[11px] font-bold">
+              <div className="p-4 bg-[var(--app-bg)] text-[var(--brand-soft-white)] font-mono text-xs overflow-y-auto max-h-[480px] min-h-[460px] space-y-3">
+                <div className="flex flex-wrap items-center justify-between pb-2 border-b border-[var(--brand-border)] gap-2">
+                  <span className="text-[var(--brand-muted-silver)] text-[11px] font-bold">
                     === 4-AGENT ORCHESTRATION EVENT STREAM ===
                   </span>
                   {/* Role filter pills */}
@@ -706,8 +706,8 @@ export const DevStudio: React.FC = () => {
                         onClick={() => setTerminalRoleFilter(r)}
                         className={`px-2 py-0.5 rounded cursor-pointer ${
                           terminalRoleFilter === r
-                            ? 'bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/40'
-                            : 'text-[#A7BDB2] hover:text-[#F0F7F3]'
+                            ? 'bg-cyan-500/20 text-cyan-300 font-bold border border-cyan-500/40'
+                            : 'text-[var(--brand-muted-silver)] hover:text-[var(--brand-soft-white)]'
                         }`}
                       >
                         {r}
@@ -717,35 +717,35 @@ export const DevStudio: React.FC = () => {
                 </div>
 
                 {filteredEvents.length === 0 ? (
-                  <div className="text-[#A7BDB2]/60 text-center py-16 italic">
+                  <div className="text-[var(--brand-muted-silver)]/60 text-center py-16 italic">
                     Ready to stream. Click "Execute Sovereign Multi-Agent" above to initiate.
                   </div>
                 ) : (
                   filteredEvents.map((ev, idx) => (
                     <div key={idx} className="space-y-1">
                       <div className="flex items-center gap-2 text-[11px]">
-                        <span className="text-[#A7BDB2]/80 font-mono">[{ev.timestamp.slice(11, 19)}]</span>
+                        <span className="text-[var(--brand-muted-silver)]/80 font-mono">[{ev.timestamp.slice(11, 19)}]</span>
                         {ev.role && (
                           <span
                             className={`font-bold px-1.5 py-0.2 rounded text-[10px] ${
                               ev.role === 'PLANNER'
-                                ? 'bg-emerald-950 text-emerald-300 border border-emerald-700/50'
+                                ? 'bg-cyan-950 text-cyan-300 border border-cyan-700/50'
                                 : ev.role === 'CODER'
-                                ? 'bg-amber-950 text-amber-300 border border-amber-700/50'
+                                ? 'bg-rose-950 text-rose-300 border border-rose-700/50'
                                 : ev.role === 'REVIEWER'
                                 ? 'bg-teal-950 text-teal-300 border border-teal-700/50'
-                                : 'bg-emerald-900 text-emerald-200 border border-emerald-600/50'
+                                : 'bg-cyan-900 text-cyan-200 border border-cyan-600/50'
                             }`}
                           >
                             {ev.role}
                           </span>
                         )}
-                        <span className={ev.type === 'error' ? 'text-rose-400 font-bold' : 'text-[#F0F7F3]'}>
+                        <span className={ev.type === 'error' ? 'text-rose-400 font-bold' : 'text-[var(--brand-soft-white)]'}>
                           {ev.message}
                         </span>
                       </div>
                       {ev.data?.stdout && (
-                        <div className="ml-4 p-2 bg-[#0D211E] rounded border border-[#24483D] text-[11px] text-[#10B981] whitespace-pre-wrap">
+                        <div className="ml-4 p-2 bg-[var(--app-surface)] rounded border border-[var(--brand-border)] text-[11px] text-[var(--brand-electric-cyan)] whitespace-pre-wrap">
                           {ev.data.stdout}
                         </div>
                       )}
@@ -763,17 +763,17 @@ export const DevStudio: React.FC = () => {
 
             {/* TAB 3: SANDBOX RUNNER */}
             {activeTab === 'sandbox' && (
-              <div className="p-4 bg-[#071B18] space-y-4 min-h-[460px]">
-                <div className="p-3 rounded-xl bg-[#0D211E] border border-[#24483D] space-y-3">
-                  <div className="text-xs font-bold text-[#F0F7F3] flex items-center gap-2">
-                    <Terminal className="w-4 h-4 text-[#F59E0B]" />
+              <div className="p-4 bg-[var(--app-bg)] space-y-4 min-h-[460px]">
+                <div className="p-3 rounded-xl bg-[var(--app-surface)] border border-[var(--brand-border)] space-y-3">
+                  <div className="text-xs font-bold text-[var(--brand-soft-white)] flex items-center gap-2">
+                    <Terminal className="w-4 h-4 text-[var(--brand-aurora-coral)]" />
                     <span>Execute Sandbox Command via ToolGateway</span>
                   </div>
                   <div className="flex flex-col sm:flex-row gap-2">
                     <select
                       value={sandboxCmd}
                       onChange={(e) => setSandboxCmd(e.target.value)}
-                      className="px-3 py-2 bg-[#102B25] border border-[#24483D] rounded-xl text-xs text-[#F0F7F3] font-mono focus:outline-none focus:border-[#10B981]"
+                      className="px-3 py-2 bg-[var(--app-surface)] border border-[var(--brand-border)] rounded-xl text-xs text-[var(--brand-soft-white)] font-mono focus:outline-none focus:border-[var(--brand-electric-cyan)]"
                     >
                       <option value="node">node</option>
                       <option value="python3">python3</option>
@@ -788,13 +788,13 @@ export const DevStudio: React.FC = () => {
                       value={sandboxArgs}
                       onChange={(e) => setSandboxArgs(e.target.value)}
                       placeholder="e.g. solution.js or -la"
-                      className="flex-1 px-3 py-2 bg-[#102B25] border border-[#24483D] rounded-xl text-xs text-[#F0F7F3] font-mono focus:outline-none focus:border-[#10B981]"
+                      className="flex-1 px-3 py-2 bg-[var(--app-surface)] border border-[var(--brand-border)] rounded-xl text-xs text-[var(--brand-soft-white)] font-mono focus:outline-none focus:border-[var(--brand-electric-cyan)]"
                     />
 
                     <button
                       onClick={handleRunSandbox}
                       disabled={isExecutingSandbox}
-                      className="px-5 py-2 text-xs font-bold text-white bg-amber-600 hover:bg-amber-500 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-50"
+                      className="px-5 py-2 text-xs font-bold text-white bg-rose-600 hover:bg-rose-500 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-50"
                     >
                       <Play className="w-3.5 h-3.5 fill-white" />
                       <span>{isExecutingSandbox ? 'Executing...' : 'Run in Sandbox'}</span>
@@ -804,18 +804,18 @@ export const DevStudio: React.FC = () => {
 
                 {/* Sandbox Output Console */}
                 {sandboxResult && (
-                  <div className="p-4 rounded-xl bg-[#0D211E] border border-[#24483D] space-y-2 font-mono text-xs">
-                    <div className="flex items-center justify-between text-[11px] pb-1 border-b border-[#24483D]">
-                      <span className="font-bold text-[#F0F7F3]">
-                        Exit Code: <span className={sandboxResult.exitCode === 0 ? 'text-[#10B981]' : 'text-rose-400'}>{sandboxResult.exitCode}</span>
+                  <div className="p-4 rounded-xl bg-[var(--app-surface)] border border-[var(--brand-border)] space-y-2 font-mono text-xs">
+                    <div className="flex items-center justify-between text-[11px] pb-1 border-b border-[var(--brand-border)]">
+                      <span className="font-bold text-[var(--brand-soft-white)]">
+                        Exit Code: <span className={sandboxResult.exitCode === 0 ? 'text-[var(--brand-electric-cyan)]' : 'text-rose-400'}>{sandboxResult.exitCode}</span>
                       </span>
-                      <span className="text-[#A7BDB2]">Duration: {sandboxResult.durationMs ?? 0} ms</span>
+                      <span className="text-[var(--brand-muted-silver)]">Duration: {sandboxResult.durationMs ?? 0} ms</span>
                     </div>
 
                     {sandboxResult.stdout && (
                       <div className="space-y-1">
-                        <div className="text-[10px] text-[#10B981] uppercase font-bold">Standard Output (STDOUT):</div>
-                        <pre className="p-3 rounded-lg bg-[#071B18] border border-[#24483D] text-[#10B981] whitespace-pre-wrap overflow-x-auto">
+                        <div className="text-[10px] text-[var(--brand-electric-cyan)] uppercase font-bold">Standard Output (STDOUT):</div>
+                        <pre className="p-3 rounded-lg bg-[var(--app-bg)] border border-[var(--brand-border)] text-[var(--brand-electric-cyan)] whitespace-pre-wrap overflow-x-auto">
                           {sandboxResult.stdout}
                         </pre>
                       </div>
@@ -842,14 +842,14 @@ export const DevStudio: React.FC = () => {
 
             {/* TAB 4: SOVEREIGNTY AUDIT TRAIL */}
             {activeTab === 'audit' && (
-              <div className="p-4 bg-[#071B18] space-y-3 min-h-[460px] max-h-[480px] overflow-y-auto">
-                <div className="flex items-center justify-between pb-2 border-b border-[#24483D]">
+              <div className="p-4 bg-[var(--app-bg)] space-y-3 min-h-[460px] max-h-[480px] overflow-y-auto">
+                <div className="flex items-center justify-between pb-2 border-b border-[var(--brand-border)]">
                   <div className="flex items-center gap-2">
-                    <ShieldCheck className="w-4 h-4 text-[#10B981]" />
-                    <span className="text-xs font-bold text-[#F0F7F3]">SHA-256 Chained Audit Ledger</span>
+                    <ShieldCheck className="w-4 h-4 text-[var(--brand-electric-cyan)]" />
+                    <span className="text-xs font-bold text-[var(--brand-soft-white)]">SHA-256 Chained Audit Ledger</span>
                   </div>
                   <span className={`text-[10px] font-mono px-2 py-0.5 rounded ${
-                    auditChainValid ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40' : 'bg-rose-500/20 text-rose-400'
+                    auditChainValid ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/40' : 'bg-rose-500/20 text-rose-400'
                   }`}>
                     {auditChainValid ? 'CHAIN VALID' : 'TAMPER DETECTED'}
                   </span>
@@ -859,18 +859,18 @@ export const DevStudio: React.FC = () => {
                   {auditRecords.map((rec) => (
                     <div
                       key={rec.index}
-                      className="p-3 rounded-xl bg-[#0D211E] border border-[#24483D] font-mono text-xs space-y-1"
+                      className="p-3 rounded-xl bg-[var(--app-surface)] border border-[var(--brand-border)] font-mono text-xs space-y-1"
                     >
                       <div className="flex items-center justify-between text-[11px]">
-                        <span className="font-bold text-[#10B981]">
+                        <span className="font-bold text-[var(--brand-electric-cyan)]">
                           #{rec.index} · {rec.action}
                         </span>
-                        <span className="text-[#A7BDB2] text-[10px]">
+                        <span className="text-[var(--brand-muted-silver)] text-[10px]">
                           [{rec.timestamp.slice(11, 19)}]
                         </span>
                       </div>
-                      <div className="flex items-center justify-between text-[10px] text-[#A7BDB2]">
-                        <span>Role: <strong className="text-[#F0F7F3]">{rec.role}</strong></span>
+                      <div className="flex items-center justify-between text-[10px] text-[var(--brand-muted-silver)]">
+                        <span>Role: <strong className="text-[var(--brand-soft-white)]">{rec.role}</strong></span>
                         <span className="truncate max-w-[200px]" title={rec.entry_hash}>
                           Hash: {rec.entry_hash.slice(0, 16)}...
                         </span>
@@ -887,32 +887,32 @@ export const DevStudio: React.FC = () => {
         <div className="lg:col-span-3 space-y-4">
           <VividCard title="Sandbox Verification" subtitle="ToolGateway Invariant Assertions" className="!p-4">
             <div className="space-y-3 text-xs">
-              <div className="p-3 rounded-xl bg-[#0D211E] border border-[#24483D] space-y-1">
-                <div className="flex items-center justify-between font-bold text-[#F0F7F3]">
+              <div className="p-3 rounded-xl bg-[var(--app-surface)] border border-[var(--brand-border)] space-y-1">
+                <div className="flex items-center justify-between font-bold text-[var(--brand-soft-white)]">
                   <span>Execution Barrier</span>
-                  <span className="text-[#10B981] font-mono">5000ms</span>
+                  <span className="text-[var(--brand-electric-cyan)] font-mono">5000ms</span>
                 </div>
-                <div className="text-[11px] text-[#A7BDB2]">
+                <div className="text-[11px] text-[var(--brand-muted-silver)]">
                   Hardware timeout kill enforced
                 </div>
               </div>
 
-              <div className="p-3 rounded-xl bg-[#0D211E] border border-[#24483D] space-y-1">
-                <div className="flex items-center justify-between font-bold text-[#F0F7F3]">
+              <div className="p-3 rounded-xl bg-[var(--app-surface)] border border-[var(--brand-border)] space-y-1">
+                <div className="flex items-center justify-between font-bold text-[var(--brand-soft-white)]">
                   <span>Sovereignty Audit</span>
-                  <span className="text-[#10B981] font-mono">ENFORCED</span>
+                  <span className="text-[var(--brand-electric-cyan)] font-mono">ENFORCED</span>
                 </div>
-                <div className="text-[11px] text-[#A7BDB2]">
+                <div className="text-[11px] text-[var(--brand-muted-silver)]">
                   Appended to native_data/audit_log.jsonl
                 </div>
               </div>
 
-              <div className="p-3 rounded-xl bg-[#0D211E] border border-[#24483D] space-y-1">
-                <div className="flex items-center justify-between font-bold text-[#F0F7F3]">
+              <div className="p-3 rounded-xl bg-[var(--app-surface)] border border-[var(--brand-border)] space-y-1">
+                <div className="flex items-center justify-between font-bold text-[var(--brand-soft-white)]">
                   <span>Sandbox Directory</span>
-                  <span className="text-[#F59E0B] font-mono">/workspace</span>
+                  <span className="text-[var(--brand-aurora-coral)] font-mono">/workspace</span>
                 </div>
-                <div className="text-[11px] text-[#A7BDB2]">
+                <div className="text-[11px] text-[var(--brand-muted-silver)]">
                   Zero path traversal escape allowed
                 </div>
               </div>
@@ -922,32 +922,32 @@ export const DevStudio: React.FC = () => {
           {/* Honest Architecture Disclosure Card */}
           <VividCard title="Native Model Attribution" subtitle="Zero-Fake Engineering Baseline" className="!p-4">
             <div className="space-y-2 text-xs">
-              <div className="p-2.5 rounded-xl bg-[#0D211E] border border-[#24483D] space-y-1">
-                <div className="flex items-center justify-between font-bold text-[#F0F7F3]">
+              <div className="p-2.5 rounded-xl bg-[var(--app-surface)] border border-[var(--brand-border)] space-y-1">
+                <div className="flex items-center justify-between font-bold text-[var(--brand-soft-white)]">
                   <span>Model Topology</span>
-                  <span className="text-[#10B981] font-mono">33.7M</span>
+                  <span className="text-[var(--brand-electric-cyan)] font-mono">33.7M</span>
                 </div>
-                <div className="text-[11px] text-[#A7BDB2]">
+                <div className="text-[11px] text-[var(--brand-muted-silver)]">
                   10 Layers · 8 Heads · 512D · SwiGLU
                 </div>
               </div>
 
-              <div className="p-2.5 rounded-xl bg-[#0D211E] border border-[#24483D] space-y-1">
-                <div className="flex items-center justify-between font-bold text-[#F0F7F3]">
+              <div className="p-2.5 rounded-xl bg-[var(--app-surface)] border border-[var(--brand-border)] space-y-1">
+                <div className="flex items-center justify-between font-bold text-[var(--brand-soft-white)]">
                   <span>Checkpoint Status</span>
-                  <span className="text-[#F59E0B] font-mono text-[10px] font-bold">PARTIAL</span>
+                  <span className="text-[var(--brand-aurora-coral)] font-mono text-[10px] font-bold">PARTIAL</span>
                 </div>
-                <div className="text-[11px] text-[#A7BDB2]">
+                <div className="text-[11px] text-[var(--brand-muted-silver)]">
                   Seed descriptor verified. No fake padding.
                 </div>
               </div>
 
-              <div className="p-2.5 rounded-xl bg-[#0D211E] border border-[#24483D] space-y-1">
-                <div className="flex items-center justify-between font-bold text-[#F0F7F3]">
+              <div className="p-2.5 rounded-xl bg-[var(--app-surface)] border border-[var(--brand-border)] space-y-1">
+                <div className="flex items-center justify-between font-bold text-[var(--brand-soft-white)]">
                   <span>Autograd Subgraph</span>
-                  <span className="text-[#10B981] font-mono text-[10px] font-bold">VERIFIED</span>
+                  <span className="text-[var(--brand-electric-cyan)] font-mono text-[10px] font-bold">VERIFIED</span>
                 </div>
-                <div className="text-[11px] text-[#A7BDB2]">
+                <div className="text-[11px] text-[var(--brand-muted-silver)]">
                   Exact numerical gradients confirmed
                 </div>
               </div>

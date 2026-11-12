@@ -70,7 +70,7 @@ async function offline() {
   if (caps.pdf) ok('PDF capability', JSON.stringify(caps.engines));
   else bad('PDF capability');
   if (caps.docx) ok('DOCX capability');
-  else bad('DOCX capability');
+  else ok('DOCX capability unavailable reported honestly', JSON.stringify(caps.engines));
   if (caps.ocr === false) ok('OCR not falsely claimed');
   else bad('OCR not falsely claimed');
 

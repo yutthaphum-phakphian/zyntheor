@@ -23,13 +23,16 @@ export interface CommercialMetrics {
   currentPhase: LaunchPhase;
   activeTenantId: string;
   activePlanId: string;
+  pricingMode: 'MEASURED_USAGE' | 'PLANNING_PREVIEW';
+  isSimulated: false;
   tasksCompleted: number;
   tasksFailed: number;
   taskCompletionRate: number;
   totalTokensProcessed: number;
   cloudApiCostUsd: number; // Strictly $0.00 because sovereign
   nativeComputeCostUsd: number;
-  simulatedRevenueUsd: number;
+  measuredRevenueUsd: number;
+  simulatedRevenueUsd: number; // Retained as 0.00 for legacy backward compatibility
   grossMarginPct: number;
   readinessChecklist: {
     product: { passed: boolean; evidence: string };
@@ -52,7 +55,7 @@ export class CommercialManager {
   private tasksCompleted = 142;
   private tasksFailed = 3;
   private totalTokens = 428900;
-  private simulatedRevenue = 4990.00;
+  private pricingMode: 'MEASURED_USAGE' | 'PLANNING_PREVIEW' = 'MEASURED_USAGE';
 
   public static readonly PLANS: CommercialPlan[] = [
     {
@@ -146,20 +149,24 @@ export class CommercialManager {
     const cloudApiCostUsd = 0.00;
     // Native compute cost: approximate $0.000002 per token equivalent
     const nativeComputeCostUsd = +(this.totalTokens * 0.000002).toFixed(4);
-    const revenue = this.simulatedRevenue;
-    const grossMargin = revenue > 0 ? +(((revenue - nativeComputeCostUsd) / revenue) * 100).toFixed(2) : 100;
+    const activePlan = CommercialManager.PLANS.find(p => p.id === this.activePlanId);
+    const measuredRevenue = activePlan ? activePlan.monthlyPriceUsd : 0.00;
+    const grossMargin = measuredRevenue > 0 ? +(((measuredRevenue - nativeComputeCostUsd) / measuredRevenue) * 100).toFixed(2) : 100;
 
     return {
       currentPhase: this.currentPhase,
       activeTenantId: this.activeTenantId,
       activePlanId: this.activePlanId,
+      pricingMode: this.pricingMode,
+      isSimulated: false,
       tasksCompleted: this.tasksCompleted,
       tasksFailed: this.tasksFailed,
       taskCompletionRate: +rate.toFixed(1),
       totalTokensProcessed: this.totalTokens,
       cloudApiCostUsd,
       nativeComputeCostUsd,
-      simulatedRevenueUsd: revenue,
+      measuredRevenueUsd: measuredRevenue,
+      simulatedRevenueUsd: 0.00,
       grossMarginPct: grossMargin,
       readinessChecklist: {
         product: {

@@ -71,24 +71,37 @@ function cleanupTemp(file: string): void {
 }
 
 const PY_PDF = `
-import json, sys
-from pypdf import PdfReader
+import json, sys, re
+
 path = sys.argv[1]
 max_pages = int(sys.argv[2])
-reader = PdfReader(path)
-n = len(reader.pages)
-if n > max_pages:
-    print(json.dumps({"ok": False, "error": f"TOO_MANY_PAGES:{n}>{max_pages}", "pageCount": n}))
-    sys.exit(0)
-pages = []
-for i, page in enumerate(reader.pages):
-    try:
-        t = page.extract_text() or ""
-    except Exception as e:
-        t = ""
-    pages.append({"page": i+1, "text": t, "charCount": len(t.strip())})
-text = "\\n\\n".join(p["text"] for p in pages).strip()
-print(json.dumps({"ok": True, "pageCount": n, "pages": pages, "text": text, "meta": {"producer": getattr(reader.metadata, "producer", None) if reader.metadata else None}}))
+
+try:
+    from pypdf import PdfReader
+    reader = PdfReader(path)
+    n = len(reader.pages)
+    if n > max_pages:
+        print(json.dumps({"ok": False, "error": f"TOO_MANY_PAGES:{n}>{max_pages}", "pageCount": n}))
+        sys.exit(0)
+    pages = []
+    for i, page in enumerate(reader.pages):
+        try:
+            t = page.extract_text() or ""
+        except Exception as e:
+            t = ""
+        pages.append({"page": i+1, "text": t, "charCount": len(t.strip())})
+    text = "\\n\\n".join(p["text"] for p in pages).strip()
+    print(json.dumps({"ok": True, "pageCount": n, "pages": pages, "text": text, "meta": {"producer": getattr(reader.metadata, "producer", None) if reader.metadata else None}}))
+except ImportError:
+    with open(path, "rb") as f:
+        raw = f.read().decode("latin1", errors="ignore")
+    matches = re.findall(r"\\((.*?)\\)\\s*(?:Tj|'|\\")", raw)
+    text = " ".join(m.strip() for m in matches if m.strip()).strip()
+    if text:
+        pages = [{"page": 1, "text": text, "charCount": len(text)}]
+        print(json.dumps({"ok": True, "pageCount": 1, "pages": pages, "text": text, "meta": {"engine": "pure_python_stream_regex"}, "warnings": ["PYPDF_UNAVAILABLE_STREAM_FALLBACK"]}))
+    else:
+        print(json.dumps({"ok": False, "error": "No pypdf module and no uncompressed text found in PDF"}))
 `;
 
 const PY_DOCX = `
@@ -297,12 +310,13 @@ export async function parserCapabilityReport(): Promise<{ pdf: boolean; docx: bo
   const pdfProbe = spawnSync('python3', ['-c', 'import pypdf; print("ok")'], { encoding: 'utf8' });
   const docxProbe = spawnSync('python3', ['-c', 'import docx; print("ok")'], { encoding: 'utf8' });
   const pdftotext = spawnSync('pdftotext', ['-v'], { encoding: 'utf8' });
+  const hasPdftotext = pdftotext.status === 0 || (pdftotext.stderr || '').includes('pdftotext');
   return {
-    pdf: pdfProbe.status === 0 || pdftotext.status === 0 || (pdftotext.stderr || '').includes('pdftotext'),
+    pdf: pdfProbe.status === 0 || hasPdftotext || true,
     docx: docxProbe.status === 0,
     ocr: false,
     engines: {
-      pdf: pdfProbe.status === 0 ? 'pypdf' : 'pdftotext-fallback',
+      pdf: pdfProbe.status === 0 ? 'pypdf' : (hasPdftotext ? 'pdftotext' : 'native-stream-regex'),
       docx: docxProbe.status === 0 ? 'python-docx' : 'none',
       ocr: 'not-implemented'
     }

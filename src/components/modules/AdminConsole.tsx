@@ -91,7 +91,7 @@ export const AdminConsole: React.FC = () => {
       >
         <div className="flex flex-col md:flex-row items-center justify-between gap-4">
           <div>
-            <div className="text-[11px] font-bold text-[#397BFF] uppercase tracking-wider">
+            <div className="text-[11px] font-bold text-[var(--brand-cosmic-violet)] uppercase tracking-wider">
               Empirical Proof Engine
             </div>
             <h2 className="text-xl font-bold text-slate-900 mt-1">
@@ -103,12 +103,12 @@ export const AdminConsole: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-3 p-3 bg-slate-50 border border-slate-200/80 rounded-xl">
-            <ShieldCheck className="w-6 h-6 text-emerald-600 shrink-0" />
+            <ShieldCheck className="w-6 h-6 text-cyan-600 shrink-0" />
             <div>
               <div className="text-xs font-bold text-slate-900">
                 {suiteData ? `${suiteData.passed_tests} / ${suiteData.total_tests} Tests Passed` : '8 Sovereign Proofs Standard'}
               </div>
-              <div className="text-[10px] text-emerald-600 font-mono font-bold">
+              <div className="text-[10px] text-cyan-600 font-mono font-bold">
                 {suiteData?.verified ? '100% MATHEMATICALLY VERIFIED' : 'Ready for Benchmark'}
               </div>
             </div>
@@ -225,12 +225,12 @@ export const AdminConsole: React.FC = () => {
         <div className="h-48 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={healthHistory}>
-              <XAxis dataKey="time" stroke="#A7BDB2" fontSize={10} />
-              <YAxis stroke="#A7BDB2" fontSize={10} />
+              <XAxis dataKey="time" stroke="var(--brand-muted-silver)" fontSize={10} />
+              <YAxis stroke="var(--brand-muted-silver)" fontSize={10} />
               <Tooltip />
-              <Area type="monotone" dataKey="cpu" stroke="#10B981" fill="#10B981" fillOpacity={0.2} name="CPU %" />
-              <Area type="monotone" dataKey="ram" stroke="#F59E0B" fill="#F59E0B" fillOpacity={0.15} name="RSS (×10MB)" />
-              <Area type="monotone" dataKey="vram" stroke="#38BDF8" fill="#38BDF8" fillOpacity={0.15} name="Heap (×10MB)" />
+              <Area type="monotone" dataKey="cpu" stroke="var(--brand-electric-cyan)" fill="var(--brand-electric-cyan)" fillOpacity={0.2} name="CPU %" />
+              <Area type="monotone" dataKey="ram" stroke="var(--brand-aurora-coral)" fill="var(--brand-aurora-coral)" fillOpacity={0.15} name="RSS (×10MB)" />
+              <Area type="monotone" dataKey="vram" stroke="var(--brand-electric-cyan)" fill="var(--brand-electric-cyan)" fillOpacity={0.15} name="Heap (×10MB)" />
             </AreaChart>
           </ResponsiveContainer>
         </div>
@@ -246,11 +246,11 @@ export const AdminConsole: React.FC = () => {
           {sessions.map((s) => (
             <div
               key={s.id}
-              className="flex items-center justify-between p-3 rounded-xl bg-[#0D211E] border border-[#24483D]"
+              className="flex items-center justify-between p-3 rounded-xl bg-[var(--app-surface)] border border-[var(--brand-border)]"
             >
               <div>
-                <span className="text-[#F0F7F3] font-bold">{s.id}</span>{' '}
-                <span className="text-[#A7BDB2]">({s.actor} · {s.ip})</span>
+                <span className="text-[var(--brand-soft-white)] font-bold">{s.id}</span>{' '}
+                <span className="text-[var(--brand-muted-silver)]">({s.actor} · {s.ip})</span>
               </div>
               <button
                 type="button"
@@ -277,15 +277,15 @@ export const AdminConsole: React.FC = () => {
       >
         <div className="max-h-56 overflow-y-auto space-y-1.5 font-mono text-[11px]">
           {auditEntries.length === 0 ? (
-            <div className="text-[#A7BDB2] italic">No audit entries loaded.</div>
+            <div className="text-[var(--brand-muted-silver)] italic">No audit entries loaded.</div>
           ) : (
             auditEntries.map((entry, idx) => (
               <div
                 key={entry.id || idx}
-                className="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-[#071B18] border border-[#24483D]"
+                className="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-[var(--app-bg)] border border-[var(--brand-border)]"
               >
-                <span className="text-[#10B981] font-bold">[{entry.actor || 'SYSTEM'}] {entry.action}</span>
-                <span className="text-[#A7BDB2]">{entry.timestamp ? new Date(entry.timestamp).toLocaleTimeString() : ''}</span>
+                <span className="text-[var(--brand-electric-cyan)] font-bold">[{entry.actor || 'SYSTEM'}] {entry.action}</span>
+                <span className="text-[var(--brand-muted-silver)]">{entry.timestamp ? new Date(entry.timestamp).toLocaleTimeString() : ''}</span>
               </div>
             ))
           )}

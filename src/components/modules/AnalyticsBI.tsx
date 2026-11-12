@@ -70,15 +70,15 @@ export const AnalyticsBI: React.FC<AnalyticsBIProps> = ({ statusData }) => {
               </div>
             </div>
 
-            <div className="p-4 rounded-xl bg-emerald-50/60 border border-emerald-200/60">
-              <div className="flex justify-between items-center text-emerald-950 font-bold mb-2">
+            <div className="p-4 rounded-xl bg-cyan-50/60 border border-cyan-200/60">
+              <div className="flex justify-between items-center text-cyan-950 font-bold mb-2">
                 <span>ZYNTHEOR Q+ Sovereign Local Inference</span>
-                <span className="text-emerald-600 font-mono text-sm">$0.002</span>
+                <span className="text-cyan-600 font-mono text-sm">$0.002</span>
               </div>
-              <div className="w-full bg-emerald-200 h-2 rounded-full overflow-hidden">
-                <div className="bg-emerald-600 h-full w-[4%]" />
+              <div className="w-full bg-cyan-200 h-2 rounded-full overflow-hidden">
+                <div className="bg-cyan-600 h-full w-[4%]" />
               </div>
-              <div className="text-[11px] text-emerald-800 mt-2">
+              <div className="text-[11px] text-cyan-800 mt-2">
                 Zero third-party API bills. Fixed compute cost yields 99.2% profit margin.
               </div>
             </div>
@@ -93,10 +93,10 @@ export const AnalyticsBI: React.FC<AnalyticsBIProps> = ({ statusData }) => {
         >
           <div className="space-y-3 text-xs">
             {[
-              { cat: 'Algorithm & Data Structure Synthesis', pct: 42, color: 'bg-[#00D9FF]' },
-              { cat: 'Cryptographic Signing & Token Validation', pct: 28, color: 'bg-[#397BFF]' },
-              { cat: 'Unit Testing & Automated Assertions', pct: 18, color: 'bg-[#7957FF]' },
-              { cat: 'Autonomous Self-Evolution Loops', pct: 12, color: 'bg-[#F044C8]' }
+              { cat: 'Algorithm & Data Structure Synthesis', pct: 42, color: 'bg-[var(--brand-electric-cyan)]' },
+              { cat: 'Cryptographic Signing & Token Validation', pct: 28, color: 'bg-[var(--brand-cosmic-violet)]' },
+              { cat: 'Unit Testing & Automated Assertions', pct: 18, color: 'bg-[var(--brand-cosmic-violet)]' },
+              { cat: 'Autonomous Self-Evolution Loops', pct: 12, color: 'bg-[var(--brand-cosmic-violet)]' }
             ].map((item, idx) => (
               <div key={idx} className="space-y-1">
                 <div className="flex justify-between text-slate-700 font-medium">

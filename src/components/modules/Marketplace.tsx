@@ -84,7 +84,7 @@ export const Marketplace: React.FC = () => {
       <VividCard gradientAccent="sunset" className="!p-6">
         <div className="flex items-center justify-between">
           <div>
-            <div className="text-[11px] font-bold text-[#FF647C] uppercase tracking-wider">
+            <div className="text-[11px] font-bold text-[var(--brand-coral-bright)] uppercase tracking-wider">
               Sovereign Ecosystem Marketplace
             </div>
             <h2 className="text-xl font-bold text-slate-900 mt-1">
@@ -94,7 +94,7 @@ export const Marketplace: React.FC = () => {
               Pre-tested, mathematically proven algorithmic recipes ready for single-click deployment into /workspace.
             </p>
           </div>
-          <div className="w-12 h-12 rounded-2xl bg-rose-50 text-[#FF647C] flex items-center justify-center shrink-0">
+          <div className="w-12 h-12 rounded-2xl bg-rose-50 text-[var(--brand-coral-bright)] flex items-center justify-center shrink-0">
             <ShoppingBag className="w-6 h-6" />
           </div>
         </div>
@@ -106,10 +106,10 @@ export const Marketplace: React.FC = () => {
           <VividCard key={skill.id} className="!p-6 flex flex-col justify-between">
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#397BFF]">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--brand-cosmic-violet)]">
                   {skill.category}
                 </span>
-                <span className="flex items-center gap-1 text-[11px] text-emerald-600 font-bold">
+                <span className="flex items-center gap-1 text-[11px] text-cyan-600 font-bold">
                   <CheckCircle2 className="w-3.5 h-3.5" /> 100% Sovereign
                 </span>
               </div>
@@ -128,7 +128,7 @@ export const Marketplace: React.FC = () => {
               >
                 {deployedId === skill.id ? (
                   <>
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                    <CheckCircle2 className="w-3.5 h-3.5 text-cyan-400" />
                     <span>Deployed to /workspace</span>
                   </>
                 ) : (

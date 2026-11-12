@@ -143,8 +143,8 @@ export const StreamingTokenDisplay: React.FC<StreamingTokenDisplayProps> = ({
             <span
               className={`w-2 h-2 rounded-full ${
                 isStreaming
-                  ? 'bg-[#00D9FF] animate-ping'
-                  : 'bg-emerald-500'
+                  ? 'bg-[var(--brand-electric-cyan)] animate-ping'
+                  : 'bg-cyan-500'
               }`}
             />
             <span className="font-semibold text-[var(--app-text-primary)]">
@@ -153,8 +153,8 @@ export const StreamingTokenDisplay: React.FC<StreamingTokenDisplayProps> = ({
           </div>
 
           {isStreaming && (
-            <span className="inline-flex items-center gap-1 text-[11px] font-mono text-[#397BFF] font-semibold animate-pulse">
-              <Sparkles className="w-3.5 h-3.5 text-[#00D9FF]" />
+            <span className="inline-flex items-center gap-1 text-[11px] font-mono text-[var(--brand-cosmic-violet)] font-semibold animate-pulse">
+              <Sparkles className="w-3.5 h-3.5 text-[var(--brand-electric-cyan)]" />
               STREAMING TOKENS
             </span>
           )}
@@ -163,18 +163,18 @@ export const StreamingTokenDisplay: React.FC<StreamingTokenDisplayProps> = ({
         {/* Telemetry Counters */}
         <div className="flex items-center gap-3 font-mono text-[11px] text-[var(--app-text-secondary)]">
           <div className="flex items-center gap-1" title="Tokens processed">
-            <Zap className="w-3.5 h-3.5 text-[#FF9B42]" />
+            <Zap className="w-3.5 h-3.5 text-[var(--brand-aurora-coral)]" />
             <span>{formatNumber(tokenCount)} tok</span>
           </div>
 
           <div className="flex items-center gap-1" title="Throughput">
-            <Activity className="w-3.5 h-3.5 text-[#00D9FF]" />
+            <Activity className="w-3.5 h-3.5 text-[var(--brand-electric-cyan)]" />
             <span>{tokensPerSec > 0 ? tokensPerSec.toLocaleString() : '42,500'} t/s</span>
           </div>
 
           {timeToFirstTokenMs !== undefined && timeToFirstTokenMs > 0 && (
             <div className="hidden sm:flex items-center gap-1" title="Latency">
-              <Clock className="w-3.5 h-3.5 text-[#7957FF]" />
+              <Clock className="w-3.5 h-3.5 text-[var(--brand-cosmic-violet)]" />
               <span>{timeToFirstTokenMs}ms TTFT</span>
             </div>
           )}
@@ -184,7 +184,7 @@ export const StreamingTokenDisplay: React.FC<StreamingTokenDisplayProps> = ({
             className="p-1 rounded-md text-[var(--app-text-secondary)] hover:text-[var(--app-text-primary)] hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors ml-1 cursor-pointer"
             title="Copy response"
           >
-            {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+            {copied ? <Check className="w-3.5 h-3.5 text-cyan-600" /> : <Copy className="w-3.5 h-3.5" />}
           </button>
         </div>
       </div>
@@ -194,10 +194,10 @@ export const StreamingTokenDisplay: React.FC<StreamingTokenDisplayProps> = ({
         <div className="border-b border-indigo-100 dark:border-indigo-950/60 bg-indigo-50/30 dark:bg-indigo-950/20">
           <button
             onClick={() => setShowReasoningChain(!showReasoningChain)}
-            className="w-full px-4 py-2.5 flex items-center justify-between text-left text-xs font-semibold text-[#7957FF] hover:bg-indigo-50/60 dark:hover:bg-indigo-950/40 transition-colors cursor-pointer"
+            className="w-full px-4 py-2.5 flex items-center justify-between text-left text-xs font-semibold text-[var(--brand-cosmic-violet)] hover:bg-indigo-50/60 dark:hover:bg-indigo-950/40 transition-colors cursor-pointer"
           >
             <div className="flex items-center gap-2">
-              <div className="w-6 h-6 rounded-lg bg-[#7957FF]/15 text-[#7957FF] flex items-center justify-center font-bold">
+              <div className="w-6 h-6 rounded-lg bg-[var(--brand-cosmic-violet)]/15 text-[var(--brand-cosmic-violet)] flex items-center justify-center font-bold">
                 <Brain className="w-3.5 h-3.5" />
               </div>
               <span className="font-bold">
@@ -208,7 +208,7 @@ export const StreamingTokenDisplay: React.FC<StreamingTokenDisplayProps> = ({
               </span>
             </div>
 
-            <div className="flex items-center gap-1.5 text-[11px] text-[#7957FF]/80">
+            <div className="flex items-center gap-1.5 text-[11px] text-[var(--brand-cosmic-violet)]/80">
               <span>{showReasoningChain ? (lang === 'th' ? 'ย่อสรุป' : 'Collapse') : (lang === 'th' ? 'ดูขั้นตอนคิด' : 'Expand')}</span>
               {showReasoningChain ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
             </div>
@@ -231,7 +231,7 @@ export const StreamingTokenDisplay: React.FC<StreamingTokenDisplayProps> = ({
                         <span className="text-xs font-bold text-[var(--app-text-primary)]">
                           {step.title}
                         </span>
-                        <span className="text-[10px] font-mono font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-1.5 py-0.5 rounded border border-emerald-500/20 shrink-0">
+                        <span className="text-[10px] font-mono font-semibold text-cyan-600 dark:text-cyan-400 bg-cyan-50 dark:bg-cyan-950/40 px-1.5 py-0.5 rounded border border-cyan-500/20 shrink-0">
                           {step.status === 'VERIFIED' ? 'VERIFIED' : 'STREAMING'}
                         </span>
                       </div>
@@ -249,11 +249,11 @@ export const StreamingTokenDisplay: React.FC<StreamingTokenDisplayProps> = ({
 
       {/* Knowledge Grounding Citations */}
       {groundingSources.length > 0 && (
-        <div className="px-4 py-3 bg-[#102B25]/60 border-b border-[#24483D] flex flex-col gap-2">
-          <div className="flex items-center gap-2 text-xs font-bold text-[#10B981]">
-            <Layers className="w-3.5 h-3.5 text-[#F59E0B]" />
+        <div className="px-4 py-3 bg-[var(--app-surface)]/60 border-b border-[var(--brand-border)] flex flex-col gap-2">
+          <div className="flex items-center gap-2 text-xs font-bold text-[var(--brand-electric-cyan)]">
+            <Layers className="w-3.5 h-3.5 text-[var(--brand-aurora-coral)]" />
             <span>{lang === 'th' ? 'แหล่งข้อมูลอ้างอิงจาก Knowledge Workspace (Grounding)' : 'Knowledge Grounded Citations'}</span>
-            <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-[#F59E0B]/20 text-[#FFB454] border border-[#F59E0B]/40">
+            <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-[var(--brand-aurora-coral)]/20 text-[var(--brand-aurora-coral)] border border-[var(--brand-aurora-coral)]/40">
               {groundingSources.length} {lang === 'th' ? 'แหล่งอ้างอิง' : 'Sources'}
             </span>
           </div>
@@ -261,9 +261,9 @@ export const StreamingTokenDisplay: React.FC<StreamingTokenDisplayProps> = ({
             {groundingSources.map((source, sIdx) => (
               <div
                 key={sIdx}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#071B18] border border-[#24483D] text-[11px] text-[#A7BDB2] max-w-full font-mono"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[var(--app-bg)] border border-[var(--brand-border)] text-[11px] text-[var(--brand-muted-silver)] max-w-full font-mono"
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-[#10B981] shrink-0" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[var(--brand-electric-cyan)] shrink-0" />
                 <span className="truncate">{source}</span>
               </div>
             ))}
@@ -284,10 +284,10 @@ export const StreamingTokenDisplay: React.FC<StreamingTokenDisplayProps> = ({
               return (
                 <div
                   key={section.id}
-                  className="rounded-xl overflow-hidden border border-slate-800 bg-[#0A0D1A] text-slate-200 my-2"
+                  className="rounded-xl overflow-hidden border border-slate-800 bg-[var(--brand-code-surface)] text-slate-200 my-2"
                 >
-                  <div className="px-4 py-1.5 bg-[#121629] border-b border-slate-800 flex items-center justify-between text-[11px] font-mono text-slate-400">
-                    <span className="flex items-center gap-1.5 text-[#00D9FF]">
+                  <div className="px-4 py-1.5 bg-[var(--app-surface)] border-b border-slate-800 flex items-center justify-between text-[11px] font-mono text-slate-400">
+                    <span className="flex items-center gap-1.5 text-[var(--brand-electric-cyan)]">
                       <Terminal className="w-3.5 h-3.5" />
                       {section.lang}
                     </span>
@@ -299,7 +299,7 @@ export const StreamingTokenDisplay: React.FC<StreamingTokenDisplayProps> = ({
                       <span>{t('btn.copy')}</span>
                     </button>
                   </div>
-                  <pre className="p-4 overflow-x-auto text-xs font-mono leading-relaxed text-emerald-300">
+                  <pre className="p-4 overflow-x-auto text-xs font-mono leading-relaxed text-cyan-300">
                     <code>{section.code}</code>
                   </pre>
                 </div>
@@ -316,7 +316,7 @@ export const StreamingTokenDisplay: React.FC<StreamingTokenDisplayProps> = ({
         {/* Dynamic Vivid Streaming Cursor */}
         {isStreaming && (
           <span className="inline-flex items-center ml-1">
-            <span className="w-2.5 h-4 rounded-sm bg-gradient-to-r from-[#00D9FF] to-[#397BFF] animate-pulse inline-block shadow-sm shadow-[#00D9FF]" />
+            <span className="w-2.5 h-4 rounded-sm bg-gradient-to-r from-[var(--brand-electric-cyan)] to-[var(--brand-cosmic-violet)] animate-pulse inline-block shadow-sm shadow-[var(--brand-electric-cyan)]" />
           </span>
         )}
       </div>

@@ -69,7 +69,7 @@ export const ExperimentCenter: React.FC = () => {
         }
       >
         <div className="max-w-2xl">
-          <div className="text-[11px] font-bold text-[#7957FF] uppercase tracking-wider">
+          <div className="text-[11px] font-bold text-[var(--brand-cosmic-violet)] uppercase tracking-wider">
             ZYNTHEOR Q+ Autonomic Engine
           </div>
           <h2 className="text-xl md:text-2xl font-black text-slate-900 mt-1">
@@ -84,11 +84,11 @@ export const ExperimentCenter: React.FC = () => {
         {/* 5-Stage Visualizer */}
         <div className="grid grid-cols-1 sm:grid-cols-5 gap-3 mt-6">
           {[
-            { step: '1. LEARN', desc: 'Harvests execution failures & logs', color: 'from-[#00D9FF] to-[#397BFF]' },
-            { step: '2. ANALYZE', desc: 'Identifies cognitive bottlenecks', color: 'from-[#397BFF] to-[#7957FF]' },
-            { step: '3. SELF-DEVELOP', desc: 'Synthesizes code & weight deltas', color: 'from-[#7957FF] to-[#A855F7]' },
-            { step: '4. EVALUATE', desc: 'Executes before vs after benchmarks', color: 'from-[#F044C8] to-[#FF647C]' },
-            { step: '5. IMPROVE', desc: 'Commits verified capability delta', color: 'from-[#A3E635] to-[#00D9FF]' }
+            { step: '1. LEARN', desc: 'Harvests execution failures & logs', color: 'from-[var(--brand-electric-cyan)] to-[var(--brand-cosmic-violet)]' },
+            { step: '2. ANALYZE', desc: 'Identifies cognitive bottlenecks', color: 'from-[var(--brand-cosmic-violet)] to-[var(--brand-cosmic-violet)]' },
+            { step: '3. SELF-DEVELOP', desc: 'Synthesizes code & weight deltas', color: 'from-[var(--brand-cosmic-violet)] to-[var(--brand-cosmic-violet)]' },
+            { step: '4. EVALUATE', desc: 'Executes before vs after benchmarks', color: 'from-[var(--brand-cosmic-violet)] to-[var(--brand-coral-bright)]' },
+            { step: '5. IMPROVE', desc: 'Commits verified capability delta', color: 'from-[#A3E635] to-[var(--brand-electric-cyan)]' }
           ].map((s, idx) => (
             <div key={idx} className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1">
               <div className={`text-xs font-black bg-gradient-to-r ${s.color} bg-clip-text text-transparent`}>
@@ -108,17 +108,17 @@ export const ExperimentCenter: React.FC = () => {
           gradientAccent="energy"
         >
           <div className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between p-4 bg-emerald-50 border border-emerald-200/60 rounded-xl">
+            <div className="flex flex-wrap items-center justify-between p-4 bg-cyan-50 border border-cyan-200/60 rounded-xl">
               <div>
-                <span className="text-xs font-semibold text-emerald-800">Capability Benchmark Delta</span>
-                <div className="text-2xl font-black font-mono text-emerald-600">
+                <span className="text-xs font-semibold text-cyan-800">Capability Benchmark Delta</span>
+                <div className="text-2xl font-black font-mono text-cyan-600">
                   +{currentEvolution.improvement_pct}% Improvement
                 </div>
               </div>
               <div className="text-right">
                 <span className="text-xs text-slate-500">Benchmark Score:</span>
                 <div className="font-mono text-sm font-bold text-slate-700">
-                  {currentEvolution.score_before}% → <span className="text-emerald-600">{currentEvolution.score_after}%</span>
+                  {currentEvolution.score_before}% → <span className="text-cyan-600">{currentEvolution.score_after}%</span>
                 </div>
               </div>
             </div>
@@ -126,11 +126,11 @@ export const ExperimentCenter: React.FC = () => {
             <div className="space-y-2">
               {currentEvolution.stages.map((st, idx) => (
                 <div key={idx} className="p-3 rounded-lg bg-slate-50 border border-slate-200/50 text-xs flex items-start gap-3">
-                  <span className="font-mono font-bold text-[#397BFF] shrink-0">{st.stage}</span>
+                  <span className="font-mono font-bold text-[var(--brand-cosmic-violet)] shrink-0">{st.stage}</span>
                   <div className="flex-1">
                     <div className="text-slate-800">{st.action}</div>
                     {st.findings && <div className="text-slate-500 text-[11px] mt-0.5">{st.findings}</div>}
-                    {st.evidence && <div className="text-emerald-700 font-bold text-[11px] mt-0.5">{st.evidence}</div>}
+                    {st.evidence && <div className="text-cyan-700 font-bold text-[11px] mt-0.5">{st.evidence}</div>}
                   </div>
                 </div>
               ))}

@@ -25,52 +25,52 @@ export const TrainingProgress: React.FC<TrainingProgressProps> = ({
       gradientAccent="emerald"
     >
       <div className="flex justify-end mb-3">
-        <span className="px-2.5 py-1 rounded-md text-[10px] font-bold font-mono bg-[#102B25] text-[#FFB454] border border-[#24483D]">
+        <span className="px-2.5 py-1 rounded-md text-[10px] font-bold font-mono bg-[var(--app-surface)] text-[var(--brand-aurora-coral)] border border-[var(--brand-border)]">
           {isTraining ? 'TRAINING ACTIVE' : trainResult ? `STEP ${step} COMPLETE` : 'IDLE (PARTIAL)'}
         </span>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="p-3.5 rounded-xl bg-[#0D211E] border border-[#24483D]">
-          <div className="flex items-center gap-1.5 text-xs text-[#A7BDB2] mb-1">
-            <TrendingDown className="w-3.5 h-3.5 text-[#10B981]" />
+        <div className="p-3.5 rounded-xl bg-[var(--app-surface)] border border-[var(--brand-border)]">
+          <div className="flex items-center gap-1.5 text-xs text-[var(--brand-muted-silver)] mb-1">
+            <TrendingDown className="w-3.5 h-3.5 text-[var(--brand-electric-cyan)]" />
             Cross-Entropy Loss
           </div>
-          <div className="font-mono text-sm font-bold text-[#F0F7F3]">
+          <div className="font-mono text-sm font-bold text-[var(--brand-soft-white)]">
             {lossBefore !== null && lossAfter !== null
               ? `${Number(lossBefore).toFixed(4)} → ${Number(lossAfter).toFixed(4)}`
               : 'Awaiting training run'}
           </div>
           {reductionPct !== null && (
-            <div className="text-[11px] font-mono text-[#10B981] mt-1">
+            <div className="text-[11px] font-mono text-[var(--brand-electric-cyan)] mt-1">
               -{Number(reductionPct).toFixed(2)}% reduction
             </div>
           )}
         </div>
 
-        <div className="p-3.5 rounded-xl bg-[#0D211E] border border-[#24483D]">
-          <div className="flex items-center gap-1.5 text-xs text-[#A7BDB2] mb-1">
-            <Layers className="w-3.5 h-3.5 text-[#F59E0B]" />
+        <div className="p-3.5 rounded-xl bg-[var(--app-surface)] border border-[var(--brand-border)]">
+          <div className="flex items-center gap-1.5 text-xs text-[var(--brand-muted-silver)] mb-1">
+            <Layers className="w-3.5 h-3.5 text-[var(--brand-aurora-coral)]" />
             Epoch / Shard Status
           </div>
-          <div className="font-mono text-sm font-bold text-[#F0F7F3]">
+          <div className="font-mono text-sm font-bold text-[var(--brand-soft-white)]">
             {isTraining ? `Running ${epochs} epoch(s)...` : `Configured: ${epochs} epoch(s)`}
           </div>
-          <div className="text-[11px] font-mono text-[#A7BDB2] mt-1">
+          <div className="text-[11px] font-mono text-[var(--brand-muted-silver)] mt-1">
             Sharding: 12-Block Layer-Wise (PARTIAL)
           </div>
         </div>
 
-        <div className="p-3.5 rounded-xl bg-[#0D211E] border border-[#24483D]">
-          <div className="flex items-center gap-1.5 text-xs text-[#A7BDB2] mb-1">
-            <Activity className="w-3.5 h-3.5 text-[#10B981]" />
+        <div className="p-3.5 rounded-xl bg-[var(--app-surface)] border border-[var(--brand-border)]">
+          <div className="flex items-center gap-1.5 text-xs text-[var(--brand-muted-silver)] mb-1">
+            <Activity className="w-3.5 h-3.5 text-[var(--brand-electric-cyan)]" />
             Parameter Mutation Delta
           </div>
-          <div className="font-mono text-sm font-bold text-[#F0F7F3]">
+          <div className="font-mono text-sm font-bold text-[var(--brand-soft-white)]">
             {trainResult?.param_mutation_delta !== undefined
               ? Number(trainResult.param_mutation_delta).toExponential(3)
               : '0.000e+0'}
           </div>
-          <div className="text-[11px] font-mono text-[#A7BDB2] mt-1">
+          <div className="text-[11px] font-mono text-[var(--brand-muted-silver)] mt-1">
             Optimizer: NativeAdamW
           </div>
         </div>

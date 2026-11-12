@@ -109,7 +109,7 @@ export const UserSettings: React.FC = () => {
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold text-[#A7BDB2]">
+            <span className="text-xs font-semibold text-[var(--brand-muted-silver)]">
               {lang === 'th' ? 'สิทธิ์การเข้าถึง (RBAC):' : 'Active Role:'}
             </span>
             {(['User', 'Developer', 'Administrator'] as ControlRole[]).map((r) => (
@@ -119,8 +119,8 @@ export const UserSettings: React.FC = () => {
                 onClick={() => setRole(r)}
                 className={`px-3 py-1 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
                   role === r
-                    ? 'bg-[#10B981]/20 text-[#10B981] border-[#10B981]'
-                    : 'bg-[#0D211E] text-[#A7BDB2] border-[#24483D] hover:text-white'
+                    ? 'bg-[var(--brand-electric-cyan)]/20 text-[var(--brand-electric-cyan)] border-[var(--brand-electric-cyan)]'
+                    : 'bg-[var(--app-surface)] text-[var(--brand-muted-silver)] border-[var(--brand-border)] hover:text-white'
                 }`}
               >
                 {r}
@@ -133,9 +133,9 @@ export const UserSettings: React.FC = () => {
             <span
               className="px-2.5 py-1 rounded-md font-bold flex items-center gap-1"
               style={{
-                backgroundColor: 'rgba(16, 185, 129, 0.14)',
+                backgroundColor: 'color-mix(in srgb, var(--brand-electric-cyan) 14%, transparent)',
                 color: 'var(--status-verified)',
-                border: '1px solid rgba(16, 185, 129, 0.4)'
+                border: '1px solid color-mix(in srgb, var(--brand-electric-cyan) 40%, transparent)'
               }}
             >
               <CheckCircle2 className="w-3 h-3" />
@@ -144,9 +144,9 @@ export const UserSettings: React.FC = () => {
             <span
               className="px-2.5 py-1 rounded-md font-bold flex items-center gap-1"
               style={{
-                backgroundColor: 'rgba(244, 63, 94, 0.14)',
+                backgroundColor: 'color-mix(in srgb, var(--brand-aurora-coral) 14%, transparent)',
                 color: 'var(--status-blocked)',
-                border: '1px solid rgba(244, 63, 94, 0.4)'
+                border: '1px solid color-mix(in srgb, var(--brand-aurora-coral) 40%, transparent)'
               }}
             >
               <Lock className="w-3 h-3" />
@@ -176,8 +176,8 @@ export const UserSettings: React.FC = () => {
               onClick={() => setActiveSection(sec.id)}
               className={`w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold border transition-colors cursor-pointer text-left ${
                 activeSection === sec.id
-                  ? 'bg-[#102B25] text-[#10B981] border-[#10B981]/60'
-                  : 'bg-[#0D211E] text-[#A7BDB2] border-[#24483D] hover:text-[#F0F7F3]'
+                  ? 'bg-[var(--app-surface)] text-[var(--brand-electric-cyan)] border-[var(--brand-electric-cyan)]/60'
+                  : 'bg-[var(--app-surface)] text-[var(--brand-muted-silver)] border-[var(--brand-border)] hover:text-[var(--brand-soft-white)]'
               }`}
             >
               {sec.icon}
@@ -202,7 +202,7 @@ export const UserSettings: React.FC = () => {
             <VividCard title="Account & Identity" subtitle="Profile, Session & Tenant Identity" gradientAccent="emerald">
               <div className="space-y-3 text-xs">
                 <div>
-                  <label className="block text-[#A7BDB2] font-bold mb-1">Tenant Identifier</label>
+                  <label className="block text-[var(--brand-muted-silver)] font-bold mb-1">Tenant Identifier</label>
                   <input
                     type="text"
                     value={tenantName}
@@ -210,12 +210,12 @@ export const UserSettings: React.FC = () => {
                       recordConfigChange('tenantName', tenantName, e.target.value);
                       setTenantName(e.target.value);
                     }}
-                    className="w-full px-3.5 py-2 rounded-xl bg-[#071B18] border border-[#24483D] text-[#F0F7F3]"
+                    className="w-full px-3.5 py-2 rounded-xl bg-[var(--app-bg)] border border-[var(--brand-border)] text-[var(--brand-soft-white)]"
                   />
                 </div>
-                <div className="flex items-center justify-between p-3 rounded-xl bg-[#0D211E] border border-[#24483D]">
-                  <span className="text-[#A7BDB2]">Active RBAC Role</span>
-                  <span className="font-mono font-bold text-[#10B981]">{role}</span>
+                <div className="flex items-center justify-between p-3 rounded-xl bg-[var(--app-surface)] border border-[var(--brand-border)]">
+                  <span className="text-[var(--brand-muted-silver)]">Active RBAC Role</span>
+                  <span className="font-mono font-bold text-[var(--brand-electric-cyan)]">{role}</span>
                 </div>
               </div>
             </VividCard>
@@ -224,13 +224,13 @@ export const UserSettings: React.FC = () => {
           {activeSection === 'intelligence' && (
             <VividCard title="Native Intelligence" subtitle="33.7M Sovereign Transformer Policy" gradientAccent="emerald">
               <div className="space-y-2.5 text-xs">
-                <div className="flex justify-between p-3 rounded-xl bg-[#0D211E] border border-[#24483D]">
-                  <span className="text-[#A7BDB2]">Active Native Model</span>
-                  <span className="font-mono font-bold text-[#F0F7F3]">ZYNTHEOR Q+ 33.9M (READ-ONLY)</span>
+                <div className="flex justify-between p-3 rounded-xl bg-[var(--app-surface)] border border-[var(--brand-border)]">
+                  <span className="text-[var(--brand-muted-silver)]">Active Native Model</span>
+                  <span className="font-mono font-bold text-[var(--brand-soft-white)]">ZYNTHEOR Q+ 33.9M (READ-ONLY)</span>
                 </div>
-                <div className="flex justify-between p-3 rounded-xl bg-[#0D211E] border border-[#24483D]">
-                  <span className="text-[#A7BDB2]">Full-Model Training Status</span>
-                  <span className="font-mono font-bold text-amber-400">PARTIAL</span>
+                <div className="flex justify-between p-3 rounded-xl bg-[var(--app-surface)] border border-[var(--brand-border)]">
+                  <span className="text-[var(--brand-muted-silver)]">Full-Model Training Status</span>
+                  <span className="font-mono font-bold text-rose-400">PARTIAL</span>
                 </div>
               </div>
             </VividCard>
@@ -240,14 +240,14 @@ export const UserSettings: React.FC = () => {
             <VividCard title="Data Sovereignty & Memory" subtitle="Retention, Backup & Local Data Deletion" gradientAccent="emerald">
               <div className="space-y-4 text-xs">
                 <div>
-                  <label className="block text-[#A7BDB2] font-bold mb-1">Episodic Memory Retention</label>
+                  <label className="block text-[var(--brand-muted-silver)] font-bold mb-1">Episodic Memory Retention</label>
                   <select
                     value={memoryRetention}
                     onChange={(e) => {
                       recordConfigChange('memoryRetention', memoryRetention, e.target.value);
                       setMemoryRetention(e.target.value);
                     }}
-                    className="w-full px-3.5 py-2 rounded-xl bg-[#071B18] border border-[#24483D] text-[#F0F7F3]"
+                    className="w-full px-3.5 py-2 rounded-xl bg-[var(--app-bg)] border border-[var(--brand-border)] text-[var(--brand-soft-white)]"
                   >
                     <option value="infinite">Infinite (Local Sovereign Disk)</option>
                     <option value="90d">90 Days Rolling</option>
@@ -283,9 +283,9 @@ export const UserSettings: React.FC = () => {
                   return (
                     <div
                       key={perm.key}
-                      className="flex items-center justify-between p-3 rounded-xl bg-[#0D211E] border border-[#24483D]"
+                      className="flex items-center justify-between p-3 rounded-xl bg-[var(--app-surface)] border border-[var(--brand-border)]"
                     >
-                      <span className="text-[#F0F7F3] font-semibold">{perm.label}</span>
+                      <span className="text-[var(--brand-soft-white)] font-semibold">{perm.label}</span>
                       <button
                         type="button"
                         onClick={() => {
@@ -298,7 +298,7 @@ export const UserSettings: React.FC = () => {
                         }}
                         className={`px-3 py-1 rounded-md text-[11px] font-bold border cursor-pointer transition-colors ${
                           enabled
-                            ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                            ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40'
                             : 'bg-rose-500/20 text-rose-300 border-rose-500/40'
                         }`}
                       >
@@ -320,8 +320,8 @@ export const UserSettings: React.FC = () => {
               subtitle="Backend-enforced sovereign configuration (READ-ONLY)"
               gradientAccent="emerald"
             >
-              <div className="p-3 rounded-xl bg-[#0D211E] border border-[#24483D] text-xs text-[#A7BDB2] flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
+              <div className="p-3 rounded-xl bg-[var(--app-surface)] border border-[var(--brand-border)] text-xs text-[var(--brand-muted-silver)] flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
                 <span>
                   {role === 'Administrator'
                     ? 'Administrator view active. Server-side secrets, ToolGateway sandbox barriers, and scheduler policies are enforced in server.ts.'
@@ -338,17 +338,17 @@ export const UserSettings: React.FC = () => {
             gradientAccent="amber"
           >
             {configAudit.length === 0 ? (
-              <div className="text-xs text-[#A7BDB2] italic">No configuration changes recorded in this session.</div>
+              <div className="text-xs text-[var(--brand-muted-silver)] italic">No configuration changes recorded in this session.</div>
             ) : (
               <div className="space-y-1.5 max-h-40 overflow-y-auto font-mono text-[11px]">
                 {configAudit.map((entry) => (
                   <div
                     key={entry.id}
-                    className="flex flex-wrap items-center justify-between gap-2 p-2 rounded-lg bg-[#071B18] border border-[#24483D]"
+                    className="flex flex-wrap items-center justify-between gap-2 p-2 rounded-lg bg-[var(--app-bg)] border border-[var(--brand-border)]"
                   >
-                    <span className="text-[#10B981] font-bold">[{entry.actor}] {entry.setting}</span>
-                    <span className="text-[#A7BDB2]">
-                      {entry.oldValue} → <span className="text-[#FFB454]">{entry.newValue}</span>
+                    <span className="text-[var(--brand-electric-cyan)] font-bold">[{entry.actor}] {entry.setting}</span>
+                    <span className="text-[var(--brand-muted-silver)]">
+                      {entry.oldValue} → <span className="text-[var(--brand-aurora-coral)]">{entry.newValue}</span>
                     </span>
                   </div>
                 ))}

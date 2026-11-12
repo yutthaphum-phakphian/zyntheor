@@ -227,9 +227,12 @@ class NativeNeuralModel:
         duration = time.time() - start_time
         tokens_per_sec = len(output_tokens) / max(duration, 0.001)
 
+        inf_mode = "LEARNED_WEIGHTS_TRAINED" if getattr(self, "learned_weights_loaded", False) else "DETERMINISTIC_SYNTHESIS_FALLBACK"
+
         return {
             "text": output_text,
             "correlation_id": cid,
+            "inference_mode": inf_mode,
             "input_tokens_count": len(input_tokens),
             "output_tokens_count": len(output_tokens),
             "autoregressive_tokens_count": len(auto_tokens),

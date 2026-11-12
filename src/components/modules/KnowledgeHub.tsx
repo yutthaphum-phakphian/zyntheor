@@ -81,6 +81,14 @@ interface DatasetManifest {
   status: 'VERIFIED_READY' | 'NEEDS_REVIEW' | string;
 }
 
+const DocumentSkeleton: React.FC = () => (
+  <div className="p-5 rounded-2xl bg-[var(--app-surface)] border border-[var(--app-card-border)] space-y-4" aria-hidden="true">
+    <div className="flex items-center justify-between"><div className="knowledge-skeleton h-4 w-20 rounded-md" /><div className="knowledge-skeleton h-3 w-12 rounded-md" /></div>
+    <div className="space-y-2"><div className="knowledge-skeleton h-4 w-4/5 rounded-md" /><div className="knowledge-skeleton h-3 w-full rounded-md" /><div className="knowledge-skeleton h-3 w-11/12 rounded-md" /><div className="knowledge-skeleton h-3 w-3/5 rounded-md" /></div>
+    <div className="pt-3 border-t border-[var(--app-card-border)] flex items-center justify-between"><div className="knowledge-skeleton h-3 w-24 rounded-md" /><div className="knowledge-skeleton h-7 w-20 rounded-xl" /></div>
+  </div>
+);
+
 export const KnowledgeHub: React.FC = () => {
   const { lang } = useLanguage();
   const { authHeaders, authReady, isAuthenticated } = useAuth();
@@ -549,7 +557,7 @@ export const KnowledgeHub: React.FC = () => {
             onClick={() => setActiveTab('documents')}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
               activeTab === 'documents'
-                ? 'bg-[#10B981] text-[#071B18] shadow-md shadow-emerald-950/30'
+                ? 'bg-[var(--brand-electric-cyan)] text-[var(--app-bg)] shadow-md shadow-cyan-950/30'
                 : 'text-[var(--app-text-secondary)] hover:text-[var(--app-text-primary)] hover:bg-[var(--app-bg-secondary)]'
             }`}
           >
@@ -564,7 +572,7 @@ export const KnowledgeHub: React.FC = () => {
             }}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
               activeTab === 'retrieval'
-                ? 'bg-[#10B981] text-[#071B18] shadow-md shadow-emerald-950/30'
+                ? 'bg-[var(--brand-electric-cyan)] text-[var(--app-bg)] shadow-md shadow-cyan-950/30'
                 : 'text-[var(--app-text-secondary)] hover:text-[var(--app-text-primary)] hover:bg-[var(--app-bg-secondary)]'
             }`}
           >
@@ -576,7 +584,7 @@ export const KnowledgeHub: React.FC = () => {
             onClick={() => setActiveTab('curation')}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
               activeTab === 'curation'
-                ? 'bg-[#10B981] text-[#071B18] shadow-md shadow-emerald-950/30'
+                ? 'bg-[var(--brand-electric-cyan)] text-[var(--app-bg)] shadow-md shadow-cyan-950/30'
                 : 'text-[var(--app-text-secondary)] hover:text-[var(--app-text-primary)] hover:bg-[var(--app-bg-secondary)]'
             }`}
           >
@@ -588,11 +596,11 @@ export const KnowledgeHub: React.FC = () => {
             onClick={() => setActiveTab('architecture')}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
               activeTab === 'architecture'
-                ? 'bg-[#10B981] text-[#071B18] shadow-md shadow-emerald-950/30'
+                ? 'bg-[var(--brand-electric-cyan)] text-[var(--app-bg)] shadow-md shadow-cyan-950/30'
                 : 'text-[var(--app-text-secondary)] hover:text-[var(--app-text-primary)] hover:bg-[var(--app-bg-secondary)]'
             }`}
           >
-            <ShieldCheck className="w-4 h-4 text-[#F59E0B]" />
+            <ShieldCheck className="w-4 h-4 text-[var(--brand-aurora-coral)]" />
             <span>{lang === 'th' ? 'โครงสร้างแยกความจำ 5 ระดับ' : 'Memory Constitution'}</span>
           </button>
 
@@ -625,7 +633,7 @@ export const KnowledgeHub: React.FC = () => {
             }}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
               activeTab === 'graph'
-                ? 'bg-[#10B981] text-[#071B18] shadow-md shadow-emerald-950/30'
+                ? 'bg-[var(--brand-electric-cyan)] text-[var(--app-bg)] shadow-md shadow-cyan-950/30'
                 : 'text-[var(--app-text-secondary)] hover:text-[var(--app-text-primary)] hover:bg-[var(--app-bg-secondary)]'
             }`}
           >
@@ -637,7 +645,7 @@ export const KnowledgeHub: React.FC = () => {
             onClick={() => { setActiveTab('intelligence'); refreshJobs(); loadParserCaps(); }}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
               activeTab === 'intelligence'
-                ? 'bg-[#10B981] text-[#071B18] shadow-md shadow-emerald-950/30'
+                ? 'bg-[var(--brand-electric-cyan)] text-[var(--app-bg)] shadow-md shadow-cyan-950/30'
                 : 'text-[var(--app-text-secondary)] hover:text-[var(--app-text-primary)] hover:bg-[var(--app-bg-secondary)]'
             }`}
           >
@@ -652,7 +660,7 @@ export const KnowledgeHub: React.FC = () => {
           className="p-2 rounded-xl text-[var(--app-text-secondary)] hover:text-[var(--app-text-primary)] hover:bg-[var(--app-bg-secondary)] transition-colors cursor-pointer"
           title="Refresh Knowledge Store"
         >
-          <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin text-[#10B981]' : ''}`} />
+          <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin text-[var(--brand-electric-cyan)]' : ''}`} />
         </button>
       </div>
 
@@ -672,7 +680,7 @@ export const KnowledgeHub: React.FC = () => {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={lang === 'th' ? 'ค้นหาชื่อหรือเนื้อหาเอกสาร...' : 'Search documents or tags...'}
-                  className="w-full pl-9 pr-3 py-1.5 rounded-xl text-xs bg-[var(--app-input-bg)] border border-[var(--app-card-border)] text-[var(--app-text-primary)] focus:outline-none focus:border-[#10B981]"
+                  className="w-full pl-9 pr-3 py-1.5 rounded-xl text-xs bg-[var(--app-input-bg)] border border-[var(--app-card-border)] text-[var(--app-text-primary)] focus:outline-none focus:border-[var(--brand-electric-cyan)]"
                 />
               </div>
 
@@ -680,7 +688,7 @@ export const KnowledgeHub: React.FC = () => {
               <select
                 value={selectedCollection}
                 onChange={(e) => setSelectedCollection(e.target.value)}
-                className="px-3 py-1.5 rounded-xl text-xs bg-[var(--app-input-bg)] border border-[var(--app-card-border)] text-[var(--app-text-primary)] focus:outline-none focus:border-[#10B981] cursor-pointer"
+                className="px-3 py-1.5 rounded-xl text-xs bg-[var(--app-input-bg)] border border-[var(--app-card-border)] text-[var(--app-text-primary)] focus:outline-none focus:border-[var(--brand-electric-cyan)] cursor-pointer"
               >
                 <option value="all">{lang === 'th' ? 'ทุกหมวดหมู่ (All Collections)' : 'All Collections'}</option>
                 {collections.map((col: string) => (
@@ -691,7 +699,7 @@ export const KnowledgeHub: React.FC = () => {
 
             <button
               onClick={() => setIsNewDocOpen(true)}
-              className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-white vivid-gradient-emerald shadow-md shadow-emerald-950/40 hover:opacity-95 transition-all cursor-pointer"
+              className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-white vivid-gradient-emerald shadow-md shadow-cyan-950/40 hover:opacity-95 transition-all cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>{lang === 'th' ? 'เพิ่มเอกสาร / บันทึกความรู้ใหม่' : 'Create Knowledge Document'}</span>
@@ -717,7 +725,7 @@ export const KnowledgeHub: React.FC = () => {
                       value={newTitle}
                       onChange={(e) => setNewTitle(e.target.value)}
                       placeholder="e.g. ZYNTHEOR Execution Governance"
-                      className="w-full px-3 py-2 rounded-xl text-xs bg-[var(--app-input-bg)] border border-[var(--app-card-border)] text-[var(--app-text-primary)] focus:outline-none focus:border-[#10B981]"
+                      className="w-full px-3 py-2 rounded-xl text-xs bg-[var(--app-input-bg)] border border-[var(--app-card-border)] text-[var(--app-text-primary)] focus:outline-none focus:border-[var(--brand-electric-cyan)]"
                     />
                   </div>
 
@@ -730,7 +738,7 @@ export const KnowledgeHub: React.FC = () => {
                       value={newCollection}
                       onChange={(e) => setNewCollection(e.target.value)}
                       placeholder="e.g. Architecture, Security, Bilingual"
-                      className="w-full px-3 py-2 rounded-xl text-xs bg-[var(--app-input-bg)] border border-[var(--app-card-border)] text-[var(--app-text-primary)] focus:outline-none focus:border-[#10B981]"
+                      className="w-full px-3 py-2 rounded-xl text-xs bg-[var(--app-input-bg)] border border-[var(--app-card-border)] text-[var(--app-text-primary)] focus:outline-none focus:border-[var(--brand-electric-cyan)]"
                     />
                   </div>
                 </div>
@@ -745,7 +753,7 @@ export const KnowledgeHub: React.FC = () => {
                       value={newTags}
                       onChange={(e) => setNewTags(e.target.value)}
                       placeholder="e.g. security, audit, hmac"
-                      className="w-full px-3 py-2 rounded-xl text-xs bg-[var(--app-input-bg)] border border-[var(--app-card-border)] text-[var(--app-text-primary)] focus:outline-none focus:border-[#10B981]"
+                      className="w-full px-3 py-2 rounded-xl text-xs bg-[var(--app-input-bg)] border border-[var(--app-card-border)] text-[var(--app-text-primary)] focus:outline-none focus:border-[var(--brand-electric-cyan)]"
                     />
                   </div>
 
@@ -758,7 +766,7 @@ export const KnowledgeHub: React.FC = () => {
                       value={newProvenance}
                       onChange={(e) => setNewProvenance(e.target.value)}
                       placeholder="e.g. Internal engineering specification"
-                      className="w-full px-3 py-2 rounded-xl text-xs bg-[var(--app-input-bg)] border border-[var(--app-card-border)] text-[var(--app-text-primary)] focus:outline-none focus:border-[#10B981]"
+                      className="w-full px-3 py-2 rounded-xl text-xs bg-[var(--app-input-bg)] border border-[var(--app-card-border)] text-[var(--app-text-primary)] focus:outline-none focus:border-[var(--brand-electric-cyan)]"
                     />
                   </div>
                 </div>
@@ -773,7 +781,7 @@ export const KnowledgeHub: React.FC = () => {
                     value={newContent}
                     onChange={(e) => setNewContent(e.target.value)}
                     placeholder="พิมพ์หรือวางเนื้อหาเอกสารภาษาไทยและอังกฤษที่ต้องการนำเข้าสู่คลังความรู้..."
-                    className="w-full p-3 rounded-xl text-xs font-mono bg-[var(--app-input-bg)] border border-[var(--app-card-border)] text-[var(--app-text-primary)] focus:outline-none focus:border-[#10B981]"
+                    className="w-full p-3 rounded-xl text-xs font-mono bg-[var(--app-input-bg)] border border-[var(--app-card-border)] text-[var(--app-text-primary)] focus:outline-none focus:border-[var(--brand-electric-cyan)]"
                   />
                 </div>
 
@@ -788,7 +796,7 @@ export const KnowledgeHub: React.FC = () => {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="px-5 py-2 rounded-xl text-xs font-bold text-white vivid-gradient-emerald shadow-md shadow-emerald-950/40 hover:opacity-95 transition-all cursor-pointer"
+                    className="px-5 py-2 rounded-xl text-xs font-bold text-white vivid-gradient-emerald shadow-md shadow-cyan-950/40 hover:opacity-95 transition-all cursor-pointer"
                   >
                     {isSubmitting ? (lang === 'th' ? 'กำลังประมวลผล...' : 'Processing...') : (lang === 'th' ? 'บันทึกและทำดัชนี' : 'Save & Index Document')}
                   </button>
@@ -809,7 +817,7 @@ export const KnowledgeHub: React.FC = () => {
                     <>
                       <button
                         onClick={handleUpdateDocument}
-                        className="px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 transition-colors cursor-pointer"
+                        className="px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-cyan-600 hover:bg-cyan-500 transition-colors cursor-pointer"
                       >
                         {lang === 'th' ? 'บันทึกการแก้ไข' : 'Save Changes'}
                       </button>
@@ -829,7 +837,7 @@ export const KnowledgeHub: React.FC = () => {
                         }}
                         className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--app-card-border)] hover:bg-[var(--app-bg-secondary)] transition-colors cursor-pointer text-[var(--app-text-primary)]"
                       >
-                        <Edit3 className="w-3.5 h-3.5 text-[#F59E0B]" />
+                        <Edit3 className="w-3.5 h-3.5 text-[var(--brand-aurora-coral)]" />
                         <span>{lang === 'th' ? 'แก้ไข' : 'Edit'}</span>
                       </button>
                       <button
@@ -848,7 +856,7 @@ export const KnowledgeHub: React.FC = () => {
                   rows={14}
                   value={editContent}
                   onChange={(e) => setEditContent(e.target.value)}
-                  className="w-full p-3 rounded-xl text-xs font-mono bg-[var(--app-input-bg)] border border-[var(--app-card-border)] text-[var(--app-text-primary)] focus:outline-none focus:border-[#10B981]"
+                  className="w-full p-3 rounded-xl text-xs font-mono bg-[var(--app-input-bg)] border border-[var(--app-card-border)] text-[var(--app-text-primary)] focus:outline-none focus:border-[var(--brand-electric-cyan)]"
                 />
               ) : (
                 <div className="space-y-4">
@@ -869,23 +877,25 @@ export const KnowledgeHub: React.FC = () => {
           )}
 
           {/* Documents Grid / Table */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {filteredDocs.map((doc) => (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" aria-busy={isLoading}>
+            {isLoading
+              ? Array.from({ length: 6 }, (_, index) => <DocumentSkeleton key={`doc-skeleton-${index}`} />)
+              : filteredDocs.map((doc) => (
               <div
                 key={doc.id}
-                className="p-5 rounded-2xl bg-[var(--app-surface)] border border-[var(--app-card-border)] flex flex-col justify-between space-y-4 hover:border-[#10B981]/50 transition-all group"
+                className="p-5 rounded-2xl bg-[var(--app-surface)] border border-[var(--app-card-border)] flex flex-col justify-between space-y-4 hover:border-[var(--brand-electric-cyan)]/50 transition-all group"
               >
                 <div>
                   <div className="flex items-start justify-between gap-2 mb-2">
-                    <span className="px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-emerald-500/15 text-[#10B981] border border-emerald-500/30">
+                    <span className="px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-cyan-500/15 text-[var(--brand-electric-cyan)] border border-cyan-500/30">
                       {doc.collection}
                     </span>
-                    <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase bg-amber-500/15 text-[#F59E0B] border border-amber-500/30">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase bg-rose-500/15 text-[var(--brand-aurora-coral)] border border-rose-500/30">
                       {doc.language}
                     </span>
                   </div>
 
-                  <h4 className="font-bold text-sm text-[var(--app-text-primary)] group-hover:text-[#10B981] transition-colors line-clamp-2">
+                  <h4 className="font-bold text-sm text-[var(--app-text-primary)] group-hover:text-[var(--brand-electric-cyan)] transition-colors line-clamp-2">
                     {doc.title}
                   </h4>
 
@@ -897,7 +907,7 @@ export const KnowledgeHub: React.FC = () => {
                 <div className="pt-3 border-t border-[var(--app-card-border)] space-y-3">
                   <div className="flex items-center justify-between text-[11px] text-[var(--app-text-secondary)]">
                     <span className="flex items-center gap-1 font-mono">
-                      <Layers className="w-3.5 h-3.5 text-[#10B981]" />
+                      <Layers className="w-3.5 h-3.5 text-[var(--brand-electric-cyan)]" />
                       {doc.chunksCount} chunks
                     </span>
                     <span className="font-mono text-[10px] truncate max-w-[120px]">
@@ -928,9 +938,9 @@ export const KnowledgeHub: React.FC = () => {
             ))}
           </div>
 
-          {filteredDocs.length === 0 && (
+          {!isLoading && filteredDocs.length === 0 && (
             <div className="p-12 text-center rounded-2xl bg-[var(--app-surface)] border border-[var(--app-card-border)] text-[var(--app-text-secondary)]">
-              <BookOpen className="w-8 h-8 mx-auto mb-2 opacity-40 text-[#10B981]" />
+              <BookOpen className="w-8 h-8 mx-auto mb-2 opacity-40 text-[var(--brand-electric-cyan)]" />
               <div className="text-sm font-semibold text-[var(--app-text-primary)]">
                 {lang === 'th' ? 'ไม่พบเอกสารที่ตรงกับเงื่อนไข' : 'No documents match the current filter'}
               </div>
@@ -960,12 +970,12 @@ export const KnowledgeHub: React.FC = () => {
                   onChange={(e) => setRetrievalQuery(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && handleRunRetrieval()}
                   placeholder={lang === 'th' ? 'พิมพ์คำค้นหา เช่น sovereign transformer, timing attack, tokenizer' : 'Query terms...'}
-                  className="flex-1 px-4 py-2.5 rounded-xl text-xs bg-[var(--app-input-bg)] border border-[var(--app-card-border)] text-[var(--app-text-primary)] focus:outline-none focus:border-[#10B981]"
+                  className="flex-1 px-4 py-2.5 rounded-xl text-xs bg-[var(--app-input-bg)] border border-[var(--app-card-border)] text-[var(--app-text-primary)] focus:outline-none focus:border-[var(--brand-electric-cyan)]"
                 />
                 <button
                   onClick={handleRunRetrieval}
                   disabled={isRetrieving}
-                  className="px-5 py-2.5 rounded-xl text-xs font-bold text-white vivid-gradient-emerald shadow-md shadow-emerald-950/40 hover:opacity-95 transition-all cursor-pointer flex items-center gap-2"
+                  className="px-5 py-2.5 rounded-xl text-xs font-bold text-white vivid-gradient-emerald shadow-md shadow-cyan-950/40 hover:opacity-95 transition-all cursor-pointer flex items-center gap-2"
                 >
                   <Search className="w-4 h-4" />
                   <span>{isRetrieving ? (lang === 'th' ? 'กำลังค้น...' : 'Searching...') : (lang === 'th' ? 'ค้นคืนข้อมูล' : 'Retrieve Chunks')}</span>
@@ -976,16 +986,16 @@ export const KnowledgeHub: React.FC = () => {
               <div className="space-y-4 mt-6 pt-4 border-t border-[var(--app-card-border)]">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <ShieldCheck className="w-4 h-4 text-[#10B981]" />
+                    <ShieldCheck className="w-4 h-4 text-[var(--brand-electric-cyan)]" />
                     <span className="text-xs font-bold text-[var(--app-text-primary)]">
                       {lang === 'th' ? 'แผงตรวจทานการค้นคืนเชิงประจักษ์ (Grounding Inspection Panel)' : 'Grounding Inspection Panel'}
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-emerald-500/10 text-[#10B981] border border-emerald-500/30">
+                    <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-cyan-500/10 text-[var(--brand-electric-cyan)] border border-cyan-500/30">
                       Zero Hallucination Protocol
                     </span>
-                    <span className="font-mono text-[11px] text-[#10B981]">
+                    <span className="font-mono text-[11px] text-[var(--brand-electric-cyan)]">
                       {retrievalResults.length} chunks retrieved
                     </span>
                   </div>
@@ -994,11 +1004,11 @@ export const KnowledgeHub: React.FC = () => {
                 {retrievalResults.map((r, i) => (
                   <div
                     key={r.chunkId || i}
-                    className="p-4 rounded-xl bg-[var(--app-input-bg)] border border-[var(--app-card-border)] space-y-3 hover:border-[#10B981]/50 transition-colors"
+                    className="p-4 rounded-xl bg-[var(--app-input-bg)] border border-[var(--app-card-border)] space-y-3 hover:border-[var(--brand-electric-cyan)]/50 transition-colors"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--app-card-border)] pb-2.5">
                       <div className="flex items-center gap-2">
-                        <span className="w-6 h-6 rounded-md bg-emerald-500/20 text-[#10B981] font-mono text-xs font-bold flex items-center justify-center">
+                        <span className="w-6 h-6 rounded-md bg-cyan-500/20 text-[var(--brand-electric-cyan)] font-mono text-xs font-bold flex items-center justify-center">
                           #{i + 1}
                         </span>
                         <div>
@@ -1012,10 +1022,10 @@ export const KnowledgeHub: React.FC = () => {
                       </div>
 
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-[#10B981] border border-emerald-500/20">
+                        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-500/10 text-[var(--brand-electric-cyan)] border border-cyan-500/20">
                           {r.collection}
                         </span>
-                        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/10 text-[#F59E0B] border border-amber-500/20 font-bold">
+                        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-rose-500/10 text-[var(--brand-aurora-coral)] border border-rose-500/20 font-bold">
                           Score: {r.score}
                         </span>
                       </div>
@@ -1076,7 +1086,7 @@ export const KnowledgeHub: React.FC = () => {
                         }}
                         className={`p-3 rounded-xl border text-xs flex items-center justify-between cursor-pointer transition-all ${
                           isChecked
-                            ? 'bg-emerald-500/10 border-emerald-500/50 text-[var(--app-text-primary)]'
+                            ? 'bg-cyan-500/10 border-cyan-500/50 text-[var(--app-text-primary)]'
                             : 'bg-[var(--app-surface)] border-[var(--app-card-border)] text-[var(--app-text-secondary)] hover:text-[var(--app-text-primary)]'
                         }`}
                       >
@@ -1088,7 +1098,7 @@ export const KnowledgeHub: React.FC = () => {
                           type="checkbox"
                           checked={isChecked}
                           onChange={() => {}}
-                          className="accent-[#10B981] w-4 h-4 rounded cursor-pointer"
+                          className="accent-[var(--brand-electric-cyan)] w-4 h-4 rounded cursor-pointer"
                         />
                       </div>
                     );
@@ -1107,14 +1117,14 @@ export const KnowledgeHub: React.FC = () => {
                     value={datasetName}
                     onChange={(e) => setDatasetName(e.target.value)}
                     placeholder="e.g. Bilingual Sovereign Technical Corpus v1"
-                    className="w-full px-3 py-2 rounded-xl text-xs bg-[var(--app-input-bg)] border border-[var(--app-card-border)] text-[var(--app-text-primary)] focus:outline-none focus:border-[#10B981]"
+                    className="w-full px-3 py-2 rounded-xl text-xs bg-[var(--app-input-bg)] border border-[var(--app-card-border)] text-[var(--app-text-primary)] focus:outline-none focus:border-[var(--brand-electric-cyan)]"
                   />
                 </div>
 
                 <button
                   onClick={handleCurateDataset}
                   disabled={isCurating || selectedDocIds.length === 0}
-                  className="px-6 py-2.5 rounded-xl text-xs font-bold text-white vivid-gradient-emerald shadow-md shadow-emerald-950/40 hover:opacity-95 transition-all cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                  className="px-6 py-2.5 rounded-xl text-xs font-bold text-white vivid-gradient-emerald shadow-md shadow-cyan-950/40 hover:opacity-95 transition-all cursor-pointer disabled:opacity-50 whitespace-nowrap"
                 >
                   {isCurating ? (lang === 'th' ? 'กำลังคัดกรอง...' : 'Curating...') : (lang === 'th' ? 'ประมวลผลและสร้าง Dataset' : 'Curate & Split Dataset')}
                 </button>
@@ -1122,13 +1132,13 @@ export const KnowledgeHub: React.FC = () => {
 
               {/* Success Notification */}
               {curationSuccess && (
-                <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs space-y-2">
-                  <div className="flex items-center gap-2 font-bold text-[#10B981]">
+                <div className="p-4 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-xs space-y-2">
+                  <div className="flex items-center gap-2 font-bold text-[var(--brand-electric-cyan)]">
                     <CheckCircle2 className="w-4 h-4" />
                     <span>{lang === 'th' ? 'สร้างชุดข้อมูลสำเร็จพร้อมบันทึกลงดิสก์' : 'Dataset Curated & Persisted to native_data/datasets/'}</span>
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-[11px] text-[var(--app-text-primary)] pt-1">
-                    <div>Total Samples: <span className="font-bold text-[#10B981]">{curationSuccess.totalSamples}</span></div>
+                    <div>Total Samples: <span className="font-bold text-[var(--brand-electric-cyan)]">{curationSuccess.totalSamples}</span></div>
                     <div>Train Split: <span className="font-bold">{curationSuccess.trainSamples}</span></div>
                     <div>Val Split: <span className="font-bold">{curationSuccess.valSamples}</span></div>
                     <div>Eval Split: <span className="font-bold">{curationSuccess.evalSamples}</span></div>
@@ -1150,19 +1160,19 @@ export const KnowledgeHub: React.FC = () => {
             {/* Quality Gate Status Indicator */}
             <div className="mb-4 p-3 rounded-xl bg-slate-900/60 border border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
               <div className="flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-[#10B981]" />
+                <ShieldCheck className="w-4 h-4 text-[var(--brand-electric-cyan)]" />
                 <span className="font-semibold text-slate-200">
                   Dataset Quality Gate Policy:
                 </span>
                 <span className="text-slate-400">
-                  Synthetic sources quarantined under <span className="text-amber-400 font-mono font-bold">NEEDS_REVIEW</span>; 100% human-verified collections certified as <span className="text-emerald-400 font-mono font-bold">VERIFIED_READY</span>.
+                  Synthetic sources quarantined under <span className="text-rose-400 font-mono font-bold">NEEDS_REVIEW</span>; 100% human-verified collections certified as <span className="text-cyan-400 font-mono font-bold">VERIFIED_READY</span>.
                 </span>
               </div>
               <div className="flex items-center gap-2 font-mono text-[11px]">
-                <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                <span className="px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/30">
                   Entropy Check Active
                 </span>
-                <span className="px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/30">
+                <span className="px-2 py-0.5 rounded bg-rose-500/10 text-rose-400 border border-rose-500/30">
                   Deduplication On
                 </span>
               </div>
@@ -1192,30 +1202,30 @@ export const KnowledgeHub: React.FC = () => {
                         {ds.totalSamples} ({ds.trainSamples}/{ds.valSamples}/{ds.evalSamples})
                       </td>
                       <td className="py-3 text-[var(--app-text-primary)]">
-                        <span className="text-emerald-400 font-bold">{ds.originalCount ?? ds.totalSamples} orig</span>
+                        <span className="text-cyan-400 font-bold">{ds.originalCount ?? ds.totalSamples} orig</span>
                         {ds.syntheticCount && ds.syntheticCount > 0 ? (
-                          <span className="text-amber-400 ml-1.5 font-bold">({ds.syntheticCount} synth)</span>
+                          <span className="text-rose-400 ml-1.5 font-bold">({ds.syntheticCount} synth)</span>
                         ) : null}
                       </td>
                       <td className="py-3 text-[var(--app-text-primary)] font-bold">
                         {ds.qualityScoreAvg !== undefined ? (
-                          <span className={ds.qualityScoreAvg >= 0.8 ? 'text-emerald-400' : 'text-amber-400'}>
+                          <span className={ds.qualityScoreAvg >= 0.8 ? 'text-cyan-400' : 'text-rose-400'}>
                             {(ds.qualityScoreAvg * 100).toFixed(0)}%
                           </span>
                         ) : (
                           <span className="text-slate-400">92%</span>
                         )}
                       </td>
-                      <td className="py-3 text-[#10B981] font-bold">
+                      <td className="py-3 text-[var(--brand-electric-cyan)] font-bold">
                         {ds.totalTokensEstimate?.toLocaleString() || '1,240'} tok
                       </td>
                       <td className="py-3">
                         {ds.status === 'NEEDS_REVIEW' ? (
-                          <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-500/20 text-amber-400 border border-amber-500/40">
+                          <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-rose-500/20 text-rose-400 border border-rose-500/40">
                             NEEDS_REVIEW
                           </span>
                         ) : (
-                          <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
+                          <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-cyan-500/20 text-cyan-400 border border-cyan-500/40">
                             VERIFIED_READY
                           </span>
                         )}
@@ -1224,9 +1234,9 @@ export const KnowledgeHub: React.FC = () => {
                         <button
                           onClick={() => handleTriggerTraining(ds.datasetId)}
                           disabled={isTraining}
-                          className="px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 transition-all cursor-pointer flex items-center gap-1.5 ml-auto"
+                          className="px-3 py-1.5 rounded-lg text-xs font-bold text-white bg-cyan-600 hover:bg-cyan-500 transition-all cursor-pointer flex items-center gap-1.5 ml-auto"
                         >
-                          <Zap className="w-3 h-3 text-[#FFB454]" />
+                          <Zap className="w-3 h-3 text-[var(--brand-aurora-coral)]" />
                           <span>{isTraining ? 'Training...' : 'Train Model'}</span>
                         </button>
                       </td>
@@ -1238,8 +1248,8 @@ export const KnowledgeHub: React.FC = () => {
 
             {/* Live Training Output */}
             {trainOutput && (
-              <div className="mt-6 p-4 rounded-xl bg-[var(--app-input-bg)] border border-[#10B981]/40 space-y-2">
-                <div className="flex items-center gap-2 font-bold text-xs text-[#10B981]">
+              <div className="mt-6 p-4 rounded-xl bg-[var(--app-input-bg)] border border-[var(--brand-electric-cyan)]/40 space-y-2">
+                <div className="flex items-center gap-2 font-bold text-xs text-[var(--brand-electric-cyan)]">
                   <CheckCircle2 className="w-4 h-4" />
                   <span>{lang === 'th' ? 'การฝึกจริงสำเร็จ: พารามิเตอร์เปลี่ยนแปลงและ Loss ลดลงจริง' : 'Real Training Epoch Committed: Parameters Mutated & Loss Reduced'}</span>
                 </div>
@@ -1250,15 +1260,15 @@ export const KnowledgeHub: React.FC = () => {
                   </div>
                   <div className="p-2.5 rounded-lg bg-[var(--app-surface)] border border-[var(--app-card-border)]">
                     <div className="text-[10px] text-[var(--app-text-secondary)] uppercase">Loss After</div>
-                    <div className="text-sm font-bold text-[#10B981]">{trainOutput.loss_after}</div>
+                    <div className="text-sm font-bold text-[var(--brand-electric-cyan)]">{trainOutput.loss_after}</div>
                   </div>
                   <div className="p-2.5 rounded-lg bg-[var(--app-surface)] border border-[var(--app-card-border)]">
                     <div className="text-[10px] text-[var(--app-text-secondary)] uppercase">Loss Delta</div>
-                    <div className="text-sm font-bold text-[#FFB454]">-{trainOutput.loss_reduction_pct}%</div>
+                    <div className="text-sm font-bold text-[var(--brand-aurora-coral)]">-{trainOutput.loss_reduction_pct}%</div>
                   </div>
                   <div className="p-2.5 rounded-lg bg-[var(--app-surface)] border border-[var(--app-card-border)]">
                     <div className="text-[10px] text-[var(--app-text-secondary)] uppercase">Param Delta L2</div>
-                    <div className="text-sm font-bold text-[#10B981]">+{trainOutput.param_mutation_delta}</div>
+                    <div className="text-sm font-bold text-[var(--brand-electric-cyan)]">+{trainOutput.param_mutation_delta}</div>
                   </div>
                 </div>
               </div>
@@ -1280,69 +1290,69 @@ export const KnowledgeHub: React.FC = () => {
             <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
               {/* Level 1 */}
               <div className="p-4 rounded-xl bg-[var(--app-input-bg)] border border-[var(--app-card-border)] space-y-2">
-                <div className="w-7 h-7 rounded-lg bg-emerald-500/20 text-[#10B981] flex items-center justify-center font-bold text-xs">
+                <div className="w-7 h-7 rounded-lg bg-cyan-500/20 text-[var(--brand-electric-cyan)] flex items-center justify-center font-bold text-xs">
                   1
                 </div>
                 <div className="font-bold text-xs text-[var(--app-text-primary)]">Knowledge Workspace</div>
                 <p className="text-[11px] text-[var(--app-text-secondary)] leading-relaxed">
                   คลังเอกสารต้นฉบับ โน้ตความรู้ และไฟล์ Markdown ที่นำเข้าสู่ระบบเพื่อใช้เป็นแหล่งอ้างอิง
                 </p>
-                <div className="text-[10px] font-mono text-[#10B981]">native_data/knowledge/</div>
+                <div className="text-[10px] font-mono text-[var(--brand-electric-cyan)]">native_data/knowledge/</div>
               </div>
 
               {/* Level 2 */}
               <div className="p-4 rounded-xl bg-[var(--app-input-bg)] border border-[var(--app-card-border)] space-y-2">
-                <div className="w-7 h-7 rounded-lg bg-emerald-500/20 text-[#10B981] flex items-center justify-center font-bold text-xs">
+                <div className="w-7 h-7 rounded-lg bg-cyan-500/20 text-[var(--brand-electric-cyan)] flex items-center justify-center font-bold text-xs">
                   2
                 </div>
                 <div className="font-bold text-xs text-[var(--app-text-primary)]">Retrieval Index</div>
                 <p className="text-[11px] text-[var(--app-text-secondary)] leading-relaxed">
                   ดัชนีชิ้นส่วนข้อความ (Inverted Index Chunks) สำหรับค้นคืนหลักฐานมาประกอบการตอบแบบ Real-time
                 </p>
-                <div className="text-[10px] font-mono text-[#10B981]">chunks.json</div>
+                <div className="text-[10px] font-mono text-[var(--brand-electric-cyan)]">chunks.json</div>
               </div>
 
               {/* Level 3 */}
               <div className="p-4 rounded-xl bg-[var(--app-input-bg)] border border-[var(--app-card-border)] space-y-2">
-                <div className="w-7 h-7 rounded-lg bg-amber-500/20 text-[#F59E0B] flex items-center justify-center font-bold text-xs">
+                <div className="w-7 h-7 rounded-lg bg-rose-500/20 text-[var(--brand-aurora-coral)] flex items-center justify-center font-bold text-xs">
                   3
                 </div>
                 <div className="font-bold text-xs text-[var(--app-text-primary)]">Conversational Memory</div>
                 <p className="text-[11px] text-[var(--app-text-secondary)] leading-relaxed">
                   ความจำระหว่างสนทนาข้าม Session และประวัติการโต้ตอบของผู้ใช้ บันทึกแยกเป็น Episodic Store
                 </p>
-                <div className="text-[10px] font-mono text-[#F59E0B]">memory_store.json</div>
+                <div className="text-[10px] font-mono text-[var(--brand-aurora-coral)]">memory_store.json</div>
               </div>
 
               {/* Level 4 */}
               <div className="p-4 rounded-xl bg-[var(--app-input-bg)] border border-[var(--app-card-border)] space-y-2">
-                <div className="w-7 h-7 rounded-lg bg-emerald-500/20 text-[#10B981] flex items-center justify-center font-bold text-xs">
+                <div className="w-7 h-7 rounded-lg bg-cyan-500/20 text-[var(--brand-electric-cyan)] flex items-center justify-center font-bold text-xs">
                   4
                 </div>
                 <div className="font-bold text-xs text-[var(--app-text-primary)]">Curated Dataset</div>
                 <p className="text-[11px] text-[var(--app-text-secondary)] leading-relaxed">
                   ข้อมูลที่ผ่านการตัดข้อมูลซ้ำ แบ่ง Train/Val/Eval และแปลงเป็น Token Sequences สำหรับฝึก
                 </p>
-                <div className="text-[10px] font-mono text-[#10B981]">native_data/datasets/</div>
+                <div className="text-[10px] font-mono text-[var(--brand-electric-cyan)]">native_data/datasets/</div>
               </div>
 
               {/* Level 5 */}
               <div className="p-4 rounded-xl bg-[var(--app-input-bg)] border border-[var(--app-card-border)] space-y-2">
-                <div className="w-7 h-7 rounded-lg bg-amber-500/20 text-[#FFB454] flex items-center justify-center font-bold text-xs">
+                <div className="w-7 h-7 rounded-lg bg-rose-500/20 text-[var(--brand-aurora-coral)] flex items-center justify-center font-bold text-xs">
                   5
                 </div>
                 <div className="font-bold text-xs text-[var(--app-text-primary)]">Model Weights</div>
                 <p className="text-[11px] text-[var(--app-text-secondary)] leading-relaxed">
                   ค่าน้ำหนักที่ผ่านการฝึกจริง 231,168 parameters (การฝึกครบ 33.9M ยังเป็นสถานะ PARTIAL)
                 </p>
-                <div className="text-[10px] font-mono text-[#FFB454]">model_checkpoint.pt</div>
+                <div className="text-[10px] font-mono text-[var(--brand-aurora-coral)]">model_checkpoint.pt</div>
               </div>
             </div>
 
-            <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-[var(--app-text-primary)] flex items-start gap-3">
-              <AlertTriangle className="w-5 h-5 text-[#F59E0B] shrink-0 mt-0.5" />
+            <div className="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-[var(--app-text-primary)] flex items-start gap-3">
+              <AlertTriangle className="w-5 h-5 text-[var(--brand-aurora-coral)] shrink-0 mt-0.5" />
               <div>
-                <span className="font-bold text-[#F59E0B]">คำเตือนมาตรฐาน Zero-Fake: </span>
+                <span className="font-bold text-[var(--brand-aurora-coral)]">คำเตือนมาตรฐาน Zero-Fake: </span>
                 {lang === 'th'
                   ? 'การเพิ่มหรืออัปโหลดเอกสารลงใน Knowledge Workspace เป็นเพียงการจัดเตรียมคลังข้อมูลและสร้าง Search Index เท่านั้น จะไม่มีการเปลี่ยนแปลงค่าน้ำหนักใน Model Checkpoint โดยเด็ดขาด จนกว่าผู้ใช้จะทำการ Curate Dataset และสั่งรัน Native Training Engine ด้วยความยินยอมจริง'
                   : 'Intaking documents into Knowledge Workspace builds reference indexes only. Model weights are never modified until a dataset is curated and an authentic Native Training run is explicitly executed.'}
@@ -1359,7 +1369,7 @@ export const KnowledgeHub: React.FC = () => {
         gradientAccent="emerald"
       >
         <div className="space-y-4 text-xs">
-          <label className="block p-6 rounded-xl border-2 border-dashed border-[#24483D] bg-[#071B18] text-center cursor-pointer hover:border-[#10B981] transition-colors">
+          <label className="block p-6 rounded-xl border-2 border-dashed border-[var(--brand-border)] bg-[var(--app-bg)] text-center cursor-pointer hover:border-[var(--brand-electric-cyan)] transition-colors">
             <input
               type="file"
               multiple
@@ -1385,22 +1395,22 @@ export const KnowledgeHub: React.FC = () => {
                 setBulkFiles(parsed);
               }}
             />
-            <div className="font-bold text-[#F0F7F3]">
+            <div className="font-bold text-[var(--brand-soft-white)]">
               {lang === 'th' ? 'คลิกหรือลากไฟล์มาวางที่นี่เพื่อตรวจสอบและนำเข้า' : 'Click or drop files here for Validation & Provenance'}
             </div>
-            <div className="text-[11px] text-[#A7BDB2] mt-1">
+            <div className="text-[11px] text-[var(--brand-muted-silver)] mt-1">
               Supported: PDF, DOCX, Markdown, TXT, CSV, JSON, HTML, XML, Source Code
             </div>
           </label>
 
           {bulkFiles.length > 0 && (
             <div className="space-y-3">
-              <div className="text-[11px] font-bold text-[#10B981]">
+              <div className="text-[11px] font-bold text-[var(--brand-electric-cyan)]">
                 Validation & Provenance ({bulkFiles.length} file(s) staged)
               </div>
-              <div className="overflow-x-auto rounded-xl border border-[#24483D]">
+              <div className="overflow-x-auto rounded-xl border border-[var(--brand-border)]">
                 <table className="w-full text-left text-[11px] font-mono">
-                  <thead className="bg-[#0D211E] text-[#A7BDB2] border-b border-[#24483D]">
+                  <thead className="bg-[var(--app-surface)] text-[var(--brand-muted-silver)] border-b border-[var(--brand-border)]">
                     <tr>
                       <th className="p-2.5">File</th>
                       <th className="p-2.5">Format / Size</th>
@@ -1409,11 +1419,11 @@ export const KnowledgeHub: React.FC = () => {
                       <th className="p-2.5">Job State</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#24483D] bg-[#071B18]">
+                  <tbody className="divide-y divide-[var(--brand-border)] bg-[var(--app-bg)]">
                     {bulkFiles.map((bf, idx) => (
                       <tr key={idx}>
-                        <td className="p-2.5 text-[#F0F7F3] font-semibold truncate max-w-[180px]">{bf.name}</td>
-                        <td className="p-2.5 text-[#A7BDB2]">{bf.format.toUpperCase()} · {bf.size} B</td>
+                        <td className="p-2.5 text-[var(--brand-soft-white)] font-semibold truncate max-w-[180px]">{bf.name}</td>
+                        <td className="p-2.5 text-[var(--brand-muted-silver)]">{bf.format.toUpperCase()} · {bf.size} B</td>
                         <td className="p-2.5">
                           <input
                             type="number"
@@ -1427,7 +1437,7 @@ export const KnowledgeHub: React.FC = () => {
                                 prev.map((item, i) => (i === idx ? { ...item, reliability: val } : item))
                               );
                             }}
-                            className="w-20 px-2 py-1 rounded bg-[#0D211E] border border-[#24483D] text-[#FFB454]"
+                            className="w-20 px-2 py-1 rounded bg-[var(--app-surface)] border border-[var(--brand-border)] text-[var(--brand-aurora-coral)]"
                           />
                         </td>
                         <td className="p-2.5">
@@ -1440,17 +1450,17 @@ export const KnowledgeHub: React.FC = () => {
                                 prev.map((item, i) => (i === idx ? { ...item, provenance: val } : item))
                               );
                             }}
-                            className="w-full px-2 py-1 rounded bg-[#0D211E] border border-[#24483D] text-[#F0F7F3]"
+                            className="w-full px-2 py-1 rounded bg-[var(--app-surface)] border border-[var(--brand-border)] text-[var(--brand-soft-white)]"
                           />
                         </td>
                         <td className="p-2.5">
                           <span
                             className={`px-2 py-0.5 rounded text-[10px] font-bold ${
                               bf.status === 'INDEXED'
-                                ? 'bg-emerald-500/20 text-emerald-300'
+                                ? 'bg-cyan-500/20 text-cyan-300'
                                 : bf.status === 'FAILED'
                                 ? 'bg-rose-500/20 text-rose-300'
-                                : 'bg-amber-500/20 text-amber-300'
+                                : 'bg-rose-500/20 text-rose-300'
                             }`}
                           >
                             {bf.status}
@@ -1477,25 +1487,25 @@ export const KnowledgeHub: React.FC = () => {
       {/* Mandatory Metadata Verification Modal */}
       {isMetadataModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-[#0D211E] border border-[#24483D] shadow-2xl overflow-hidden">
-            <div className="px-5 py-4 border-b border-[#24483D] bg-[#102B25] flex items-center justify-between">
-              <h3 className="text-sm font-bold text-[#F0F7F3]">Metadata Verification</h3>
-              <span className="text-[10px] font-mono text-[#FFB454]">{bulkFiles.length} file(s)</span>
+          <div className="w-full max-w-lg rounded-2xl bg-[var(--app-surface)] border border-[var(--brand-border)] shadow-2xl overflow-hidden">
+            <div className="px-5 py-4 border-b border-[var(--brand-border)] bg-[var(--app-surface)] flex items-center justify-between">
+              <h3 className="text-sm font-bold text-[var(--brand-soft-white)]">Metadata Verification</h3>
+              <span className="text-[10px] font-mono text-[var(--brand-aurora-coral)]">{bulkFiles.length} file(s)</span>
             </div>
             <div className="p-5 space-y-3 max-h-[60vh] overflow-y-auto text-xs font-mono">
               {bulkFiles.map((bf, i) => (
-                <div key={i} className="p-3 rounded-xl bg-[#071B18] border border-[#24483D] space-y-1">
-                  <div className="text-[#F0F7F3] font-bold">{bf.name}</div>
-                  <div className="text-[#A7BDB2]">Provenance: {bf.provenance}</div>
-                  <div className="text-[#10B981]">Reliability: {(bf.reliability * 100).toFixed(0)}% · Timestamp: {new Date().toISOString()}</div>
+                <div key={i} className="p-3 rounded-xl bg-[var(--app-bg)] border border-[var(--brand-border)] space-y-1">
+                  <div className="text-[var(--brand-soft-white)] font-bold">{bf.name}</div>
+                  <div className="text-[var(--brand-muted-silver)]">Provenance: {bf.provenance}</div>
+                  <div className="text-[var(--brand-electric-cyan)]">Reliability: {(bf.reliability * 100).toFixed(0)}% · Timestamp: {new Date().toISOString()}</div>
                 </div>
               ))}
             </div>
-            <div className="px-5 py-3 border-t border-[#24483D] bg-[#102B25] flex justify-end gap-2">
+            <div className="px-5 py-3 border-t border-[var(--brand-border)] bg-[var(--app-surface)] flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setIsMetadataModalOpen(false)}
-                className="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-[#A7BDB2] cursor-pointer"
+                className="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-[var(--brand-muted-silver)] cursor-pointer"
               >
                 Cancel
               </button>
@@ -1582,7 +1592,7 @@ export const KnowledgeHub: React.FC = () => {
                     setIsRebuilding(false);
                   }
                 }}
-                className="px-3 py-1.5 rounded-lg text-[11px] font-bold border border-[#10B981]/40 text-[#10B981] hover:bg-[#10B981]/10 cursor-pointer flex items-center gap-1.5"
+                className="px-3 py-1.5 rounded-lg text-[11px] font-bold border border-[var(--brand-electric-cyan)]/40 text-[var(--brand-electric-cyan)] hover:bg-[var(--brand-electric-cyan)]/10 cursor-pointer flex items-center gap-1.5"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${isRebuilding ? 'animate-spin' : ''}`} />
                 Rebuild Index
@@ -1593,19 +1603,19 @@ export const KnowledgeHub: React.FC = () => {
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
                 <div className="p-3 rounded-xl bg-[var(--app-surface)] border border-[var(--app-card-border)]">
                   <div className="text-[10px] uppercase tracking-wider opacity-70">Nodes (Documents)</div>
-                  <div className="text-xl font-mono font-bold text-[#10B981]">{graphReport.nodeCount}</div>
+                  <div className="text-xl font-mono font-bold text-[var(--brand-electric-cyan)]">{graphReport.nodeCount}</div>
                 </div>
                 <div className="p-3 rounded-xl bg-[var(--app-surface)] border border-[var(--app-card-border)]">
                   <div className="text-[10px] uppercase tracking-wider opacity-70">Edges (Co-collection)</div>
-                  <div className="text-xl font-mono font-bold text-[#F59E0B]">{graphReport.edgeCount}</div>
+                  <div className="text-xl font-mono font-bold text-[var(--brand-aurora-coral)]">{graphReport.edgeCount}</div>
                 </div>
                 <div className="p-3 rounded-xl bg-[var(--app-surface)] border border-[var(--app-card-border)]">
                   <div className="text-[10px] uppercase tracking-wider opacity-70">Provenance OK</div>
-                  <div className="text-xl font-mono font-bold text-emerald-400">{graphReport.provenanceOk}</div>
+                  <div className="text-xl font-mono font-bold text-cyan-400">{graphReport.provenanceOk}</div>
                 </div>
                 <div className="p-3 rounded-xl bg-[var(--app-surface)] border border-[var(--app-card-border)]">
                   <div className="text-[10px] uppercase tracking-wider opacity-70">Ungrounded</div>
-                  <div className={`text-xl font-mono font-bold ${graphReport.ungrounded > 0 ? 'text-rose-400' : 'text-emerald-400'}`}>
+                  <div className={`text-xl font-mono font-bold ${graphReport.ungrounded > 0 ? 'text-rose-400' : 'text-cyan-400'}`}>
                     {graphReport.ungrounded}
                   </div>
                 </div>
@@ -1646,7 +1656,7 @@ export const KnowledgeHub: React.FC = () => {
                 )}
 
                 {graphReport.ungrounded === 0 && graphReport.nodeCount > 0 && (
-                  <div className="p-3 rounded-xl bg-emerald-950/30 border border-emerald-500/30 text-emerald-200 text-[11px] font-mono flex items-center gap-2">
+                  <div className="p-3 rounded-xl bg-cyan-950/30 border border-cyan-500/30 text-cyan-200 text-[11px] font-mono flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 shrink-0" />
                     All indexed documents carry provenance + contentHash + chunk coverage. Index integrity OK.
                   </div>
@@ -1677,7 +1687,7 @@ export const KnowledgeHub: React.FC = () => {
                 className="flex-1 px-3 py-2 rounded-lg text-xs bg-[var(--app-surface)] border border-[var(--app-card-border)]"
                 placeholder="Query (Thai or English)" />
               <button type="button" disabled={hybridLoading || !isAuthenticated} onClick={runHybridRetrieve}
-                className="px-3 py-2 rounded-lg text-xs font-bold bg-[#10B981] text-[#071B18] disabled:opacity-50 cursor-pointer">
+                className="px-3 py-2 rounded-lg text-xs font-bold bg-[var(--brand-electric-cyan)] text-[var(--app-bg)] disabled:opacity-50 cursor-pointer">
                 {hybridLoading ? 'Searching…' : 'Search'}
               </button>
             </div>
@@ -1711,7 +1721,7 @@ export const KnowledgeHub: React.FC = () => {
               }}
               className="block w-full text-xs"
             />
-            {binaryParsing && <div className="text-xs text-amber-300 font-mono">Parsing binary document…</div>}
+            {binaryParsing && <div className="text-xs text-rose-300 font-mono">Parsing binary document…</div>}
             {binaryError && <div className="text-xs text-rose-300 font-mono">{binaryError}</div>}
             {showBinaryModal && binaryPreview && (
               <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
@@ -1727,7 +1737,7 @@ export const KnowledgeHub: React.FC = () => {
                     <button type="button" onClick={() => { setShowBinaryModal(false); }}
                       className="px-3 py-1.5 rounded-lg text-xs border border-[var(--app-card-border)] cursor-pointer">Cancel</button>
                     <button type="button" disabled={binaryParsing} onClick={confirmBinaryIngest}
-                      className="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#10B981] text-[#071B18] cursor-pointer disabled:opacity-50">
+                      className="px-3 py-1.5 rounded-lg text-xs font-bold bg-[var(--brand-electric-cyan)] text-[var(--app-bg)] cursor-pointer disabled:opacity-50">
                       Confirm Index
                     </button>
                   </div>
@@ -1740,7 +1750,7 @@ export const KnowledgeHub: React.FC = () => {
               className="w-full px-3 py-2 rounded-lg text-xs font-mono bg-[var(--app-surface)] border border-[var(--app-card-border)]" />
             <div className="flex gap-2 flex-wrap">
               <button type="button" disabled={ingestBusy || !isAuthenticated} onClick={runBulkIngest}
-                className="px-3 py-2 rounded-lg text-xs font-bold bg-[#10B981] text-[#071B18] disabled:opacity-50 cursor-pointer">
+                className="px-3 py-2 rounded-lg text-xs font-bold bg-[var(--brand-electric-cyan)] text-[var(--app-bg)] disabled:opacity-50 cursor-pointer">
                 {ingestBusy ? 'Ingesting…' : 'Run Bulk Ingest'}
               </button>
               <button type="button" onClick={refreshJobs}
@@ -1750,7 +1760,7 @@ export const KnowledgeHub: React.FC = () => {
             {ingestJobs.slice(0, 5).map((j) => (
               <div key={j.jobId} className="flex items-center justify-between text-[11px] font-mono p-2 rounded-lg bg-[var(--app-surface)] border border-[var(--app-card-border)]">
                 <span>{j.jobId.slice(0, 20)} {j.status} {j.succeeded}/{j.totalItems}</span>
-                <button type="button" onClick={() => resumeJob(j.jobId)} className="text-[#10B981] cursor-pointer">Resume</button>
+                <button type="button" onClick={() => resumeJob(j.jobId)} className="text-[var(--brand-electric-cyan)] cursor-pointer">Resume</button>
               </div>
             ))}
           </div>
@@ -1780,7 +1790,7 @@ export const KnowledgeHub: React.FC = () => {
             <h3 className="text-sm font-bold">Corpus Analysis / Summary</h3>
             <div className="flex gap-2">
               <button type="button" disabled={analysisBusy} onClick={runAnalysis}
-                className="px-3 py-2 rounded-lg text-xs font-bold bg-[#10B981] text-[#071B18] disabled:opacity-50 cursor-pointer">
+                className="px-3 py-2 rounded-lg text-xs font-bold bg-[var(--brand-electric-cyan)] text-[var(--app-bg)] disabled:opacity-50 cursor-pointer">
                 {analysisBusy ? 'Analyzing…' : 'Run Analysis'}
               </button>
               <button type="button" onClick={runSummary}

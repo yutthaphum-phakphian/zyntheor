@@ -26,7 +26,7 @@ export const ResourceMonitor: React.FC<ResourceMonitorProps> = ({ history = [], 
   const CustomTooltip = ({ active, payload, label }: any) => {
     if (active && payload && payload.length) {
       return (
-        <div className="bg-[#17172B] border border-slate-700/80 p-3 rounded-xl shadow-xl text-xs font-mono space-y-1">
+        <div className="bg-[var(--app-surface)] border border-slate-700/80 p-3 rounded-xl shadow-xl text-xs font-mono space-y-1">
           <div className="text-slate-400 font-bold border-b border-slate-800 pb-1 mb-1">
             Timestamp: {label}
           </div>
@@ -59,9 +59,9 @@ export const ResourceMonitor: React.FC<ResourceMonitorProps> = ({ history = [], 
         <div className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800/80">
           <div className="flex items-center justify-between text-slate-400 text-[11px] font-bold">
             <span className="flex items-center gap-1.5 text-slate-300">
-              <Cpu className="w-3.5 h-3.5 text-emerald-400" /> System Load Avg
+              <Cpu className="w-3.5 h-3.5 text-cyan-400" /> System Load Avg
             </span>
-            <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${loadRatio > 100 ? 'bg-amber-900/40 text-amber-400' : 'bg-emerald-900/40 text-emerald-400'}`}>
+            <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${loadRatio > 100 ? 'bg-rose-900/40 text-rose-400' : 'bg-cyan-900/40 text-cyan-400'}`}>
               {loadRatio > 100 ? 'SATURATED' : 'NOMINAL'}
             </span>
           </div>
@@ -118,9 +118,9 @@ export const ResourceMonitor: React.FC<ResourceMonitorProps> = ({ history = [], 
         <div className="p-3.5 rounded-xl bg-slate-900/60 border border-slate-800/80">
           <div className="flex items-center justify-between text-slate-400 text-[11px] font-bold">
             <span className="flex items-center gap-1.5 text-slate-300">
-              <Zap className="w-3.5 h-3.5 text-amber-400" /> Measured Speed
+              <Zap className="w-3.5 h-3.5 text-rose-400" /> Measured Speed
             </span>
-            <span className="text-[10px] text-emerald-400 font-mono px-1.5 py-0.5 rounded bg-emerald-950/40">
+            <span className="text-[10px] text-cyan-400 font-mono px-1.5 py-0.5 rounded bg-cyan-950/40">
               FIRST-PARTY
             </span>
           </div>
@@ -147,7 +147,7 @@ export const ResourceMonitor: React.FC<ResourceMonitorProps> = ({ history = [], 
       {/* Telemetry Filter Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-800/60">
         <div className="text-xs font-medium text-slate-400 flex items-center gap-2">
-          <Activity className="w-3.5 h-3.5 text-emerald-400" />
+          <Activity className="w-3.5 h-3.5 text-cyan-400" />
           <span>Real OS & Process Runtime Metrics (Zero Simulation)</span>
         </div>
         <div className="flex items-center gap-1 bg-slate-900/80 p-1 rounded-lg text-xs border border-slate-800">
@@ -155,7 +155,7 @@ export const ResourceMonitor: React.FC<ResourceMonitorProps> = ({ history = [], 
             onClick={() => setActiveMetric('all')}
             className={`px-2.5 py-1 rounded-md font-medium transition-all cursor-pointer ${
               activeMetric === 'all'
-                ? 'bg-emerald-600/30 text-emerald-300 border border-emerald-500/40'
+                ? 'bg-cyan-600/30 text-cyan-300 border border-cyan-500/40'
                 : 'text-slate-400 hover:text-white'
             }`}
           >
@@ -165,7 +165,7 @@ export const ResourceMonitor: React.FC<ResourceMonitorProps> = ({ history = [], 
             onClick={() => setActiveMetric('load')}
             className={`px-2.5 py-1 rounded-md font-medium transition-all cursor-pointer ${
               activeMetric === 'load'
-                ? 'bg-emerald-600/30 text-emerald-300 border border-emerald-500/40'
+                ? 'bg-cyan-600/30 text-cyan-300 border border-cyan-500/40'
                 : 'text-slate-400 hover:text-white'
             }`}
           >
@@ -175,7 +175,7 @@ export const ResourceMonitor: React.FC<ResourceMonitorProps> = ({ history = [], 
             onClick={() => setActiveMetric('process_memory')}
             className={`px-2.5 py-1 rounded-md font-medium transition-all cursor-pointer ${
               activeMetric === 'process_memory'
-                ? 'bg-emerald-600/30 text-emerald-300 border border-emerald-500/40'
+                ? 'bg-cyan-600/30 text-cyan-300 border border-cyan-500/40'
                 : 'text-slate-400 hover:text-white'
             }`}
           >
@@ -185,7 +185,7 @@ export const ResourceMonitor: React.FC<ResourceMonitorProps> = ({ history = [], 
             onClick={() => setActiveMetric('system_ram')}
             className={`px-2.5 py-1 rounded-md font-medium transition-all cursor-pointer ${
               activeMetric === 'system_ram'
-                ? 'bg-emerald-600/30 text-emerald-300 border border-emerald-500/40'
+                ? 'bg-cyan-600/30 text-cyan-300 border border-cyan-500/40'
                 : 'text-slate-400 hover:text-white'
             }`}
           >
@@ -206,20 +206,20 @@ export const ResourceMonitor: React.FC<ResourceMonitorProps> = ({ history = [], 
             <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
               <defs>
                 <linearGradient id="colorLoad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#10B981" stopOpacity={0.4} />
-                  <stop offset="95%" stopColor="#10B981" stopOpacity={0.0} />
+                  <stop offset="5%" stopColor="var(--brand-electric-cyan)" stopOpacity={0.4} />
+                  <stop offset="95%" stopColor="var(--brand-electric-cyan)" stopOpacity={0.0} />
                 </linearGradient>
                 <linearGradient id="colorHeap" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="5%" stopColor="#06B6D4" stopOpacity={0.4} />
                   <stop offset="95%" stopColor="#06B6D4" stopOpacity={0.0} />
                 </linearGradient>
                 <linearGradient id="colorRss" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#818CF8" stopOpacity={0.4} />
-                  <stop offset="95%" stopColor="#818CF8" stopOpacity={0.0} />
+                  <stop offset="5%" stopColor="var(--brand-cosmic-violet)" stopOpacity={0.4} />
+                  <stop offset="95%" stopColor="var(--brand-cosmic-violet)" stopOpacity={0.0} />
                 </linearGradient>
                 <linearGradient id="colorRam" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#F59E0B" stopOpacity={0.4} />
-                  <stop offset="95%" stopColor="#F59E0B" stopOpacity={0.0} />
+                  <stop offset="5%" stopColor="var(--brand-aurora-coral)" stopOpacity={0.4} />
+                  <stop offset="95%" stopColor="var(--brand-aurora-coral)" stopOpacity={0.0} />
                 </linearGradient>
               </defs>
 
@@ -248,7 +248,7 @@ export const ResourceMonitor: React.FC<ResourceMonitorProps> = ({ history = [], 
                   type="monotone"
                   dataKey="loadAvg1m"
                   name="Load Avg (1m)"
-                  stroke="#10B981"
+                  stroke="var(--brand-electric-cyan)"
                   strokeWidth={2}
                   fillOpacity={1}
                   fill="url(#colorLoad)"
@@ -272,7 +272,7 @@ export const ResourceMonitor: React.FC<ResourceMonitorProps> = ({ history = [], 
                   type="monotone"
                   dataKey="processRssMb"
                   name="Process RSS (MB)"
-                  stroke="#818CF8"
+                  stroke="var(--brand-cosmic-violet)"
                   strokeWidth={2}
                   fillOpacity={1}
                   fill="url(#colorRss)"
@@ -284,7 +284,7 @@ export const ResourceMonitor: React.FC<ResourceMonitorProps> = ({ history = [], 
                   type="monotone"
                   dataKey="systemRamUsedMb"
                   name="Host RAM Used (MB)"
-                  stroke="#F59E0B"
+                  stroke="var(--brand-aurora-coral)"
                   strokeWidth={2}
                   fillOpacity={1}
                   fill="url(#colorRam)"

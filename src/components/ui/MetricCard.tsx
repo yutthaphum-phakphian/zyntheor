@@ -23,24 +23,24 @@ export const MetricCard: React.FC<MetricCardProps> = ({
   const getIconContainerStyle = () => {
     switch (accentColor) {
       case 'emerald':
-        return 'bg-emerald-500/15 text-[#10B981] border-emerald-500/30';
+        return 'bg-cyan-500/15 text-[var(--brand-electric-cyan)] border-cyan-500/30';
       case 'amber':
-        return 'bg-amber-500/15 text-[#F59E0B] border-amber-500/30';
+        return 'bg-rose-500/15 text-[var(--brand-aurora-coral)] border-rose-500/30';
       case 'cyan':
       case 'blue':
-        return 'bg-emerald-500/15 text-[#10B981] border-emerald-500/30';
+        return 'bg-cyan-500/15 text-[var(--brand-electric-cyan)] border-cyan-500/30';
       case 'purple':
       case 'violet':
-        return 'bg-emerald-500/15 text-[#34D399] border-emerald-500/30';
+        return 'bg-cyan-500/15 text-[var(--brand-electric-cyan)] border-cyan-500/30';
       case 'magenta':
       case 'coral':
-        return 'bg-amber-500/15 text-[#FFB454] border-amber-500/30';
+        return 'bg-rose-500/15 text-[var(--brand-aurora-coral)] border-rose-500/30';
       case 'orange':
-        return 'bg-amber-500/15 text-[#F59E0B] border-amber-500/30';
+        return 'bg-rose-500/15 text-[var(--brand-aurora-coral)] border-rose-500/30';
       case 'lime':
-        return 'bg-emerald-500/15 text-[#10B981] border-emerald-500/30';
+        return 'bg-cyan-500/15 text-[var(--brand-electric-cyan)] border-cyan-500/30';
       default:
-        return 'bg-emerald-500/15 text-[#10B981] border-emerald-500/30';
+        return 'bg-cyan-500/15 text-[var(--brand-electric-cyan)] border-cyan-500/30';
     }
   };
 
@@ -83,7 +83,7 @@ export const MetricCard: React.FC<MetricCardProps> = ({
           {trend && (
             <span
               className={`font-semibold ml-auto shrink-0 ${
-                trend.isPositive ? 'text-emerald-500' : 'text-rose-500'
+                trend.isPositive ? 'text-cyan-500' : 'text-rose-500'
               }`}
             >
               {trend.value}

@@ -29,7 +29,7 @@ export const Header: React.FC<HeaderProps> = ({
   const sessionAgeMin = Math.floor((Date.now() - new Date(session.authenticatedAt).getTime()) / 60000);
   const remainingMin = Math.max(0, 60 - sessionAgeMin);
   const sessionHealthColor =
-    remainingMin > 15 ? 'text-emerald-400' : remainingMin > 0 ? 'text-amber-400' : 'text-rose-400';
+    remainingMin > 15 ? 'text-cyan-400' : remainingMin > 0 ? 'text-rose-400' : 'text-rose-400';
 
   const getModuleTitle = (mod: ModuleId): string => {
     switch (mod) {
@@ -67,6 +67,7 @@ export const Header: React.FC<HeaderProps> = ({
       <div className="flex items-center gap-3">
         <button
           onClick={onToggleMobile}
+          type="button"
           className="lg:hidden p-2 rounded-xl text-[var(--app-text-secondary)] hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
           aria-label="Toggle menu"
         >
@@ -86,7 +87,7 @@ export const Header: React.FC<HeaderProps> = ({
       <div className="flex items-center gap-3">
         {/* Session Health Indicator */}
         <div
-          className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-mono border border-[#24483D] bg-[#0D211E] text-[#A7BDB2]"
+          className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-mono border border-[var(--brand-border)] bg-[var(--app-surface)] text-[var(--brand-muted-silver)]"
           title={`Session (${role}): ${remainingMin}m remaining`}
         >
           <Clock className={`w-3.5 h-3.5 ${sessionHealthColor}`} />
@@ -100,9 +101,9 @@ export const Header: React.FC<HeaderProps> = ({
         <div 
           className="hidden md:flex items-center gap-2 px-3 py-1 rounded-xl text-xs font-semibold"
           style={{
-            backgroundColor: 'rgba(16, 185, 129, 0.12)',
+            backgroundColor: 'color-mix(in srgb, var(--brand-electric-cyan) 12%, transparent)',
             color: 'var(--status-verified)',
-            border: '1px solid rgba(16, 185, 129, 0.3)'
+            border: '1px solid color-mix(in srgb, var(--brand-electric-cyan) 30%, transparent)'
           }}
         >
           <ShieldCheck className="w-4 h-4" />
@@ -127,6 +128,8 @@ export const Header: React.FC<HeaderProps> = ({
         {onOpenShortcuts && (
           <button
             onClick={onOpenShortcuts}
+            type="button"
+            aria-label={lang === 'th' ? 'เปิดแป้นพิมพ์ลัด' : 'Open keyboard shortcuts'}
             title={lang === 'th' ? 'แป้นพิมพ์ลัด (Ctrl+/ หรือ ?)' : 'Keyboard Shortcuts (Ctrl+/ or ?)'}
             className="hidden sm:flex items-center gap-1 px-2.5 py-2 rounded-xl transition-colors cursor-pointer text-[11px] font-mono"
             style={{
@@ -135,14 +138,16 @@ export const Header: React.FC<HeaderProps> = ({
               border: '1px solid var(--app-card-border)'
             }}
           >
-            <Keyboard className="w-4 h-4 text-[#10B981]" />
-            <kbd className="hidden lg:inline-block px-1 py-0.2 text-[9px] bg-black/20 rounded border border-[#24483D]">?</kbd>
+            <Keyboard className="w-4 h-4 text-[var(--brand-electric-cyan)]" />
+            <kbd className="hidden lg:inline-block px-1 py-0.2 text-[9px] bg-black/20 rounded border border-[var(--brand-border)]">?</kbd>
           </button>
         )}
 
         {/* Manual Refresh */}
         <button
           onClick={onRefreshStatus}
+          type="button"
+          aria-label={t('btn.refresh')}
           disabled={isRefreshing}
           title={t('btn.refresh')}
           className="p-2 rounded-xl transition-colors cursor-pointer"
@@ -158,13 +163,15 @@ export const Header: React.FC<HeaderProps> = ({
         {/* Primary Action Button with Shortcut Badge */}
         <button
           onClick={onOpenQuickTask}
+          type="button"
+          aria-label={lang === 'th' ? 'สั่งการประมวลผลด่วน' : 'Run quick task'}
           title={lang === 'th' ? 'สั่งการประมวลผลด่วน (Ctrl+K)' : 'Quick Dispatch Native Intelligence (Ctrl+K)'}
-          className="flex items-center gap-2 px-3.5 sm:px-4 py-2 text-xs font-bold text-white vivid-gradient-brand rounded-xl shadow-md shadow-emerald-950/40 hover:opacity-95 transition-all whitespace-nowrap cursor-pointer border border-emerald-400/20"
+          className="flex items-center gap-2 px-3.5 sm:px-4 py-2 text-xs font-bold text-white vivid-gradient-brand rounded-xl shadow-md shadow-cyan-950/40 hover:opacity-95 transition-all whitespace-nowrap cursor-pointer border border-cyan-400/20"
         >
-          <Terminal className="w-4 h-4 text-[#FFB454]" />
+          <Terminal className="w-4 h-4 text-[var(--brand-aurora-coral)]" />
           <span className="hidden sm:inline">{t('btn.run_agent')}</span>
           <span className="sm:hidden">{t('btn.run')}</span>
-          <kbd className="hidden md:inline-flex items-center px-1.5 py-0.5 text-[9px] font-mono font-normal bg-black/30 border border-emerald-400/30 rounded text-emerald-200">
+          <kbd className="hidden md:inline-flex items-center px-1.5 py-0.5 text-[9px] font-mono font-normal bg-black/30 border border-cyan-400/30 rounded text-cyan-200">
             ⌘K
           </kbd>
         </button>

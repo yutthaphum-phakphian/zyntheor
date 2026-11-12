@@ -76,61 +76,61 @@ export const HardwareMonitor: React.FC<HardwareMonitorProps> = ({
         <span
           className={`px-2.5 py-1 rounded-md text-[10px] font-bold font-mono border ${
             withinBudget
-              ? 'bg-emerald-950/60 text-emerald-400 border-emerald-500/40'
-              : 'bg-amber-950/60 text-amber-400 border-amber-500/40'
+              ? 'bg-cyan-950/60 text-cyan-400 border-cyan-500/40'
+              : 'bg-rose-950/60 text-rose-400 border-rose-500/40'
           }`}
         >
           {withinBudget ? 'BOUNDED OK' : 'NEAR BUDGET'}
         </span>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="p-3.5 rounded-xl bg-[#0D211E] border border-[#24483D] space-y-2">
+        <div className="p-3.5 rounded-xl bg-[var(--app-surface)] border border-[var(--brand-border)] space-y-2">
           <div className="flex items-center justify-between text-xs">
-            <span className="flex items-center gap-1.5 text-[#A7BDB2] font-semibold">
-              <Cpu className="w-3.5 h-3.5 text-[#10B981]" />
+            <span className="flex items-center gap-1.5 text-[var(--brand-muted-silver)] font-semibold">
+              <Cpu className="w-3.5 h-3.5 text-[var(--brand-electric-cyan)]" />
               CPU Load
             </span>
-            <span className="font-mono font-bold text-[#F0F7F3]">{telemetry.cpuPercent}%</span>
+            <span className="font-mono font-bold text-[var(--brand-soft-white)]">{telemetry.cpuPercent}%</span>
           </div>
-          <div className="h-2 rounded-full bg-[#071B18] overflow-hidden">
+          <div className="h-2 rounded-full bg-[var(--app-bg)] overflow-hidden">
             <div
-              className="h-full bg-[#10B981] transition-all duration-300"
+              className="h-full bg-[var(--brand-electric-cyan)] transition-all duration-300"
               style={{ width: `${telemetry.cpuPercent}%` }}
             />
           </div>
         </div>
 
-        <div className="p-3.5 rounded-xl bg-[#0D211E] border border-[#24483D] space-y-2">
+        <div className="p-3.5 rounded-xl bg-[var(--app-surface)] border border-[var(--brand-border)] space-y-2">
           <div className="flex items-center justify-between text-xs">
-            <span className="flex items-center gap-1.5 text-[#A7BDB2] font-semibold">
-              <HardDrive className="w-3.5 h-3.5 text-[#F59E0B]" />
+            <span className="flex items-center gap-1.5 text-[var(--brand-muted-silver)] font-semibold">
+              <HardDrive className="w-3.5 h-3.5 text-[var(--brand-aurora-coral)]" />
               Process RSS / Budget
             </span>
-            <span className="font-mono font-bold text-[#F0F7F3]">
+            <span className="font-mono font-bold text-[var(--brand-soft-white)]">
               {telemetry.processRssMb.toFixed(1)} / {memoryBudgetMb} MB
             </span>
           </div>
-          <div className="h-2 rounded-full bg-[#071B18] overflow-hidden">
+          <div className="h-2 rounded-full bg-[var(--app-bg)] overflow-hidden">
             <div
-              className="h-full bg-[#F59E0B] transition-all duration-300"
+              className="h-full bg-[var(--brand-aurora-coral)] transition-all duration-300"
               style={{ width: `${ramPct}%` }}
             />
           </div>
         </div>
 
-        <div className="p-3.5 rounded-xl bg-[#0D211E] border border-[#24483D] space-y-2">
+        <div className="p-3.5 rounded-xl bg-[var(--app-surface)] border border-[var(--brand-border)] space-y-2">
           <div className="flex items-center justify-between text-xs">
-            <span className="flex items-center gap-1.5 text-[#A7BDB2] font-semibold">
-              <Activity className="w-3.5 h-3.5 text-[#10B981]" />
+            <span className="flex items-center gap-1.5 text-[var(--brand-muted-silver)] font-semibold">
+              <Activity className="w-3.5 h-3.5 text-[var(--brand-electric-cyan)]" />
               Heap / Tensor Buffer
             </span>
-            <span className="font-mono font-bold text-[#F0F7F3]">
+            <span className="font-mono font-bold text-[var(--brand-soft-white)]">
               {telemetry.vramMb.toFixed(1)} MB
             </span>
           </div>
-          <div className="h-2 rounded-full bg-[#071B18] overflow-hidden">
+          <div className="h-2 rounded-full bg-[var(--app-bg)] overflow-hidden">
             <div
-              className="h-full bg-emerald-400 transition-all duration-300"
+              className="h-full bg-cyan-400 transition-all duration-300"
               style={{ width: `${vramPct}%` }}
             />
           </div>

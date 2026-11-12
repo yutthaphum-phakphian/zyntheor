@@ -47,11 +47,11 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
   return (
     <div className="space-y-8">
       {/* Hero Banner with Vivid Gradient & Intelligence Showcase */}
-      <div className="relative rounded-3xl p-6 md:p-8 bg-gradient-to-br from-[#17172B] via-[#1E1E38] to-[#251B45] text-white shadow-xl shadow-indigo-950/20 overflow-hidden border border-slate-700/50">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-br from-[#00D9FF]/20 via-[#7957FF]/20 to-transparent rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none" />
+      <div className="relative rounded-3xl p-6 md:p-8 bg-gradient-to-br from-[var(--app-surface)] via-[var(--app-surface-elevated)] to-[var(--brand-violet-surface)] text-white shadow-xl shadow-indigo-950/20 overflow-hidden border border-slate-700/50">
+        <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-br from-[var(--brand-electric-cyan)]/20 via-[var(--brand-cosmic-violet)]/20 to-transparent rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none" />
         <div className="relative z-10 max-w-3xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-[#00D9FF] backdrop-blur-md border border-white/15 mb-4">
-            <span className="w-2 h-2 rounded-full bg-[#00D9FF] animate-pulse" />
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-[var(--brand-electric-cyan)] backdrop-blur-md border border-white/15 mb-4">
+            <span className="w-2 h-2 rounded-full bg-[var(--brand-electric-cyan)] animate-pulse" />
             ZYNTHEOR Q+ Sovereign Core 33.7M
           </div>
           <h2 className="text-2xl md:text-4xl font-extrabold tracking-tight text-white leading-tight">
@@ -73,12 +73,12 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
               onClick={() => onNavigate('knowledge_hub')}
               className="flex items-center gap-2 px-5 py-2.5 text-xs md:text-sm font-semibold text-white bg-white/10 hover:bg-white/20 rounded-xl border border-white/20 backdrop-blur-md transition-all cursor-pointer"
             >
-              <Database className="w-4 h-4 text-[#7957FF]" />
+              <Database className="w-4 h-4 text-[var(--brand-cosmic-violet)]" />
               {lang === 'th' ? 'คลังความจำ Episodic Memory' : 'Inspect Episodic Memory'}
             </button>
             <button
               onClick={() => onNavigate('governance_security')}
-              className="flex items-center gap-2 px-4 py-2.5 text-xs md:text-sm font-semibold text-[#00D9FF] hover:underline cursor-pointer"
+              className="flex items-center gap-2 px-4 py-2.5 text-xs md:text-sm font-semibold text-[var(--brand-electric-cyan)] hover:underline cursor-pointer"
             >
               {lang === 'th' ? 'ชุดทดสอบภาษา & ความปลอดภัย' : 'Language & Security Suite'}
               <ArrowRight className="w-4 h-4" />
@@ -155,7 +155,7 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
             headerAction={
               <button
                 onClick={() => onNavigate('governance_security')}
-                className="text-xs font-semibold text-[#397BFF] hover:underline flex items-center gap-1 cursor-pointer"
+                className="text-xs font-semibold text-[var(--brand-cosmic-violet)] hover:underline flex items-center gap-1 cursor-pointer"
               >
                 Inspect Verifications <ArrowRight className="w-3.5 h-3.5" />
               </button>
@@ -227,19 +227,19 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
             headerAction={
               <button
                 onClick={() => onNavigate('dev_studio')}
-                className="text-xs font-semibold text-[#7957FF] hover:underline"
+                className="text-xs font-semibold text-[var(--brand-cosmic-violet)] hover:underline"
               >
                 Inspect Files ({sandbox?.fileCount || 0})
               </button>
             }
           >
-            <div className="bg-[#17172B] rounded-xl p-4 text-slate-300 font-mono text-xs overflow-x-auto">
+            <div className="bg-[var(--app-surface)] rounded-xl p-4 text-slate-300 font-mono text-xs overflow-x-auto">
               <div className="flex items-center justify-between text-slate-400 border-b border-slate-700/60 pb-2 mb-3">
                 <span className="flex items-center gap-2">
-                  <FileCode2 className="w-4 h-4 text-[#00D9FF]" />
+                  <FileCode2 className="w-4 h-4 text-[var(--brand-electric-cyan)]" />
                   /workspace/solution.js
                 </span>
-                <span className="text-[11px] text-emerald-400 font-bold">Node.js Sandbox Active</span>
+                <span className="text-[11px] text-cyan-400 font-bold">Node.js Sandbox Active</span>
               </div>
               <div className="text-slate-300 space-y-1">
                 <p className="text-slate-500">// Sovereign multi-agent code synthesized by Native Neural Model (33.7M)</p>
@@ -261,13 +261,13 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
             <div className="space-y-4 text-xs">
               <div className="flex items-center justify-between py-2 border-b" style={{ borderColor: 'var(--app-card-border)' }}>
                 <span style={{ color: 'var(--app-text-secondary)' }}>Launch Phase</span>
-                <span className="font-bold px-2 py-0.5 rounded text-[11px]" style={{ backgroundColor: 'rgba(57, 123, 255, 0.15)', color: 'var(--app-accent)' }}>
+                <span className="font-bold px-2 py-0.5 rounded text-[11px]" style={{ backgroundColor: 'color-mix(in srgb, var(--brand-cosmic-violet) 15%, transparent)', color: 'var(--app-accent)' }}>
                   {commercial?.currentPhase}
                 </span>
               </div>
               <div className="flex items-center justify-between py-2 border-b" style={{ borderColor: 'var(--app-card-border)' }}>
                 <span style={{ color: 'var(--app-text-secondary)' }}>Gross Margin</span>
-                <span className="font-bold text-emerald-500 font-mono text-sm">
+                <span className="font-bold text-cyan-500 font-mono text-sm">
                   {commercial?.grossMarginPct}%
                 </span>
               </div>
@@ -285,7 +285,7 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
               </div>
               <div className="flex items-center justify-between py-2">
                 <span style={{ color: 'var(--app-text-secondary)' }}>Cloud AI Dependency</span>
-                <span className="font-bold text-emerald-500">0.00% (Strict)</span>
+                <span className="font-bold text-cyan-500">0.00% (Strict)</span>
               </div>
 
               <button
@@ -308,7 +308,7 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
               >
                 <div className="flex items-center justify-between font-semibold" style={{ color: 'var(--app-text-primary)' }}>
                   <span>Checkpoint Seal</span>
-                  <span className="text-emerald-500 font-mono text-[11px] font-bold">VALID</span>
+                  <span className="text-cyan-500 font-mono text-[11px] font-bold">VALID</span>
                 </div>
                 <p className="mt-1 text-[11px] font-mono truncate" style={{ color: 'var(--app-text-secondary)' }}>
                   SHA-256: {model?.checkpointHash || '7f88088ef2b13344...'}
@@ -324,7 +324,7 @@ export const CommandCenter: React.FC<CommandCenterProps> = ({
               >
                 <div className="flex items-center justify-between font-semibold" style={{ color: 'var(--app-text-primary)' }}>
                   <span>Audit Chain Head</span>
-                  <span className="text-emerald-500 font-mono text-[11px] font-bold">VERIFIED</span>
+                  <span className="text-cyan-500 font-mono text-[11px] font-bold">VERIFIED</span>
                 </div>
                 <p className="mt-1 text-[11px] font-mono truncate" style={{ color: 'var(--app-text-secondary)' }}>
                   Head: {audit?.headHash || '00000000...'}

@@ -43,14 +43,14 @@ export const MemoryShardMap: React.FC<MemoryShardMapProps> = ({
       gradientAccent="emerald"
     >
       <div className="flex justify-end mb-3">
-        <span className="px-2.5 py-1 rounded-md text-[10px] font-bold font-mono bg-amber-950/60 text-amber-400 border border-amber-500/40">
+        <span className="px-2.5 py-1 rounded-md text-[10px] font-bold font-mono bg-rose-950/60 text-rose-400 border border-rose-500/40">
           STATUS: PARTIAL
         </span>
       </div>
 
       {/* 10-Layer Neural Coverage Grid */}
       <div className="mb-4">
-        <div className="text-[11px] font-bold text-[#A7BDB2] mb-2">
+        <div className="text-[11px] font-bold text-[var(--brand-muted-silver)] mb-2">
           Neural Coverage (10 Transformer Layers · Trained vs. Untrained)
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 gap-2">
@@ -59,16 +59,16 @@ export const MemoryShardMap: React.FC<MemoryShardMapProps> = ({
             return (
               <div
                 key={idx}
-                className="p-2 rounded-lg bg-[#071B18] border border-[#24483D] text-center space-y-1.5"
+                className="p-2 rounded-lg bg-[var(--app-bg)] border border-[var(--brand-border)] text-center space-y-1.5"
               >
-                <div className="text-[10px] font-mono font-bold text-[#F0F7F3]">L{idx}</div>
-                <div className="h-1.5 rounded-full bg-[#102B25] overflow-hidden">
+                <div className="text-[10px] font-mono font-bold text-[var(--brand-soft-white)]">L{idx}</div>
+                <div className="h-1.5 rounded-full bg-[var(--app-surface)] overflow-hidden">
                   <div
-                    className={`h-full ${pct > 0 ? 'bg-[#10B981]' : 'bg-zinc-700'}`}
+                    className={`h-full ${pct > 0 ? 'bg-[var(--brand-electric-cyan)]' : 'bg-zinc-700'}`}
                     style={{ width: `${Math.max(4, pct)}%` }}
                   />
                 </div>
-                <div className="text-[10px] font-mono text-[#A7BDB2]">{pct}%</div>
+                <div className="text-[10px] font-mono text-[var(--brand-muted-silver)]">{pct}%</div>
               </div>
             );
           })}
@@ -82,20 +82,20 @@ export const MemoryShardMap: React.FC<MemoryShardMapProps> = ({
               key={block.id}
               className={`p-3 rounded-xl border text-xs transition-colors ${
                 active
-                  ? 'bg-[#102B25] border-[#10B981]/60 text-[#F0F7F3]'
-                  : 'bg-[#071B18] border-[#24483D] text-[#A7BDB2]'
+                  ? 'bg-[var(--app-surface)] border-[var(--brand-electric-cyan)]/60 text-[var(--brand-soft-white)]'
+                  : 'bg-[var(--app-bg)] border-[var(--brand-border)] text-[var(--brand-muted-silver)]'
               }`}
             >
               <div className="flex items-center justify-between mb-1">
-                <Database className={`w-3.5 h-3.5 ${active ? 'text-[#10B981]' : 'text-[#A7BDB2]/60'}`} />
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#0D211E] border border-[#24483D]">
+                <Database className={`w-3.5 h-3.5 ${active ? 'text-[var(--brand-electric-cyan)]' : 'text-[var(--brand-muted-silver)]/60'}`} />
+                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[var(--app-surface)] border border-[var(--brand-border)]">
                   {active ? 'RAM' : 'SHARD'}
                 </span>
               </div>
               <div className="font-semibold text-[11px] truncate" title={block.label}>
                 {block.label}
               </div>
-              <div className="text-[10px] font-mono text-[#A7BDB2] mt-0.5">
+              <div className="text-[10px] font-mono text-[var(--brand-muted-silver)] mt-0.5">
                 {(block.params / 1e6).toFixed(2)}M params {hasTrainedStep && block.trained ? '· ✓' : ''}
               </div>
             </div>

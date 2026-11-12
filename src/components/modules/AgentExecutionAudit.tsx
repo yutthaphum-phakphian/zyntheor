@@ -91,14 +91,14 @@ export const AgentExecutionAudit: React.FC = () => {
     >
       <div className="space-y-4">
         <div className="flex items-center justify-between gap-3">
-          <div className="text-xs text-[#A7BDB2]">
-            Showing <span className="font-mono font-bold text-[#F0F7F3]">{records.length}</span> agent execution records from persistent AuditLedger
+          <div className="text-xs text-[var(--brand-muted-silver)]">
+            Showing <span className="font-mono font-bold text-[var(--brand-soft-white)]">{records.length}</span> agent execution records from persistent AuditLedger
           </div>
           <button
             type="button"
             onClick={fetchAgentTasks}
             disabled={loading}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#102B25] text-[#F0F7F3] border border-[#24483D] hover:border-[#10B981] transition-colors cursor-pointer disabled:opacity-50"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[var(--app-surface)] text-[var(--brand-soft-white)] border border-[var(--brand-border)] hover:border-[var(--brand-electric-cyan)] transition-colors cursor-pointer disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
             Refresh Timeline
@@ -114,26 +114,26 @@ export const AgentExecutionAudit: React.FC = () => {
 
         <div className="max-h-72 overflow-y-auto space-y-2 pr-1">
           {records.length === 0 && !loading ? (
-            <div className="text-xs text-[#A7BDB2] italic py-4 text-center">
+            <div className="text-xs text-[var(--brand-muted-silver)] italic py-4 text-center">
               No agent execution records found in AuditLedger.
             </div>
           ) : (
             records.slice(0, 30).map((rec) => (
               <div
                 key={`${rec.index}-${rec.entry_hash}`}
-                className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#071B18] border border-[#24483D] hover:border-[#10B981]/50 transition-colors"
+                className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[var(--app-bg)] border border-[var(--brand-border)] hover:border-[var(--brand-electric-cyan)]/50 transition-colors"
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2 text-xs">
-                    <span className="px-1.5 py-0.5 rounded bg-[#102B25] text-[#10B981] font-mono text-[10px] font-bold">
+                    <span className="px-1.5 py-0.5 rounded bg-[var(--app-surface)] text-[var(--brand-electric-cyan)] font-mono text-[10px] font-bold">
                       #{rec.index}
                     </span>
                     <span className="px-1.5 py-0.5 rounded bg-purple-500/15 text-purple-300 font-mono text-[10px] font-bold">
                       {rec.role}
                     </span>
-                    <span className="font-semibold text-[#F0F7F3] truncate">{rec.action}</span>
+                    <span className="font-semibold text-[var(--brand-soft-white)] truncate">{rec.action}</span>
                   </div>
-                  <div className="flex items-center gap-3 mt-1 text-[10px] font-mono text-[#A7BDB2]">
+                  <div className="flex items-center gap-3 mt-1 text-[10px] font-mono text-[var(--brand-muted-silver)]">
                     <span className="flex items-center gap-1">
                       <Clock className="w-3 h-3" />
                       {new Date(rec.timestamp).toLocaleString()}
@@ -144,7 +144,7 @@ export const AgentExecutionAudit: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleVerifyIntegrity(rec)}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold bg-[#10B981]/15 text-[#10B981] border border-[#10B981]/30 hover:bg-[#10B981]/25 transition-colors cursor-pointer shrink-0"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-bold bg-[var(--brand-electric-cyan)]/15 text-[var(--brand-electric-cyan)] border border-[var(--brand-electric-cyan)]/30 hover:bg-[var(--brand-electric-cyan)]/25 transition-colors cursor-pointer shrink-0"
                 >
                   <Search className="w-3.5 h-3.5" />
                   Verify Integrity
@@ -155,11 +155,11 @@ export const AgentExecutionAudit: React.FC = () => {
         </div>
 
         {selectedRecord && verification && (
-          <div className="p-4 rounded-xl bg-[#0A1B18] border border-[#24483D] space-y-2">
+          <div className="p-4 rounded-xl bg-[var(--app-surface)] border border-[var(--brand-border)] space-y-2">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-xs font-bold text-[#F0F7F3]">
+              <div className="flex items-center gap-2 text-xs font-bold text-[var(--brand-soft-white)]">
                 {verification.chainLinked ? (
-                  <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                  <ShieldCheck className="w-4 h-4 text-cyan-400" />
                 ) : (
                   <ShieldAlert className="w-4 h-4 text-rose-400" />
                 )}
@@ -168,7 +168,7 @@ export const AgentExecutionAudit: React.FC = () => {
               <span
                 className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold ${
                   verification.chainLinked
-                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                    ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40'
                     : 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
                 }`}
               >
@@ -176,17 +176,17 @@ export const AgentExecutionAudit: React.FC = () => {
               </span>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-[11px] font-mono">
-              <div className="p-2 rounded bg-[#071B18] border border-[#24483D]">
-                <div className="text-[#A7BDB2] text-[10px]">Stored Ledger Entry Hash</div>
-                <div className="text-[#10B981] break-all mt-0.5">{verification.storedHash}</div>
+              <div className="p-2 rounded bg-[var(--app-bg)] border border-[var(--brand-border)]">
+                <div className="text-[var(--brand-muted-silver)] text-[10px]">Stored Ledger Entry Hash</div>
+                <div className="text-[var(--brand-electric-cyan)] break-all mt-0.5">{verification.storedHash}</div>
               </div>
-              <div className="p-2 rounded bg-[#071B18] border border-[#24483D]">
-                <div className="text-[#A7BDB2] text-[10px]">Recomputed Canonical Payload Digest</div>
+              <div className="p-2 rounded bg-[var(--app-bg)] border border-[var(--brand-border)]">
+                <div className="text-[var(--brand-muted-silver)] text-[10px]">Recomputed Canonical Payload Digest</div>
                 <div className="text-cyan-300 break-all mt-0.5">{verification.recomputedPayloadDigest}</div>
               </div>
             </div>
-            <div className="flex items-center gap-1.5 text-[10px] text-[#A7BDB2] font-mono">
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+            <div className="flex items-center gap-1.5 text-[10px] text-[var(--brand-muted-silver)] font-mono">
+              <CheckCircle2 className="w-3.5 h-3.5 text-cyan-400" />
               Verified at {new Date(verification.verifiedAt).toLocaleTimeString()} · prev_hash: {selectedRecord.prev_hash.slice(0, 16)}...
             </div>
           </div>

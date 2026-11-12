@@ -41,6 +41,7 @@ export const ConversationalIntelligence: React.FC = () => {
   const [liveThroughput, setLiveThroughput] = useState<number>(42500);
   const [ttftMs, setTtftMs] = useState<number>(14);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const composerRef = useRef<HTMLTextAreaElement>(null);
 
   const fetchSessions = async () => {
     try {
@@ -230,17 +231,18 @@ export const ConversationalIntelligence: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Top Sovereignty Header */}
-      <VividCard gradientAccent="emerald" className="!p-4">
+      <VividCard gradientAccent="emerald" className="!p-4 intelligence-hero-card">
+        <img className="intelligence-hero-art" src="/assets/zyntheor-rainbow-neural.svg" alt="" aria-hidden="true" />
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl vivid-gradient-brand flex items-center justify-center text-white font-black shadow-md shadow-emerald-500/20">
-              <Brain className="w-5 h-5 text-emerald-300" />
+            <div className="w-10 h-10 rounded-2xl vivid-gradient-brand flex items-center justify-center text-white font-black shadow-md shadow-cyan-500/20">
+              <Brain className="w-5 h-5 text-cyan-300" />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <h2 className="font-bold text-[var(--app-text-primary)] text-base">{t('chat.title')}</h2>
                 <StatusBadge status="VERIFIED" />
-                <span className="px-2 py-0.5 rounded-md bg-[#102B25] border border-[#24483D] text-[#10B981] text-[10px] font-bold">
+                <span className="px-2 py-0.5 rounded-md bg-[var(--app-surface)] border border-[var(--brand-border)] text-[var(--brand-electric-cyan)] text-[10px] font-bold">
                   TH / EN DUAL ENGINE
                 </span>
               </div>
@@ -254,15 +256,15 @@ export const ConversationalIntelligence: React.FC = () => {
             {/* Quick Language Toggle */}
             <button
               onClick={() => setLang(lang === 'th' ? 'en' : 'th')}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#102B25] hover:bg-[#16372E] border border-[#24483D] text-xs font-semibold text-[var(--app-text-primary)] transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--app-surface)] hover:bg-[var(--brand-cyan-surface)] border border-[var(--brand-border)] text-xs font-semibold text-[var(--app-text-primary)] transition-colors cursor-pointer"
               title="Toggle Thai / English"
             >
-              <Languages className="w-3.5 h-3.5 text-[#10B981]" />
+              <Languages className="w-3.5 h-3.5 text-[var(--brand-electric-cyan)]" />
               <span>{lang === 'th' ? 'ไทย (TH)' : 'English (EN)'}</span>
             </button>
 
-            <div className="hidden sm:flex items-center gap-2 text-xs font-mono text-emerald-400 bg-[#102B25] px-3 py-1.5 rounded-xl border border-[#24483D]">
-              <ShieldCheck className="w-4 h-4 text-emerald-400" />
+            <div className="hidden sm:flex items-center gap-2 text-xs font-mono text-cyan-400 bg-[var(--app-surface)] px-3 py-1.5 rounded-xl border border-[var(--brand-border)]">
+              <ShieldCheck className="w-4 h-4 text-cyan-400" />
               <span>Sovereign Localhost</span>
             </div>
           </div>
@@ -293,12 +295,12 @@ export const ConversationalIntelligence: React.FC = () => {
                   onClick={() => setActiveSessionId(sess.id)}
                   className={`w-full flex items-center justify-between p-2.5 rounded-xl text-left text-xs transition-colors ${
                     activeSession.id === sess.id
-                      ? 'bg-[#16372E] text-[#10B981] font-bold border border-[#10B981]/40'
-                      : 'text-[var(--app-text-secondary)] hover:bg-[#102B25]'
+                      ? 'bg-[var(--brand-cyan-surface)] text-[var(--brand-electric-cyan)] font-bold border border-[var(--brand-electric-cyan)]/40'
+                      : 'text-[var(--app-text-secondary)] hover:bg-[var(--app-surface)]'
                   }`}
                 >
                   <div className="flex items-center gap-2 truncate">
-                    <MessageSquare className="w-3.5 h-3.5 shrink-0 text-[#10B981]/70" />
+                    <MessageSquare className="w-3.5 h-3.5 shrink-0 text-[var(--brand-electric-cyan)]/70" />
                     <span className="truncate">{sess.title}</span>
                   </div>
                   <span className="text-[10px] text-[var(--app-text-secondary)] font-mono shrink-0">
@@ -323,7 +325,7 @@ export const ConversationalIntelligence: React.FC = () => {
               >
                 {msg.sender === 'assistant' && (
                   <div className="w-8 h-8 rounded-xl vivid-gradient-brand flex items-center justify-center text-white shrink-0 mt-0.5 shadow-sm">
-                    <Brain className="w-4 h-4 text-emerald-300" />
+                    <Brain className="w-4 h-4 text-cyan-300" />
                   </div>
                 )}
 
@@ -337,41 +339,41 @@ export const ConversationalIntelligence: React.FC = () => {
                       tokensPerSec={42500}
                     />
                   ) : (
-                    <div className="p-4 rounded-2xl bg-[#102B25] border border-[#24483D] text-[#F0F7F3] font-medium rounded-tr-sm shadow-md whitespace-pre-wrap">
+                    <div className="p-4 rounded-2xl bg-[var(--app-surface)] border border-[var(--brand-border)] text-[var(--brand-soft-white)] font-medium rounded-tr-sm shadow-md whitespace-pre-wrap">
                       {msg.content}
                     </div>
                   )}
 
                   {/* Verifiable Knowledge Grounding Citation Cards */}
                   {msg.sender === 'assistant' && msg.citations && msg.citations.length > 0 && (
-                    <div className="mt-3 p-3.5 rounded-2xl bg-[#091F1C] border border-[#24483D] space-y-2.5">
-                      <div className="flex items-center justify-between text-[11px] font-bold text-emerald-400">
+                    <div className="mt-3 p-3.5 rounded-2xl bg-[var(--app-surface)] border border-[var(--brand-border)] space-y-2.5">
+                      <div className="flex items-center justify-between text-[11px] font-bold text-cyan-400">
                         <span className="flex items-center gap-1.5">
-                          <BookOpen className="w-3.5 h-3.5 text-emerald-400" />
+                          <BookOpen className="w-3.5 h-3.5 text-cyan-400" />
                           {lang === 'th' ? `แหล่งข้อมูลอ้างอิงจริง (${msg.citations.length})` : `Verified Knowledge Citations (${msg.citations.length})`}
                         </span>
-                        <span className="px-2 py-0.5 rounded-md bg-[#102B25] border border-emerald-500/30 text-[10px] text-emerald-300 font-mono">
+                        <span className="px-2 py-0.5 rounded-md bg-[var(--app-surface)] border border-cyan-500/30 text-[10px] text-cyan-300 font-mono">
                           GROUNDED
                         </span>
                       </div>
                       <div className="grid grid-cols-1 gap-2">
                         {msg.citations.map((cite, cIdx) => (
-                          <div key={cIdx} className="p-2.5 rounded-xl bg-[#0D2622] border border-[#1F4238] text-xs space-y-1">
+                          <div key={cIdx} className="p-2.5 rounded-xl bg-[var(--brand-cyan-surface)] border border-[#1F4238] text-xs space-y-1">
                             <div className="flex items-center justify-between gap-2 flex-wrap">
-                              <span className="font-semibold text-emerald-200 truncate flex items-center gap-1">
-                                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                              <span className="font-semibold text-cyan-200 truncate flex items-center gap-1">
+                                <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
                                 {cite.docTitle}
                               </span>
                               <div className="flex items-center gap-1.5 text-[10px] font-mono">
-                                <span className="px-1.5 py-0.5 rounded bg-[#102B25] text-amber-300 border border-amber-500/30">
+                                <span className="px-1.5 py-0.5 rounded bg-[var(--app-surface)] text-rose-300 border border-rose-500/30">
                                   {cite.collection} #{cite.chunkIndex}
                                 </span>
-                                <span className="px-1.5 py-0.5 rounded bg-[#102B25] text-emerald-300 border border-emerald-500/30">
+                                <span className="px-1.5 py-0.5 rounded bg-[var(--app-surface)] text-cyan-300 border border-cyan-500/30">
                                   Relevance: {cite.score}
                                 </span>
                               </div>
                             </div>
-                            <p className="text-[11px] text-[#A7BDB2] italic line-clamp-2 bg-[#081815] p-2 rounded-lg border border-[#16372E]">
+                            <p className="text-[11px] text-[var(--brand-muted-silver)] italic line-clamp-2 bg-[var(--app-bg)] p-2 rounded-lg border border-[var(--brand-cyan-surface)]">
                               "{cite.snippet}"
                             </p>
                           </div>
@@ -389,7 +391,7 @@ export const ConversationalIntelligence: React.FC = () => {
                           className="hover:text-slate-200 flex items-center gap-1 cursor-pointer transition-colors"
                         >
                           {copiedId === msg.id ? (
-                            <Check className="w-3 h-3 text-emerald-400" />
+                            <Check className="w-3 h-3 text-cyan-400" />
                           ) : (
                             <Copy className="w-3 h-3" />
                           )}
@@ -399,7 +401,7 @@ export const ConversationalIntelligence: React.FC = () => {
                         <button
                           onClick={() => setFeedbackGiven((prev) => ({ ...prev, [msg.id]: 'up' }))}
                           className={`hover:text-slate-200 cursor-pointer transition-colors ${
-                            feedbackGiven[msg.id] === 'up' ? 'text-emerald-400 font-bold' : ''
+                            feedbackGiven[msg.id] === 'up' ? 'text-cyan-400 font-bold' : ''
                           }`}
                         >
                           <ThumbsUp className="w-3 h-3" />
@@ -414,11 +416,31 @@ export const ConversationalIntelligence: React.FC = () => {
                         </button>
                       </div>
 
-                      {msg.correlationId && (
-                        <span className="text-[10px] font-mono text-[#8BA89D] bg-[#0A221E] px-2 py-0.5 rounded-md border border-[#1C3E35]">
-                          Trace ID: {msg.correlationId}
-                        </span>
-                      )}
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        {msg.inferenceMode === 'LEARNED_WEIGHTS_TRAINED' ? (
+                          <span
+                            title="Output generated through verified trained weights in Transformer forward graph"
+                            className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-semibold inline-flex items-center gap-1"
+                          >
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                            NATIVE: LEARNED WEIGHTS
+                          </span>
+                        ) : (
+                          <span
+                            title="Zero-Fake Transparency: Output structured via first-party native reasoning synthesis (deterministic rule graph), not learned weight inference"
+                            className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-[var(--brand-violet-surface)] text-[var(--brand-aurora-violet)] border border-[var(--brand-border)] font-semibold inline-flex items-center gap-1"
+                          >
+                            <span className="w-1.5 h-1.5 rounded-full bg-[var(--brand-aurora-coral)]"></span>
+                            NATIVE: DETERMINISTIC FALLBACK
+                          </span>
+                        )}
+
+                        {msg.correlationId && (
+                          <span className="text-[10px] font-mono text-[var(--brand-muted-silver)] bg-[var(--app-surface)] px-2 py-0.5 rounded-md border border-[var(--brand-border)]">
+                            Trace: {msg.correlationId}
+                          </span>
+                        )}
+                      </div>
                     </div>
                   )}
                 </div>
@@ -427,7 +449,7 @@ export const ConversationalIntelligence: React.FC = () => {
 
             {/* Live Streaming Token Preview with Vivid Animation Component */}
             {isStreaming && (
-              <div className="flex gap-3 text-xs leading-relaxed justify-start">
+              <div className="flex gap-3 text-xs leading-relaxed justify-start" aria-live="polite" aria-label="Streaming native response">
                 <div className="w-8 h-8 rounded-xl vivid-gradient-brand flex items-center justify-center text-white shrink-0 mt-0.5 animate-pulse">
                   <Brain className="w-4 h-4" />
                 </div>
@@ -464,24 +486,38 @@ export const ConversationalIntelligence: React.FC = () => {
             ))}
           </div>
 
-          {/* Input Box */}
-          <div className="p-4 border-t border-[var(--app-card-border)] bg-[var(--app-surface)] flex gap-2 items-center">
-            <input
-              type="text"
-              value={inputMessage}
-              onChange={(e) => setInputMessage(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
-              placeholder={t('chat.input_placeholder')}
-              className="flex-1 px-4 py-3 text-xs bg-[var(--app-input-bg)] border border-[var(--app-card-border)] rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--app-accent)]/30 text-[var(--app-text-primary)] font-medium"
-            />
-            <button
-              onClick={() => handleSendMessage()}
-              disabled={!inputMessage.trim() || isStreaming}
-              className="px-5 py-3 text-xs font-bold text-white vivid-gradient-brand rounded-xl shadow-md hover:opacity-95 transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-            >
-              <Send className="w-3.5 h-3.5" />
-              <span>{t('btn.send')}</span>
-            </button>
+          {/* Composer */}
+          <div className="chat-composer-shell">
+            <div className="chat-composer-row">
+              <textarea
+                ref={composerRef}
+                rows={1}
+                value={inputMessage}
+                onChange={(e) => setInputMessage(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    handleSendMessage();
+                  }
+                }}
+                placeholder={t('chat.input_placeholder')}
+                aria-label={t('chat.input_placeholder')}
+                className="chat-composer-input"
+              />
+              <button
+                onClick={() => handleSendMessage()}
+                disabled={!inputMessage.trim() || isStreaming}
+                className="chat-send-button"
+                aria-label={t('btn.send')}
+              >
+                <Send className="w-4 h-4" />
+                <span className="hidden sm:inline">{t('btn.send')}</span>
+              </button>
+            </div>
+            <div className="chat-composer-meta">
+              <span>{isStreaming ? <><span className="live-dot" /> Native stream active · {liveTokenCount} tokens</> : 'Enter to send · Shift + Enter for a new line'}</span>
+              <span>{isStreaming ? `TTFT ${ttftMs} ms · ${liveThroughput.toLocaleString()} tok/s` : 'Local runtime · no external API'}</span>
+            </div>
           </div>
         </div>
       </div>

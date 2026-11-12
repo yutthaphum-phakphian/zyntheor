@@ -141,19 +141,19 @@ export const ResearchLab: React.FC = () => {
                 value={researchTopic}
                 onChange={(e) => setResearchTopic(e.target.value)}
                 placeholder="Enter AI research inquiry..."
-                className="flex-1 px-4 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#F044C8]/30 font-medium text-slate-800"
+                className="flex-1 px-4 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[var(--brand-cosmic-violet)]/30 font-medium text-slate-800"
               />
               <button
                 onClick={handleAnalyze}
                 disabled={isAnalyzing}
-                className="px-4 py-2 text-xs font-bold text-white bg-gradient-to-r from-[#F044C8] to-[#FF647C] rounded-xl shadow-md hover:opacity-95 transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap disabled:opacity-50"
+                className="px-4 py-2 text-xs font-bold text-white bg-gradient-to-r from-[var(--brand-cosmic-violet)] to-[var(--brand-coral-bright)] rounded-xl shadow-md hover:opacity-95 transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap disabled:opacity-50"
               >
                 <Search className="w-3.5 h-3.5" />
                 {isAnalyzing ? 'Inspecting...' : 'Analyze'}
               </button>
             </div>
             {nativeInspect && (
-              <div className="mt-2 text-[11px] font-mono text-emerald-700">
+              <div className="mt-2 text-[11px] font-mono text-cyan-700">
                 Native Runtime: {nativeInspect.total_params?.toLocaleString() || '33,958,400'} params · Status: PARTIAL
               </div>
             )}
@@ -162,11 +162,11 @@ export const ResearchLab: React.FC = () => {
           <div className="flex gap-4 border-t md:border-t-0 md:border-l border-slate-100 pt-4 md:pt-0 md:pl-6 w-full md:w-1/3 justify-between">
             <div>
               <div className="text-[11px] font-bold text-slate-400 uppercase">Verified Axioms</div>
-              <div className="text-2xl font-bold font-mono text-emerald-600">{verifiedAxiomsCount}</div>
+              <div className="text-2xl font-bold font-mono text-cyan-600">{verifiedAxiomsCount}</div>
             </div>
             <div>
               <div className="text-[11px] font-bold text-slate-400 uppercase">Hypotheses</div>
-              <div className="text-2xl font-bold font-mono text-[#F044C8]">{hypothesesCount}</div>
+              <div className="text-2xl font-bold font-mono text-[var(--brand-cosmic-violet)]">{hypothesesCount}</div>
             </div>
             <div>
               <div className="text-[11px] font-bold text-slate-400 uppercase">Confidence</div>
@@ -227,14 +227,14 @@ export const ResearchLab: React.FC = () => {
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-2">
                   {item.type === 'VERIFIED' && (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                      <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-cyan-50 text-cyan-700 border border-cyan-200">
+                      <CheckCircle2 className="w-3 h-3 text-cyan-600" />
                       VERIFIED AXIOM
                     </span>
                   )}
                   {item.type === 'UNVERIFIED' && (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">
-                      <HelpCircle className="w-3 h-3 text-amber-600" />
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                      <HelpCircle className="w-3 h-3 text-rose-600" />
                       UNVERIFIED CLAIM
                     </span>
                   )}
@@ -263,10 +263,10 @@ export const ResearchLab: React.FC = () => {
 
       {activeTab === 'graph' && (
         <VividCard title="Autonomous Knowledge Graph Topology" subtitle="Connected axiomatic nodes in ZYNTHEOR vector space">
-          <div className="p-8 bg-[#17172B] rounded-xl text-center space-y-4">
-            <Network className="w-16 h-16 text-[#00D9FF] mx-auto animate-pulse" />
+          <div className="p-8 bg-[var(--app-surface)] rounded-xl text-center space-y-4">
+            <Network className="w-16 h-16 text-[var(--brand-electric-cyan)] mx-auto animate-pulse" />
             <div className="max-w-md mx-auto text-xs text-slate-300">
-              <span className="text-[#00D9FF] font-bold">Evidence-Backed Retrieval Graph (PARTIAL)</span> — separate from learned weights in <code className="text-slate-200 font-mono">native_data/model_checkpoint.pt</code>, with Grounding Enforcement & Abstention.
+              <span className="text-[var(--brand-electric-cyan)] font-bold">Evidence-Backed Retrieval Graph (PARTIAL)</span> — separate from learned weights in <code className="text-slate-200 font-mono">native_data/model_checkpoint.pt</code>, with Grounding Enforcement & Abstention.
               Zero ungrounded hallucinations permitted.
             </div>
           </div>
@@ -275,7 +275,7 @@ export const ResearchLab: React.FC = () => {
 
       {activeTab === 'report' && (
         <VividCard title="Executive Research Report" subtitle="Compiled by Autonomous Native Research Engine" headerAction={
-          <button className="flex items-center gap-1 text-xs font-semibold text-[#397BFF]">
+          <button className="flex items-center gap-1 text-xs font-semibold text-[var(--brand-cosmic-violet)]">
             <Download className="w-3.5 h-3.5" /> Download PDF
           </button>
         }>
@@ -310,7 +310,7 @@ export const ResearchLab: React.FC = () => {
               </button>
             </div>
             {!benchmarkResults ? (
-              <div className="text-xs text-[#A7BDB2] italic">
+              <div className="text-xs text-[var(--brand-muted-silver)] italic">
                 Click "Run Live Benchmarks" to execute real Thai/English tokenizer and runtime checks.
               </div>
             ) : (
@@ -318,16 +318,16 @@ export const ResearchLab: React.FC = () => {
                 {benchmarkResults.map((b: any) => (
                   <div
                     key={b.test_id}
-                    className="p-3 rounded-xl bg-[#0D211E] border border-[#24483D] flex items-center justify-between gap-3 text-xs font-mono"
+                    className="p-3 rounded-xl bg-[var(--app-surface)] border border-[var(--brand-border)] flex items-center justify-between gap-3 text-xs font-mono"
                   >
                     <div className="min-w-0">
-                      <div className="font-bold text-[#F0F7F3]">{b.name}</div>
-                      <div className="text-[11px] text-[#A7BDB2] truncate">{b.evidence}</div>
+                      <div className="font-bold text-[var(--brand-soft-white)]">{b.name}</div>
+                      <div className="text-[11px] text-[var(--brand-muted-silver)] truncate">{b.evidence}</div>
                     </div>
                     <span
                       className={`px-2 py-0.5 rounded text-[10px] font-bold shrink-0 ${
                         b.status === 'PASS'
-                          ? 'bg-emerald-500/20 text-emerald-300'
+                          ? 'bg-cyan-500/20 text-cyan-300'
                           : 'bg-rose-500/20 text-rose-300'
                       }`}
                     >

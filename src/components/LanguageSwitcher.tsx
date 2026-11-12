@@ -20,7 +20,7 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
           onClick={() => setLang('th')}
           className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
             lang === 'th'
-              ? 'bg-white dark:bg-slate-900 text-[#397BFF] shadow-xs'
+              ? 'bg-white dark:bg-slate-900 text-[var(--brand-cosmic-violet)] shadow-xs'
               : 'text-slate-500 hover:text-slate-900 dark:hover:text-slate-100'
           }`}
         >
@@ -32,7 +32,7 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
           onClick={() => setLang('en')}
           className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
             lang === 'en'
-              ? 'bg-white dark:bg-slate-900 text-[#397BFF] shadow-xs'
+              ? 'bg-white dark:bg-slate-900 text-[var(--brand-cosmic-violet)] shadow-xs'
               : 'text-slate-500 hover:text-slate-900 dark:hover:text-slate-100'
           }`}
         >
@@ -50,7 +50,7 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
         onClick={() => setLang('th')}
         className={`flex items-center gap-1 px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
           lang === 'th'
-            ? 'bg-white dark:bg-slate-900 text-[#397BFF] shadow-xs'
+            ? 'bg-white dark:bg-slate-900 text-[var(--brand-cosmic-violet)] shadow-xs'
             : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
         }`}
         title="สลับเป็นภาษาไทย (Switch to Thai)"
@@ -61,7 +61,7 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
         onClick={() => setLang('en')}
         className={`flex items-center gap-1 px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
           lang === 'en'
-            ? 'bg-white dark:bg-slate-900 text-[#397BFF] shadow-xs'
+            ? 'bg-white dark:bg-slate-900 text-[var(--brand-cosmic-violet)] shadow-xs'
             : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
         }`}
         title="Switch to English"

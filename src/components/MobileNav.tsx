@@ -21,8 +21,9 @@ export const MobileNav: React.FC<MobileNavProps> = ({
   ];
 
   return (
-    <nav 
-      className="fixed bottom-0 left-0 right-0 z-40 backdrop-blur-md px-2 py-1.5 flex items-center justify-around lg:hidden transition-colors"
+      <nav
+        className="fixed bottom-0 left-0 right-0 z-40 backdrop-blur-md px-2 py-1.5 flex items-center justify-around lg:hidden transition-colors"
+        aria-label="Primary mobile navigation"
       style={{
         backgroundColor: 'var(--app-surface)',
         borderTop: '1px solid var(--app-card-border)',
@@ -36,7 +37,10 @@ export const MobileNav: React.FC<MobileNavProps> = ({
           <button
             key={item.id}
             onClick={() => onSelectModule(item.id)}
-            className="flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-colors cursor-pointer"
+            type="button"
+            className="mobile-nav-item flex min-w-[56px] min-h-[44px] flex-col items-center justify-center py-1 px-2 rounded-xl transition-colors cursor-pointer"
+            aria-label={item.label}
+            aria-current={isActive ? 'page' : undefined}
             style={{
               color: isActive ? 'var(--app-accent)' : 'var(--app-text-secondary)',
               fontWeight: isActive ? 700 : 500
@@ -49,7 +53,9 @@ export const MobileNav: React.FC<MobileNavProps> = ({
       })}
       <button
         onClick={onOpenMore}
-        className="flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-colors cursor-pointer"
+        type="button"
+        className="mobile-nav-item flex min-w-[56px] min-h-[44px] flex-col items-center justify-center py-1 px-2 rounded-xl transition-colors cursor-pointer"
+        aria-label="Open all modules"
         style={{ color: 'var(--app-text-secondary)' }}
       >
         <MoreHorizontal className="w-5 h-5" />

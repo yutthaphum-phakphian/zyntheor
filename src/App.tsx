@@ -30,7 +30,7 @@ import { GovernanceSecurity } from './components/modules/GovernanceSecurity';
 import { UserSettings } from './components/modules/UserSettings';
 import { AdminConsole } from './components/modules/AdminConsole';
 
-import { Terminal, X, Play, ShieldCheck, ShieldAlert, CheckCircle2, Copy, Check, Download, Search, Volume2, VolumeX, RotateCcw, Trash2, WrapText, FileJson, Printer, Camera, History, CheckSquare, Keyboard } from 'lucide-react';
+import { Terminal, X, Play, ShieldCheck, ShieldAlert, CheckCircle2, Copy, Check, Download, Search, Volume2, VolumeX, RotateCcw, Trash2, WrapText, FileJson, Printer, Camera, History, CheckSquare, Keyboard, PanelRightClose, PanelRightOpen, Activity, Database, LockKeyhole, Network, Sparkles } from 'lucide-react';
 
 /**
  * Basic syntax highlighting for native intelligence execution logs.
@@ -90,8 +90,8 @@ function renderHighlightedLog(text: string, theme: 'emerald_dark' | 'high_contra
           key={index}
           className={`font-mono font-bold px-1.5 py-0.5 rounded text-[10.5px] inline-block ${
             theme === 'high_contrast'
-              ? 'bg-emerald-950 text-emerald-200 border border-emerald-400 shadow-sm'
-              : 'bg-emerald-500/25 text-emerald-200 border border-emerald-500/40 shadow-sm shadow-emerald-950/40'
+              ? 'bg-cyan-950 text-cyan-200 border border-cyan-400 shadow-sm'
+              : 'bg-cyan-500/25 text-cyan-200 border border-cyan-500/40 shadow-sm shadow-cyan-950/40'
           }`}
         >
           {part}
@@ -106,8 +106,8 @@ function renderHighlightedLog(text: string, theme: 'emerald_dark' | 'high_contra
           key={index}
           className={`font-mono font-bold px-1.5 py-0.5 rounded text-[10.5px] inline-block ${
             theme === 'high_contrast'
-              ? 'bg-amber-950 text-amber-200 border border-amber-400 shadow-sm'
-              : 'bg-amber-500/25 text-amber-200 border border-amber-500/40 shadow-sm shadow-amber-950/40'
+              ? 'bg-rose-950 text-rose-200 border border-rose-400 shadow-sm'
+              : 'bg-rose-500/25 text-rose-200 border border-rose-500/40 shadow-sm shadow-rose-950/40'
           }`}
         >
           {part}
@@ -145,10 +145,14 @@ function renderHighlightedLog(text: string, theme: 'emerald_dark' | 'high_contra
 export default function App() {
   const { t, lang } = useLanguage();
   const { role, session } = useAuth();
-  const [activeModule, setActiveModule] = useState<ModuleId>('command_center');
+  const [activeModule, setActiveModule] = useState<ModuleId>('conversational_intelligence');
   const [statusData, setStatusData] = useState<SystemStatusData | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const [isContextOpen, setIsContextOpen] = useState(() => {
+    if (typeof window === 'undefined') return true;
+    return window.localStorage.getItem('zyntheor_context_panel') !== 'closed';
+  });
   const [isQuickTaskOpen, setIsQuickTaskOpen] = useState(false);
   const [isShortcutsModalOpen, setIsShortcutsModalOpen] = useState(false);
   const quickGoalInputRef = useRef<HTMLInputElement | null>(null);
@@ -740,8 +744,47 @@ export default function App() {
     }
   };
 
+  const AuroraMark = () => (
+    <img className="aurora-mark" src="/assets/zyntheor-icon.svg" alt="ZYNTHEOR Aurora" />
+  );
+
+  const ContextRail = () => {
+    const model = statusData?.model;
+    const audit = statusData?.audit;
+    const resources = statusData?.resources?.current;
+    return (
+      <aside className={`context-rail ${isContextOpen ? 'context-rail-open' : 'context-rail-closed'}`} aria-label="Native context panel">
+        <div className="context-rail-header">
+          {isContextOpen && <span className="eyebrow">LIVE CONTEXT</span>}
+          <button className="icon-button" onClick={() => setIsContextOpen((value) => {
+            const next = !value;
+            window.localStorage.setItem('zyntheor_context_panel', next ? 'open' : 'closed');
+            return next;
+          })} aria-label={isContextOpen ? 'Collapse context panel' : 'Open context panel'}>
+            {isContextOpen ? <PanelRightClose className="w-4 h-4" /> : <PanelRightOpen className="w-4 h-4" />}
+          </button>
+        </div>
+        {isContextOpen && (
+          <div className="context-rail-body">
+            <div className="context-identity"><AuroraMark /><div><strong>Q+ Sovereign</strong><span>Native runtime · local first</span></div></div>
+            <div className="context-status-line"><span><Activity className="w-3.5 h-3.5" />Runtime</span><b className={model?.weightsLoaded ? 'status-live' : 'status-muted'}>{model?.weightsLoaded ? 'WEIGHTS LOADED' : 'CHECKING'}</b></div>
+            <div className="context-stat-grid">
+              <div><span>Parameters</span><strong>{model ? `${(model.totalParams / 1000000).toFixed(1)}M` : '—'}</strong></div>
+              <div><span>Throughput</span><strong>{resources?.tokensPerSec ? `${resources.tokensPerSec}/s` : '—'}</strong></div>
+              <div><span>Audit chain</span><strong>{audit ? (audit.chainValid ? 'VALID' : 'CHECK') : '—'}</strong></div>
+              <div><span>Memory</span><strong>{resources?.processRssMb ? `${resources.processRssMb} MB` : '—'}</strong></div>
+            </div>
+            <div className="context-section"><span className="eyebrow">KNOWLEDGE SCOPE</span><div className="context-chip"><Database className="w-3.5 h-3.5" />Documents & datasets <b>{statusData?.sandbox.fileCount ?? '—'}</b></div><div className="context-chip"><Network className="w-3.5 h-3.5" />Memory graph <b>{statusData ? 'runtime-backed' : '—'}</b></div></div>
+            <div className="context-section"><span className="eyebrow">TOOL ACCESS</span><button className="context-action" onClick={() => setActiveModule('knowledge_hub')}><Sparkles className="w-3.5 h-3.5" />Knowledge workspace <span>→</span></button><button className={`context-action ${role === 'User' ? 'context-action-disabled' : ''}`} onClick={() => role !== 'User' && setActiveModule('governance_security')} disabled={role === 'User'} title={role === 'User' ? 'Developer role required' : undefined}><LockKeyhole className="w-3.5 h-3.5" />Governance & audit <span>{role === 'User' ? 'Developer' : '→'}</span></button></div>
+            <div className="context-note">{statusData ? `Telemetry refreshed ${new Date(statusData.serverTime).toLocaleTimeString()}` : 'Awaiting native runtime telemetry. No mock values are shown.'}</div>
+          </div>
+        )}
+      </aside>
+    );
+  };
+
   return (
-    <div className="min-h-screen bg-[var(--app-bg)] text-[var(--app-text-primary)] flex transition-colors duration-200">
+    <div className="min-h-screen bg-[var(--app-bg)] text-[var(--app-text-primary)] flex transition-colors duration-200 app-shell">
       {/* Sidebar for Desktop & Mobile Drawer */}
       <Sidebar
         activeModule={activeModule}
@@ -762,9 +805,14 @@ export default function App() {
           isRefreshing={isRefreshing}
         />
 
-        <main className="flex-1 p-4 md:p-8 max-w-7xl w-full mx-auto pb-24 lg:pb-12">
-          {renderActiveModule()}
-        </main>
+        <div className="app-workspace">
+          <main className="flex-1 p-4 md:p-8 w-full mx-auto pb-24 lg:pb-12 min-w-0">
+            <div className="aurora-backdrop" aria-hidden="true"><AuroraMark /></div>
+            {activeModule === 'conversational_intelligence' && <div className="workspace-kicker"><span className="eyebrow">INTELLIGENCE FIRST</span><span className="live-dot" /> Native inference surface</div>}
+            {renderActiveModule()}
+          </main>
+          <ContextRail />
+        </div>
 
         {/* Mobile Bottom Navigation */}
         <MobileNav
@@ -820,9 +868,9 @@ export default function App() {
                   <label className="block text-xs font-bold" style={{ color: 'var(--app-text-secondary)' }}>
                     {lang === 'th' ? 'เป้าหมายงาน หรือคำถามเพื่อการวิเคราะห์' : 'Task Specification & Problem Goal'}
                   </label>
-                  <span className="text-[10px] font-mono opacity-80 flex items-center gap-1 text-[#A7BDB2]">
+                  <span className="text-[10px] font-mono opacity-80 flex items-center gap-1 text-[var(--brand-muted-silver)]">
                     <span>Dispatch:</span>
-                    <kbd className="px-1.5 py-0.2 rounded bg-black/40 text-[#10B981] border border-[#24483D] font-bold text-[9px]">
+                    <kbd className="px-1.5 py-0.2 rounded bg-black/40 text-[var(--brand-electric-cyan)] border border-[var(--brand-border)] font-bold text-[9px]">
                       Ctrl + Enter
                     </kbd>
                   </span>
@@ -848,26 +896,26 @@ export default function App() {
                 className={`rounded-xl font-mono text-xs border transition-colors overflow-hidden ${
                   logTheme === 'high_contrast'
                     ? 'bg-black text-white border-white/60'
-                    : 'bg-[#071B18] text-[#A7BDB2] border-[#24483D]'
+                    : 'bg-[var(--app-bg)] text-[var(--brand-muted-silver)] border-[var(--brand-border)]'
                 }`}
               >
                 <div
                   className={`px-3.5 py-2 flex items-center justify-between border-b ${
                     logTheme === 'high_contrast'
                       ? 'bg-zinc-950 border-white/30'
-                      : 'bg-[#0D211E] border-[#24483D]'
+                      : 'bg-[var(--app-surface)] border-[var(--brand-border)]'
                   }`}
                 >
                   <div className="flex items-center gap-2">
                     <span
                       className={`text-[10px] font-bold uppercase tracking-wider ${
-                        logTheme === 'high_contrast' ? 'text-white' : 'text-[#10B981]'
+                        logTheme === 'high_contrast' ? 'text-white' : 'text-[var(--brand-electric-cyan)]'
                       }`}
                     >
                       {lang === 'th' ? 'บันทึกการทำงาน (Terminal)' : 'Execution Trace'}
                     </span>
                     {logLatencyMs !== null && (
-                      <span className="px-1.5 py-0.5 rounded text-[10px] font-mono bg-[#102B25] text-[#FFB454] border border-[#24483D]">
+                      <span className="px-1.5 py-0.5 rounded text-[10px] font-mono bg-[var(--app-surface)] text-[var(--brand-aurora-coral)] border border-[var(--brand-border)]">
                         {logLatencyMs} ms
                       </span>
                     )}
@@ -877,7 +925,7 @@ export default function App() {
                           ? 'bg-rose-500/30 text-rose-200 border-rose-400 animate-pulse'
                           : integrityStatus === 'EMPTY'
                           ? 'bg-zinc-500/10 text-zinc-400 border-zinc-500/30'
-                          : 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30'
+                          : 'bg-cyan-500/10 text-cyan-300 border-cyan-500/30'
                       }`}
                       title={`Integrity Status: ${integrityStatus} · SHA-256: ${rollingHash || 'empty'}`}
                     >
@@ -897,7 +945,7 @@ export default function App() {
                       <button
                         type="button"
                         onClick={handleIntegrityAutoRecovery}
-                        className="self-start px-3 py-1.5 rounded-md text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/50 hover:bg-emerald-500/30 cursor-pointer"
+                        className="self-start px-3 py-1.5 rounded-md text-[10px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-500/50 hover:bg-cyan-500/30 cursor-pointer"
                       >
                         Integrity Auto-Recovery
                       </button>
@@ -921,10 +969,10 @@ export default function App() {
                       title="Toggle Performance Metrics"
                       className={`px-2 py-1 rounded-md text-[10px] font-mono font-bold transition-colors cursor-pointer border ${
                         showPerfMetrics
-                          ? 'bg-[#10B981]/20 text-[#10B981] border-[#10B981]/50'
+                          ? 'bg-[var(--brand-electric-cyan)]/20 text-[var(--brand-electric-cyan)] border-[var(--brand-electric-cyan)]/50'
                           : logTheme === 'high_contrast'
                           ? 'bg-zinc-900 text-white border-white/40 hover:bg-zinc-800'
-                          : 'bg-[#102B25] text-[#F0F7F3] border-[#24483D] hover:border-[#10B981]'
+                          : 'bg-[var(--app-surface)] text-[var(--brand-soft-white)] border-[var(--brand-border)] hover:border-[var(--brand-electric-cyan)]'
                       }`}
                     >
                       Metrics
@@ -938,10 +986,10 @@ export default function App() {
                       title={lang === 'th' ? 'โหมดเลือกหลายรายการ' : 'Bulk Tagging Mode'}
                       className={`p-1.5 rounded-md transition-colors cursor-pointer border ${
                         bulkMode
-                          ? 'bg-[#10B981]/20 text-[#10B981] border-[#10B981]/50'
+                          ? 'bg-[var(--brand-electric-cyan)]/20 text-[var(--brand-electric-cyan)] border-[var(--brand-electric-cyan)]/50'
                           : logTheme === 'high_contrast'
                           ? 'bg-zinc-900 text-white border-white/40 hover:bg-zinc-800'
-                          : 'bg-[#102B25] text-[#F0F7F3] border-[#24483D] hover:border-[#10B981]'
+                          : 'bg-[var(--app-surface)] text-[var(--brand-soft-white)] border-[var(--brand-border)] hover:border-[var(--brand-electric-cyan)]'
                       }`}
                     >
                       <CheckSquare className="w-3.5 h-3.5" />
@@ -953,7 +1001,7 @@ export default function App() {
                       className={`px-2 py-1 rounded-md text-[10px] font-mono font-bold transition-colors cursor-pointer border ${
                         logTheme === 'high_contrast'
                           ? 'bg-zinc-900 text-white border-white/40 hover:bg-zinc-800'
-                          : 'bg-[#102B25] text-[#F0F7F3] border-[#24483D] hover:border-[#10B981]'
+                          : 'bg-[var(--app-surface)] text-[var(--brand-soft-white)] border-[var(--brand-border)] hover:border-[var(--brand-electric-cyan)]'
                       }`}
                     >
                       {logTimeMode === 'absolute' ? 'ABS' : 'REL'}
@@ -964,10 +1012,10 @@ export default function App() {
                       title={logTextWrap ? 'Switch to no-wrap' : 'Switch to text wrap'}
                       className={`p-1.5 rounded-md transition-colors cursor-pointer border ${
                         logTextWrap
-                          ? 'bg-[#10B981]/20 text-[#10B981] border-[#10B981]/50'
+                          ? 'bg-[var(--brand-electric-cyan)]/20 text-[var(--brand-electric-cyan)] border-[var(--brand-electric-cyan)]/50'
                           : logTheme === 'high_contrast'
                           ? 'bg-zinc-900 text-white border-white/40 hover:bg-zinc-800'
-                          : 'bg-[#102B25] text-[#F0F7F3] border-[#24483D] hover:border-[#10B981]'
+                          : 'bg-[var(--app-surface)] text-[var(--brand-soft-white)] border-[var(--brand-border)] hover:border-[var(--brand-electric-cyan)]'
                       }`}
                     >
                       <WrapText className="w-3.5 h-3.5" />
@@ -978,10 +1026,10 @@ export default function App() {
                       title={ttsEnabled ? 'Disable TTS' : 'Enable Text-to-Speech'}
                       className={`p-1.5 rounded-md transition-colors cursor-pointer border ${
                         ttsEnabled
-                          ? 'bg-[#10B981]/20 text-[#10B981] border-[#10B981]/50'
+                          ? 'bg-[var(--brand-electric-cyan)]/20 text-[var(--brand-electric-cyan)] border-[var(--brand-electric-cyan)]/50'
                           : logTheme === 'high_contrast'
                           ? 'bg-zinc-900 text-white border-white/40 hover:bg-zinc-800'
-                          : 'bg-[#102B25] text-[#F0F7F3] border-[#24483D] hover:border-[#10B981]'
+                          : 'bg-[var(--app-surface)] text-[var(--brand-soft-white)] border-[var(--brand-border)] hover:border-[var(--brand-electric-cyan)]'
                       }`}
                     >
                       {ttsEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
@@ -994,7 +1042,7 @@ export default function App() {
                       className={`p-1.5 rounded-md transition-colors cursor-pointer border disabled:opacity-40 disabled:cursor-not-allowed ${
                         logTheme === 'high_contrast'
                           ? 'bg-zinc-900 text-white border-white/40 hover:bg-zinc-800'
-                          : 'bg-[#102B25] text-[#F0F7F3] border-[#24483D] hover:border-rose-400 hover:text-rose-300'
+                          : 'bg-[var(--app-surface)] text-[var(--brand-soft-white)] border-[var(--brand-border)] hover:border-rose-400 hover:text-rose-300'
                       }`}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
@@ -1007,7 +1055,7 @@ export default function App() {
                       className={`p-1.5 rounded-md transition-colors cursor-pointer border disabled:opacity-40 disabled:cursor-not-allowed ${
                         logTheme === 'high_contrast'
                           ? 'bg-zinc-900 text-white border-white/40 hover:bg-zinc-800'
-                          : 'bg-[#102B25] text-[#F0F7F3] border-[#24483D] hover:border-[#10B981]'
+                          : 'bg-[var(--app-surface)] text-[var(--brand-soft-white)] border-[var(--brand-border)] hover:border-[var(--brand-electric-cyan)]'
                       }`}
                     >
                       <Camera className="w-3.5 h-3.5" />
@@ -1019,7 +1067,7 @@ export default function App() {
                       className={`flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-bold transition-colors cursor-pointer border ${
                         logTheme === 'high_contrast'
                           ? 'bg-zinc-900 text-white border-white/40 hover:bg-zinc-800'
-                          : 'bg-[#102B25] text-[#F0F7F3] border-[#24483D] hover:border-[#10B981]'
+                          : 'bg-[var(--app-surface)] text-[var(--brand-soft-white)] border-[var(--brand-border)] hover:border-[var(--brand-electric-cyan)]'
                       }`}
                     >
                       <History className="w-3 h-3" />
@@ -1033,7 +1081,7 @@ export default function App() {
                       className={`p-1.5 rounded-md transition-colors cursor-pointer border disabled:opacity-40 disabled:cursor-not-allowed ${
                         logTheme === 'high_contrast'
                           ? 'bg-zinc-900 text-white border-white/40 hover:bg-zinc-800'
-                          : 'bg-[#102B25] text-[#F0F7F3] border-[#24483D] hover:border-[#10B981]'
+                          : 'bg-[var(--app-surface)] text-[var(--brand-soft-white)] border-[var(--brand-border)] hover:border-[var(--brand-electric-cyan)]'
                       }`}
                     >
                       <FileJson className="w-3.5 h-3.5" />
@@ -1046,7 +1094,7 @@ export default function App() {
                       className={`p-1.5 rounded-md transition-colors cursor-pointer border disabled:opacity-40 disabled:cursor-not-allowed ${
                         logTheme === 'high_contrast'
                           ? 'bg-zinc-900 text-white border-white/40 hover:bg-zinc-800'
-                          : 'bg-[#102B25] text-[#F0F7F3] border-[#24483D] hover:border-[#10B981]'
+                          : 'bg-[var(--app-surface)] text-[var(--brand-soft-white)] border-[var(--brand-border)] hover:border-[var(--brand-electric-cyan)]'
                       }`}
                     >
                       <Printer className="w-3.5 h-3.5" />
@@ -1059,7 +1107,7 @@ export default function App() {
                       className={`p-1.5 rounded-md transition-colors cursor-pointer border disabled:opacity-40 disabled:cursor-not-allowed ${
                         logTheme === 'high_contrast'
                           ? 'bg-zinc-900 text-white border-white/40 hover:bg-zinc-800'
-                          : 'bg-[#102B25] text-[#F0F7F3] border-[#24483D] hover:border-[#10B981]'
+                          : 'bg-[var(--app-surface)] text-[var(--brand-soft-white)] border-[var(--brand-border)] hover:border-[var(--brand-electric-cyan)]'
                       }`}
                     >
                       <Download className="w-3.5 h-3.5" />
@@ -1072,11 +1120,11 @@ export default function App() {
                       className={`p-1.5 rounded-md transition-colors cursor-pointer border disabled:opacity-40 disabled:cursor-not-allowed ${
                         logTheme === 'high_contrast'
                           ? 'bg-zinc-900 text-white border-white/40 hover:bg-zinc-800'
-                          : 'bg-[#102B25] text-[#F0F7F3] border-[#24483D] hover:border-[#10B981]'
+                          : 'bg-[var(--app-surface)] text-[var(--brand-soft-white)] border-[var(--brand-border)] hover:border-[var(--brand-electric-cyan)]'
                       }`}
                     >
                       {copiedLogs ? (
-                        <Check className="w-3.5 h-3.5 text-[#10B981]" />
+                        <Check className="w-3.5 h-3.5 text-[var(--brand-electric-cyan)]" />
                       ) : (
                         <Copy className="w-3.5 h-3.5" />
                       )}
@@ -1088,7 +1136,7 @@ export default function App() {
                       className={`flex items-center gap-1 px-2 py-1 rounded-md text-[10px] font-mono transition-colors cursor-pointer border ${
                         logTheme === 'high_contrast'
                           ? 'bg-zinc-900 text-white border-white/40 hover:bg-zinc-800'
-                          : 'bg-[#102B25] text-[#10B981] border-[#24483D] hover:border-[#10B981]'
+                          : 'bg-[var(--app-surface)] text-[var(--brand-electric-cyan)] border-[var(--brand-border)] hover:border-[var(--brand-electric-cyan)]'
                       }`}
                     >
                       <Keyboard className="w-3.5 h-3.5" />
@@ -1102,7 +1150,7 @@ export default function App() {
                       className={`px-2.5 py-1 rounded-md text-[10px] font-bold transition-colors cursor-pointer border ${
                         logTheme === 'high_contrast'
                           ? 'bg-white text-black border-white hover:bg-zinc-200'
-                          : 'bg-[#102B25] text-[#F0F7F3] border-[#24483D] hover:border-[#10B981]'
+                          : 'bg-[var(--app-surface)] text-[var(--brand-soft-white)] border-[var(--brand-border)] hover:border-[var(--brand-electric-cyan)]'
                       }`}
                     >
                       {logTheme === 'emerald_dark' ? 'Emerald Dark' : 'High Contrast'}
@@ -1113,11 +1161,11 @@ export default function App() {
                   className={`px-3.5 py-2 flex flex-wrap items-center gap-2 border-b ${
                     logTheme === 'high_contrast'
                       ? 'bg-zinc-950 border-white/20'
-                      : 'bg-[#0A1B18] border-[#24483D]'
+                      : 'bg-[var(--app-surface)] border-[var(--brand-border)]'
                   }`}
                 >
                   <div className="relative flex-1 min-w-[160px]">
-                    <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[#A7BDB2]" />
+                    <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--brand-muted-silver)]" />
                     <input
                       type="text"
                       value={logSearchQuery}
@@ -1126,7 +1174,7 @@ export default function App() {
                       className={`w-full pl-8 pr-2.5 py-1 rounded-md text-[11px] focus:outline-none border ${
                         logTheme === 'high_contrast'
                           ? 'bg-black text-white border-white/30 placeholder:text-zinc-500'
-                          : 'bg-[#071B18] text-[#F0F7F3] border-[#24483D] placeholder:text-[#A7BDB2]/60'
+                          : 'bg-[var(--app-bg)] text-[var(--brand-soft-white)] border-[var(--brand-border)] placeholder:text-[var(--brand-muted-silver)]/60'
                       }`}
                     />
                   </div>
@@ -1138,7 +1186,7 @@ export default function App() {
                     className={`px-2.5 py-1 rounded-md text-[11px] font-semibold focus:outline-none border cursor-pointer ${
                       logTheme === 'high_contrast'
                         ? 'bg-black text-white border-white/30'
-                        : 'bg-[#071B18] text-[#F0F7F3] border-[#24483D]'
+                        : 'bg-[var(--app-bg)] text-[var(--brand-soft-white)] border-[var(--brand-border)]'
                     }`}
                   >
                     <option value="ALL">All Tags</option>
@@ -1147,7 +1195,7 @@ export default function App() {
                     <option value="DONE">[DONE]</option>
                     <option value="ERROR">[ERROR]</option>
                   </select>
-                  <div className="flex items-center gap-1.5 text-[10px] font-mono text-[#A7BDB2]">
+                  <div className="flex items-center gap-1.5 text-[10px] font-mono text-[var(--brand-muted-silver)]">
                     <span>Rate {ttsRate.toFixed(1)}x</span>
                     <input
                       type="range"
@@ -1160,11 +1208,11 @@ export default function App() {
                         setTtsRate(val);
                         localStorage.setItem('zyntheor_tts_rate', String(val));
                       }}
-                      className="w-14 accent-[#10B981] cursor-pointer"
+                      className="w-14 accent-[var(--brand-electric-cyan)] cursor-pointer"
                       title="TTS Speech Rate"
                     />
                   </div>
-                  <div className="flex items-center gap-1.5 text-[10px] font-mono text-[#A7BDB2]">
+                  <div className="flex items-center gap-1.5 text-[10px] font-mono text-[var(--brand-muted-silver)]">
                     <span>Pitch {ttsPitch.toFixed(1)}x</span>
                     <input
                       type="range"
@@ -1177,11 +1225,11 @@ export default function App() {
                         setTtsPitch(val);
                         localStorage.setItem('zyntheor_tts_pitch', String(val));
                       }}
-                      className="w-14 accent-[#F59E0B] cursor-pointer"
+                      className="w-14 accent-[var(--brand-aurora-coral)] cursor-pointer"
                       title="TTS Pitch"
                     />
                   </div>
-                  <div className="flex items-center gap-1.5 text-[10px] font-mono text-[#A7BDB2]">
+                  <div className="flex items-center gap-1.5 text-[10px] font-mono text-[var(--brand-muted-silver)]">
                     <span>Vol {ttsVolume.toFixed(1)}x</span>
                     <input
                       type="range"
@@ -1194,7 +1242,7 @@ export default function App() {
                         setTtsVolume(val);
                         localStorage.setItem('zyntheor_tts_volume', String(val));
                       }}
-                      className="w-14 accent-[#10B981] cursor-pointer"
+                      className="w-14 accent-[var(--brand-electric-cyan)] cursor-pointer"
                       title="TTS Volume Gain"
                     />
                   </div>
@@ -1205,7 +1253,7 @@ export default function App() {
                         setTtsVoiceUri(e.target.value);
                         localStorage.setItem('zyntheor_tts_voice', e.target.value);
                       }}
-                      className="max-w-[140px] px-2 py-1 rounded-md text-[10px] font-mono bg-[#071B18] text-[#F0F7F3] border border-[#24483D] cursor-pointer"
+                      className="max-w-[140px] px-2 py-1 rounded-md text-[10px] font-mono bg-[var(--app-bg)] text-[var(--brand-soft-white)] border border-[var(--brand-border)] cursor-pointer"
                       title="Select TTS Voice"
                     >
                       <option value="">Default Voice</option>
@@ -1218,8 +1266,8 @@ export default function App() {
                   )}
                 </div>
                 {bulkMode && selectedLogIndices.length > 0 && (
-                  <div className="px-3.5 py-1.5 flex items-center gap-2 bg-[#102B25] border-b border-[#24483D] text-[10px] font-mono">
-                    <span className="text-[#10B981] font-bold">{selectedLogIndices.length} selected</span>
+                  <div className="px-3.5 py-1.5 flex items-center gap-2 bg-[var(--app-surface)] border-b border-[var(--brand-border)] text-[10px] font-mono">
+                    <span className="text-[var(--brand-electric-cyan)] font-bold">{selectedLogIndices.length} selected</span>
                     <button
                       type="button"
                       onClick={() => {
@@ -1242,7 +1290,7 @@ export default function App() {
                         a.click();
                         URL.revokeObjectURL(url);
                       }}
-                      className="px-2 py-0.5 rounded bg-[#071B18] text-[#F0F7F3] border border-[#24483D] cursor-pointer"
+                      className="px-2 py-0.5 rounded bg-[var(--app-bg)] text-[var(--brand-soft-white)] border border-[var(--brand-border)] cursor-pointer"
                     >
                       Export Selected
                     </button>
@@ -1254,20 +1302,20 @@ export default function App() {
                         );
                         setSelectedLogIndices([]);
                       }}
-                      className="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 cursor-pointer"
+                      className="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 cursor-pointer"
                     >
                       Categorize [AUDIT]
                     </button>
                   </div>
                 )}
                 {showPerfMetrics && (
-                  <div className="px-3.5 py-1.5 flex items-center gap-4 bg-[#0D211E] border-b border-[#24483D] text-[10px] font-mono text-[#A7BDB2]">
+                  <div className="px-3.5 py-1.5 flex items-center gap-4 bg-[var(--app-surface)] border-b border-[var(--brand-border)] text-[10px] font-mono text-[var(--brand-muted-silver)]">
                     <span>
-                      Total Execution: <strong className="text-[#F0F7F3]">{totalExecMs !== null ? `${totalExecMs} ms` : 'Running / N/A'}</strong>
+                      Total Execution: <strong className="text-[var(--brand-soft-white)]">{totalExecMs !== null ? `${totalExecMs} ms` : 'Running / N/A'}</strong>
                     </span>
                     <span>
                       Throughput:{' '}
-                      <strong className="text-[#10B981]">
+                      <strong className="text-[var(--brand-electric-cyan)]">
                         {totalExecMs && totalExecMs > 0
                           ? `${((quickLogs.length / totalExecMs) * 1000).toFixed(2)} steps/s`
                           : 'N/A'}
@@ -1280,16 +1328,16 @@ export default function App() {
                   className={`px-3.5 py-1.5 flex items-center gap-3 text-[10px] font-mono border-b ${
                     logTheme === 'high_contrast'
                       ? 'bg-zinc-950 border-white/20 text-white'
-                      : 'bg-[#071B18] border-[#24483D] text-[#A7BDB2]'
+                      : 'bg-[var(--app-bg)] border-[var(--brand-border)] text-[var(--brand-muted-silver)]'
                   }`}
                 >
                   <span className="text-rose-400 font-bold">
                     ERROR: {quickLogs.filter((l) => l.includes('[ERROR]')).length}
                   </span>
-                  <span className="text-amber-400 font-bold">
+                  <span className="text-rose-400 font-bold">
                     TESTER: {quickLogs.filter((l) => l.includes('[TESTER]')).length}
                   </span>
-                  <span className="text-emerald-400 font-bold">
+                  <span className="text-cyan-400 font-bold">
                     DONE: {quickLogs.filter((l) => l.includes('[DONE]')).length}
                   </span>
                   {quickLogs.length > 0 && (() => {
@@ -1307,7 +1355,7 @@ export default function App() {
                         <svg width="64" height="20" viewBox="0 0 100 20" className="overflow-visible">
                           <polyline
                             fill="none"
-                            stroke="#10B981"
+                            stroke="var(--brand-electric-cyan)"
                             strokeWidth="2"
                             strokeLinecap="round"
                             strokeLinejoin="round"
@@ -1344,10 +1392,10 @@ export default function App() {
                       }
                     }
                   }}
-                  className="p-4 max-h-56 overflow-y-auto space-y-1.5 focus:outline-none focus:ring-1 focus:ring-[#10B981]/40"
+                  className="p-4 max-h-56 overflow-y-auto space-y-1.5 focus:outline-none focus:ring-1 focus:ring-[var(--brand-electric-cyan)]/40"
                 >
                   {quickLogs.length === 0 ? (
-                    <span className={logTheme === 'high_contrast' ? 'text-zinc-300 italic' : 'text-[#A7BDB2]/70 italic'}>
+                    <span className={logTheme === 'high_contrast' ? 'text-zinc-300 italic' : 'text-[var(--brand-muted-silver)]/70 italic'}>
                       {lang === 'th' 
                         ? 'กด "สั่งการประมวลผล" เพื่อเริ่มการประมวลผลและดูเส้นทางการคิด' 
                         : 'Click "Dispatch Engine" to stream real native execution trace.'}
@@ -1379,26 +1427,26 @@ export default function App() {
                         tag === 'ERROR'
                           ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
                           : tag === 'DONE'
-                          ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                          ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40'
                           : tag === 'TESTER'
-                          ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+                          ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
                           : tag === 'INIT'
                           ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40'
-                          : 'bg-[#102B25] text-[#A7BDB2] border-[#24483D]';
+                          : 'bg-[var(--app-surface)] text-[var(--brand-muted-silver)] border-[var(--brand-border)]';
 
                       const isNegative = /\[ERROR\]|fail|error|blocked/i.test(log);
                       const isPositive = /\[DONE\]|success|verified|exitCode:\s*0|passed/i.test(log);
                       const sentimentDotClass = isNegative
                         ? 'bg-rose-400'
                         : isPositive
-                        ? 'bg-emerald-400'
-                        : 'bg-amber-400';
+                        ? 'bg-cyan-400'
+                        : 'bg-rose-400';
 
                       return (
                         <div
                           key={idx}
                           className={`text-[11px] leading-relaxed flex items-start gap-2 ${
-                            logTheme === 'high_contrast' ? 'text-white' : 'text-[#F0F7F3]'
+                            logTheme === 'high_contrast' ? 'text-white' : 'text-[var(--brand-soft-white)]'
                           }`}
                         >
                           {bulkMode && (
@@ -1410,17 +1458,17 @@ export default function App() {
                                   e.target.checked ? [...prev, idx] : prev.filter((i) => i !== idx)
                                 );
                               }}
-                              className="mt-1 accent-[#10B981] cursor-pointer shrink-0"
+                              className="mt-1 accent-[var(--brand-electric-cyan)] cursor-pointer shrink-0"
                             />
                           )}
                           <span
                             className={`w-1.5 h-1.5 rounded-full mt-1.5 shrink-0 ${sentimentDotClass}`}
                             title={isNegative ? 'Alert' : isPositive ? 'Positive' : 'Neutral'}
                           />
-                          <span className="text-[10px] text-[#A7BDB2]/50 shrink-0 select-none w-5 text-right">
+                          <span className="text-[10px] text-[var(--brand-muted-silver)]/50 shrink-0 select-none w-5 text-right">
                             {idx + 1}
                           </span>
-                          <span className="text-[10px] text-[#A7BDB2]/70 shrink-0 select-none">
+                          <span className="text-[10px] text-[var(--brand-muted-silver)]/70 shrink-0 select-none">
                             {ts}
                           </span>
                           {tag && (
@@ -1445,13 +1493,13 @@ export default function App() {
                 <div 
                   className="flex flex-col gap-1 p-3 rounded-xl text-xs font-semibold"
                   style={{
-                    backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                    backgroundColor: 'color-mix(in srgb, var(--brand-electric-cyan) 12%, transparent)',
                     color: 'var(--status-verified)',
-                    border: '1px solid rgba(16, 185, 129, 0.3)'
+                    border: '1px solid color-mix(in srgb, var(--brand-electric-cyan) 30%, transparent)'
                   }}
                 >
                   <div className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                    <CheckCircle2 className="w-4 h-4 text-cyan-500" />
                     <span>
                       {lang === 'th'
                         ? 'การทำงานเสร็จสิ้น (exitCode 0) บันทึก SHA-256 ลง Audit Ledger สำเร็จ'
@@ -1459,7 +1507,7 @@ export default function App() {
                     </span>
                   </div>
                   {verificationHash && (
-                    <div className="text-[10px] font-mono text-[#A7BDB2] truncate">
+                    <div className="text-[10px] font-mono text-[var(--brand-muted-silver)] truncate">
                       Verification Hash (SHA-256): {verificationHash}
                     </div>
                   )}
@@ -1474,9 +1522,9 @@ export default function App() {
                 backgroundColor: 'var(--app-surface)'
               }}
             >
-              <div className="hidden sm:flex items-center gap-2 text-[11px] font-mono text-[#A7BDB2]">
+              <div className="hidden sm:flex items-center gap-2 text-[11px] font-mono text-[var(--brand-muted-silver)]">
                 <span>Shortcut:</span>
-                <kbd className="px-1.5 py-0.5 rounded bg-black/30 border border-[#24483D] text-[#10B981] font-bold text-[10px]">
+                <kbd className="px-1.5 py-0.5 rounded bg-black/30 border border-[var(--brand-border)] text-[var(--brand-electric-cyan)] font-bold text-[10px]">
                   Ctrl + Enter
                 </kbd>
                 <span className="opacity-60">to dispatch</span>
@@ -1508,39 +1556,39 @@ export default function App() {
       {/* Snapshot Comparison Sidebar Overlay */}
       {isSnapshotDrawerOpen && (
         <div className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm flex justify-end">
-          <div className="w-full max-w-md bg-[#0D211E] border-l border-[#24483D] h-full flex flex-col shadow-2xl">
-            <div className="px-5 py-4 flex items-center justify-between border-b border-[#24483D] bg-[#102B25]">
+          <div className="w-full max-w-md bg-[var(--app-surface)] border-l border-[var(--brand-border)] h-full flex flex-col shadow-2xl">
+            <div className="px-5 py-4 flex items-center justify-between border-b border-[var(--brand-border)] bg-[var(--app-surface)]">
               <div className="flex items-center gap-2">
-                <History className="w-4 h-4 text-[#10B981]" />
-                <h3 className="text-sm font-bold text-[#F0F7F3]">
+                <History className="w-4 h-4 text-[var(--brand-electric-cyan)]" />
+                <h3 className="text-sm font-bold text-[var(--brand-soft-white)]">
                   Execution Snapshots ({snapshots.length})
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setIsSnapshotDrawerOpen(false)}
-                className="p-1 rounded-lg text-[#A7BDB2] hover:text-white cursor-pointer"
+                className="p-1 rounded-lg text-[var(--brand-muted-silver)] hover:text-white cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
             <div className="p-4 flex-1 overflow-y-auto space-y-3">
               {snapshots.length === 0 ? (
-                <div className="text-xs text-[#A7BDB2] italic">
+                <div className="text-xs text-[var(--brand-muted-silver)] italic">
                   No snapshots saved yet. Click the camera icon in the log header to save a snapshot.
                 </div>
               ) : (
                 snapshots.map((snap) => (
                   <div
                     key={snap.id}
-                    className="p-3 rounded-xl bg-[#071B18] border border-[#24483D] space-y-2"
+                    className="p-3 rounded-xl bg-[var(--app-bg)] border border-[var(--brand-border)] space-y-2"
                   >
                     <div className="flex items-center justify-between text-[11px] font-mono">
-                      <span className="text-[#10B981] font-bold">{snap.logs.length} entries</span>
-                      <span className="text-[#A7BDB2]">{new Date(snap.timestamp).toLocaleTimeString()}</span>
+                      <span className="text-[var(--brand-electric-cyan)] font-bold">{snap.logs.length} entries</span>
+                      <span className="text-[var(--brand-muted-silver)]">{new Date(snap.timestamp).toLocaleTimeString()}</span>
                     </div>
-                    <div className="text-xs font-semibold text-[#F0F7F3] truncate">{snap.goal}</div>
-                    <div className="max-h-32 overflow-y-auto bg-[#0A1B18] p-2 rounded-lg border border-[#24483D] font-mono text-[10px] text-[#A7BDB2] space-y-1">
+                    <div className="text-xs font-semibold text-[var(--brand-soft-white)] truncate">{snap.goal}</div>
+                    <div className="max-h-32 overflow-y-auto bg-[var(--app-surface)] p-2 rounded-lg border border-[var(--brand-border)] font-mono text-[10px] text-[var(--brand-muted-silver)] space-y-1">
                       {snap.logs.map((l, i) => (
                         <div key={i} className="truncate">
                           <span className="opacity-50 mr-1.5">{i + 1}.</span>
@@ -1576,7 +1624,7 @@ export default function App() {
             >
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-lg vivid-gradient-brand flex items-center justify-center text-white font-bold shrink-0 shadow-sm">
-                  <Keyboard className="w-4 h-4 text-[#FFB454]" />
+                  <Keyboard className="w-4 h-4 text-[var(--brand-aurora-coral)]" />
                 </div>
                 <div>
                   <h3 className="font-bold text-sm tracking-tight" style={{ color: 'var(--app-text-primary)' }}>
@@ -1600,32 +1648,32 @@ export default function App() {
             <div className="p-6 space-y-5 overflow-y-auto">
               {/* Category 1: Execution & Dispatch */}
               <div>
-                <h4 className="text-[11px] font-bold uppercase tracking-wider text-[#10B981] mb-2.5 flex items-center gap-1.5">
+                <h4 className="text-[11px] font-bold uppercase tracking-wider text-[var(--brand-electric-cyan)] mb-2.5 flex items-center gap-1.5">
                   <Terminal className="w-3.5 h-3.5" />
                   <span>{lang === 'th' ? 'การสั่งการและควบคุม Modal' : 'Intelligence Dispatch & Modals'}</span>
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                  <div className="p-2.5 rounded-xl bg-[#0D211E] border border-[#24483D] flex items-center justify-between">
-                    <span className="text-[#A7BDB2]">{lang === 'th' ? 'เปิด/ปิด หน้าต่างด่วน' : 'Toggle Quick Task'}</span>
-                    <kbd className="px-2 py-0.5 rounded bg-black/40 text-[#FFB454] font-mono font-bold text-[11px] border border-[#24483D]">
+                  <div className="p-2.5 rounded-xl bg-[var(--app-surface)] border border-[var(--brand-border)] flex items-center justify-between">
+                    <span className="text-[var(--brand-muted-silver)]">{lang === 'th' ? 'เปิด/ปิด หน้าต่างด่วน' : 'Toggle Quick Task'}</span>
+                    <kbd className="px-2 py-0.5 rounded bg-black/40 text-[var(--brand-aurora-coral)] font-mono font-bold text-[11px] border border-[var(--brand-border)]">
                       Ctrl + K
                     </kbd>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-[#0D211E] border border-[#24483D] flex items-center justify-between">
-                    <span className="text-[#A7BDB2]">{lang === 'th' ? 'สั่งการประมวลผลทันที' : 'Dispatch Engine'}</span>
-                    <kbd className="px-2 py-0.5 rounded bg-black/40 text-[#10B981] font-mono font-bold text-[11px] border border-[#24483D]">
+                  <div className="p-2.5 rounded-xl bg-[var(--app-surface)] border border-[var(--brand-border)] flex items-center justify-between">
+                    <span className="text-[var(--brand-muted-silver)]">{lang === 'th' ? 'สั่งการประมวลผลทันที' : 'Dispatch Engine'}</span>
+                    <kbd className="px-2 py-0.5 rounded bg-black/40 text-[var(--brand-electric-cyan)] font-mono font-bold text-[11px] border border-[var(--brand-border)]">
                       Ctrl + Enter
                     </kbd>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-[#0D211E] border border-[#24483D] flex items-center justify-between">
-                    <span className="text-[#A7BDB2]">{lang === 'th' ? 'ปิดหน้าต่าง / ถอยกลับ' : 'Close Active Modal'}</span>
-                    <kbd className="px-2 py-0.5 rounded bg-black/40 text-[#F0F7F3] font-mono font-bold text-[11px] border border-[#24483D]">
+                  <div className="p-2.5 rounded-xl bg-[var(--app-surface)] border border-[var(--brand-border)] flex items-center justify-between">
+                    <span className="text-[var(--brand-muted-silver)]">{lang === 'th' ? 'ปิดหน้าต่าง / ถอยกลับ' : 'Close Active Modal'}</span>
+                    <kbd className="px-2 py-0.5 rounded bg-black/40 text-[var(--brand-soft-white)] font-mono font-bold text-[11px] border border-[var(--brand-border)]">
                       Esc
                     </kbd>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-[#0D211E] border border-[#24483D] flex items-center justify-between">
-                    <span className="text-[#A7BDB2]">{lang === 'th' ? 'เปิดหน้านี้ (คำแนะนำ)' : 'Show Shortcuts'}</span>
-                    <kbd className="px-2 py-0.5 rounded bg-black/40 text-[#10B981] font-mono font-bold text-[11px] border border-[#24483D]">
+                  <div className="p-2.5 rounded-xl bg-[var(--app-surface)] border border-[var(--brand-border)] flex items-center justify-between">
+                    <span className="text-[var(--brand-muted-silver)]">{lang === 'th' ? 'เปิดหน้านี้ (คำแนะนำ)' : 'Show Shortcuts'}</span>
+                    <kbd className="px-2 py-0.5 rounded bg-black/40 text-[var(--brand-electric-cyan)] font-mono font-bold text-[11px] border border-[var(--brand-border)]">
                       Ctrl + / or ?
                     </kbd>
                   </div>
@@ -1634,44 +1682,44 @@ export default function App() {
 
               {/* Category 2: Trace & Terminal Actions */}
               <div>
-                <h4 className="text-[11px] font-bold uppercase tracking-wider text-[#FFB454] mb-2.5 flex items-center gap-1.5">
+                <h4 className="text-[11px] font-bold uppercase tracking-wider text-[var(--brand-aurora-coral)] mb-2.5 flex items-center gap-1.5">
                   <History className="w-3.5 h-3.5" />
                   <span>{lang === 'th' ? 'การจัดการบันทึกและสแนปช็อต' : 'Trace & Audit Log Management'}</span>
                 </h4>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                  <div className="p-2.5 rounded-xl bg-[#0D211E] border border-[#24483D] flex items-center justify-between">
-                    <span className="text-[#A7BDB2]">{lang === 'th' ? 'คัดลอกบันทึกทั้งหมด' : 'Copy Full Trace'}</span>
-                    <kbd className="px-2 py-0.5 rounded bg-black/40 text-[#F0F7F3] font-mono font-bold text-[11px] border border-[#24483D]">
+                  <div className="p-2.5 rounded-xl bg-[var(--app-surface)] border border-[var(--brand-border)] flex items-center justify-between">
+                    <span className="text-[var(--brand-muted-silver)]">{lang === 'th' ? 'คัดลอกบันทึกทั้งหมด' : 'Copy Full Trace'}</span>
+                    <kbd className="px-2 py-0.5 rounded bg-black/40 text-[var(--brand-soft-white)] font-mono font-bold text-[11px] border border-[var(--brand-border)]">
                       Ctrl + Shift + C
                     </kbd>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-[#0D211E] border border-[#24483D] flex items-center justify-between">
-                    <span className="text-[#A7BDB2]">{lang === 'th' ? 'ดาวน์โหลดไฟล์ .log' : 'Download .log File'}</span>
-                    <kbd className="px-2 py-0.5 rounded bg-black/40 text-[#F0F7F3] font-mono font-bold text-[11px] border border-[#24483D]">
+                  <div className="p-2.5 rounded-xl bg-[var(--app-surface)] border border-[var(--brand-border)] flex items-center justify-between">
+                    <span className="text-[var(--brand-muted-silver)]">{lang === 'th' ? 'ดาวน์โหลดไฟล์ .log' : 'Download .log File'}</span>
+                    <kbd className="px-2 py-0.5 rounded bg-black/40 text-[var(--brand-soft-white)] font-mono font-bold text-[11px] border border-[var(--brand-border)]">
                       Ctrl + Shift + D
                     </kbd>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-[#0D211E] border border-[#24483D] flex items-center justify-between">
-                    <span className="text-[#A7BDB2]">{lang === 'th' ? 'บันทึก Snapshot' : 'Take Snapshot'}</span>
-                    <kbd className="px-2 py-0.5 rounded bg-black/40 text-[#10B981] font-mono font-bold text-[11px] border border-[#24483D]">
+                  <div className="p-2.5 rounded-xl bg-[var(--app-surface)] border border-[var(--brand-border)] flex items-center justify-between">
+                    <span className="text-[var(--brand-muted-silver)]">{lang === 'th' ? 'บันทึก Snapshot' : 'Take Snapshot'}</span>
+                    <kbd className="px-2 py-0.5 rounded bg-black/40 text-[var(--brand-electric-cyan)] font-mono font-bold text-[11px] border border-[var(--brand-border)]">
                       Ctrl + Shift + S
                     </kbd>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-[#0D211E] border border-[#24483D] flex items-center justify-between">
-                    <span className="text-[#A7BDB2]">{lang === 'th' ? 'ประวัติ Snapshots' : 'Snapshot Drawer'}</span>
-                    <kbd className="px-2 py-0.5 rounded bg-black/40 text-[#FFB454] font-mono font-bold text-[11px] border border-[#24483D]">
+                  <div className="p-2.5 rounded-xl bg-[var(--app-surface)] border border-[var(--brand-border)] flex items-center justify-between">
+                    <span className="text-[var(--brand-muted-silver)]">{lang === 'th' ? 'ประวัติ Snapshots' : 'Snapshot Drawer'}</span>
+                    <kbd className="px-2 py-0.5 rounded bg-black/40 text-[var(--brand-aurora-coral)] font-mono font-bold text-[11px] border border-[var(--brand-border)]">
                       Alt + H
                     </kbd>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-[#0D211E] border border-[#24483D] flex items-center justify-between">
-                    <span className="text-[#A7BDB2]">{lang === 'th' ? 'ล้างบันทึกปัจจุบัน' : 'Clear Logs'}</span>
-                    <kbd className="px-2 py-0.5 rounded bg-black/40 text-rose-300 font-mono font-bold text-[11px] border border-[#24483D]">
+                  <div className="p-2.5 rounded-xl bg-[var(--app-surface)] border border-[var(--brand-border)] flex items-center justify-between">
+                    <span className="text-[var(--brand-muted-silver)]">{lang === 'th' ? 'ล้างบันทึกปัจจุบัน' : 'Clear Logs'}</span>
+                    <kbd className="px-2 py-0.5 rounded bg-black/40 text-rose-300 font-mono font-bold text-[11px] border border-[var(--brand-border)]">
                       Alt + C
                     </kbd>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-[#0D211E] border border-[#24483D] flex items-center justify-between">
-                    <span className="text-[#A7BDB2]">{lang === 'th' ? 'เลื่อนบนสุด / ล่างสุด' : 'Scroll Top / End'}</span>
-                    <kbd className="px-2 py-0.5 rounded bg-black/40 text-[#A7BDB2] font-mono font-bold text-[10px] border border-[#24483D]">
+                  <div className="p-2.5 rounded-xl bg-[var(--app-surface)] border border-[var(--brand-border)] flex items-center justify-between">
+                    <span className="text-[var(--brand-muted-silver)]">{lang === 'th' ? 'เลื่อนบนสุด / ล่างสุด' : 'Scroll Top / End'}</span>
+                    <kbd className="px-2 py-0.5 rounded bg-black/40 text-[var(--brand-muted-silver)] font-mono font-bold text-[10px] border border-[var(--brand-border)]">
                       Ctrl + Home / End
                     </kbd>
                   </div>
@@ -1684,41 +1732,41 @@ export default function App() {
                   <span>{lang === 'th' ? 'การสลับโมดูลระบบด่วน' : 'Rapid Module Switching (Alt + 1..9)'}</span>
                 </h4>
                 <div className="grid grid-cols-3 gap-2 text-[11px] font-mono">
-                  <div className="p-2 rounded-lg bg-[#0D211E] border border-[#24483D] flex items-center justify-between">
-                    <span className="text-[#A7BDB2] truncate">1. Command</span>
-                    <kbd className="text-[#FFB454]">Alt+1</kbd>
+                  <div className="p-2 rounded-lg bg-[var(--app-surface)] border border-[var(--brand-border)] flex items-center justify-between">
+                    <span className="text-[var(--brand-muted-silver)] truncate">1. Command</span>
+                    <kbd className="text-[var(--brand-aurora-coral)]">Alt+1</kbd>
                   </div>
-                  <div className="p-2 rounded-lg bg-[#0D211E] border border-[#24483D] flex items-center justify-between">
-                    <span className="text-[#A7BDB2] truncate">2. Chat</span>
-                    <kbd className="text-[#FFB454]">Alt+2</kbd>
+                  <div className="p-2 rounded-lg bg-[var(--app-surface)] border border-[var(--brand-border)] flex items-center justify-between">
+                    <span className="text-[var(--brand-muted-silver)] truncate">2. Chat</span>
+                    <kbd className="text-[var(--brand-aurora-coral)]">Alt+2</kbd>
                   </div>
-                  <div className="p-2 rounded-lg bg-[#0D211E] border border-[#24483D] flex items-center justify-between">
-                    <span className="text-[#A7BDB2] truncate">3. Core</span>
-                    <kbd className="text-[#FFB454]">Alt+3</kbd>
+                  <div className="p-2 rounded-lg bg-[var(--app-surface)] border border-[var(--brand-border)] flex items-center justify-between">
+                    <span className="text-[var(--brand-muted-silver)] truncate">3. Core</span>
+                    <kbd className="text-[var(--brand-aurora-coral)]">Alt+3</kbd>
                   </div>
-                  <div className="p-2 rounded-lg bg-[#0D211E] border border-[#24483D] flex items-center justify-between">
-                    <span className="text-[#A7BDB2] truncate">4. DevStudio</span>
-                    <kbd className="text-[#FFB454]">Alt+4</kbd>
+                  <div className="p-2 rounded-lg bg-[var(--app-surface)] border border-[var(--brand-border)] flex items-center justify-between">
+                    <span className="text-[var(--brand-muted-silver)] truncate">4. DevStudio</span>
+                    <kbd className="text-[var(--brand-aurora-coral)]">Alt+4</kbd>
                   </div>
-                  <div className="p-2 rounded-lg bg-[#0D211E] border border-[#24483D] flex items-center justify-between">
-                    <span className="text-[#A7BDB2] truncate">5. Research</span>
-                    <kbd className="text-[#FFB454]">Alt+5</kbd>
+                  <div className="p-2 rounded-lg bg-[var(--app-surface)] border border-[var(--brand-border)] flex items-center justify-between">
+                    <span className="text-[var(--brand-muted-silver)] truncate">5. Research</span>
+                    <kbd className="text-[var(--brand-aurora-coral)]">Alt+5</kbd>
                   </div>
-                  <div className="p-2 rounded-lg bg-[#0D211E] border border-[#24483D] flex items-center justify-between">
-                    <span className="text-[#A7BDB2] truncate">6. Auto</span>
-                    <kbd className="text-[#FFB454]">Alt+6</kbd>
+                  <div className="p-2 rounded-lg bg-[var(--app-surface)] border border-[var(--brand-border)] flex items-center justify-between">
+                    <span className="text-[var(--brand-muted-silver)] truncate">6. Auto</span>
+                    <kbd className="text-[var(--brand-aurora-coral)]">Alt+6</kbd>
                   </div>
-                  <div className="p-2 rounded-lg bg-[#0D211E] border border-[#24483D] flex items-center justify-between">
-                    <span className="text-[#A7BDB2] truncate">7. Knowledge</span>
-                    <kbd className="text-[#FFB454]">Alt+7</kbd>
+                  <div className="p-2 rounded-lg bg-[var(--app-surface)] border border-[var(--brand-border)] flex items-center justify-between">
+                    <span className="text-[var(--brand-muted-silver)] truncate">7. Knowledge</span>
+                    <kbd className="text-[var(--brand-aurora-coral)]">Alt+7</kbd>
                   </div>
-                  <div className="p-2 rounded-lg bg-[#0D211E] border border-[#24483D] flex items-center justify-between">
-                    <span className="text-[#A7BDB2] truncate">8. ModelLab</span>
-                    <kbd className="text-[#FFB454]">Alt+8</kbd>
+                  <div className="p-2 rounded-lg bg-[var(--app-surface)] border border-[var(--brand-border)] flex items-center justify-between">
+                    <span className="text-[var(--brand-muted-silver)] truncate">8. ModelLab</span>
+                    <kbd className="text-[var(--brand-aurora-coral)]">Alt+8</kbd>
                   </div>
-                  <div className="p-2 rounded-lg bg-[#0D211E] border border-[#24483D] flex items-center justify-between">
-                    <span className="text-[#A7BDB2] truncate">9. Governance</span>
-                    <kbd className="text-[#FFB454]">Alt+9</kbd>
+                  <div className="p-2 rounded-lg bg-[var(--app-surface)] border border-[var(--brand-border)] flex items-center justify-between">
+                    <span className="text-[var(--brand-muted-silver)] truncate">9. Governance</span>
+                    <kbd className="text-[var(--brand-aurora-coral)]">Alt+9</kbd>
                   </div>
                 </div>
               </div>
@@ -1731,13 +1779,13 @@ export default function App() {
                 backgroundColor: 'var(--app-surface)'
               }}
             >
-              <span className="text-[11px] font-mono text-[#A7BDB2]">
+              <span className="text-[11px] font-mono text-[var(--brand-muted-silver)]">
                 {lang === 'th' ? 'รองรับทั้ง macOS (⌘) และ Windows/Linux (Ctrl)' : 'Compatible with macOS (Cmd) & Linux/Windows (Ctrl)'}
               </span>
               <button
                 type="button"
                 onClick={() => setIsShortcutsModalOpen(false)}
-                className="px-4 py-1.5 text-xs font-semibold rounded-xl bg-[#102B25] border border-[#24483D] text-[#F0F7F3] hover:border-[#10B981] transition-colors cursor-pointer"
+                className="px-4 py-1.5 text-xs font-semibold rounded-xl bg-[var(--app-surface)] border border-[var(--brand-border)] text-[var(--brand-soft-white)] hover:border-[var(--brand-electric-cyan)] transition-colors cursor-pointer"
               >
                 {lang === 'th' ? 'ปิดหน้านี้ (Esc)' : 'Dismiss (Esc)'}
               </button>

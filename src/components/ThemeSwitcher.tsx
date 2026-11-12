@@ -34,10 +34,10 @@ export const ThemeSwitcher: React.FC = () => {
       labelEn: 'Emerald Amber (Flagship)',
       subTh: 'Emerald Graphite & Amber Obsidian',
       subEn: 'Emerald Graphite & Amber Obsidian',
-      icon: <Sparkles className="w-4 h-4 text-[#10B981]" />,
-      bgPreview: '#071B18',
-      borderPreview: '#24483D',
-      accentPreview: '#10B981'
+      icon: <Sparkles className="w-4 h-4 text-[var(--brand-electric-cyan)]" />,
+      bgPreview: 'var(--app-bg)',
+      borderPreview: 'var(--brand-border)',
+      accentPreview: 'var(--brand-electric-cyan)'
     },
     {
       id: 'light',
@@ -45,10 +45,10 @@ export const ThemeSwitcher: React.FC = () => {
       labelEn: 'Emerald Light',
       subTh: 'Clean · Bright · Emerald',
       subEn: 'Clean · Bright · Emerald',
-      icon: <Sun className="w-4 h-4 text-amber-500" />,
-      bgPreview: '#F0F7F4',
-      borderPreview: '#CBDCD4',
-      accentPreview: '#047857'
+      icon: <Sun className="w-4 h-4 text-rose-500" />,
+      bgPreview: 'var(--brand-soft-white)',
+      borderPreview: '#CBD1E5',
+      accentPreview: 'var(--brand-cosmic-violet)'
     },
     {
       id: 'dark',
@@ -59,7 +59,7 @@ export const ThemeSwitcher: React.FC = () => {
       icon: <Moon className="w-4 h-4 text-cyan-400" />,
       bgPreview: '#070913',
       borderPreview: '#334155',
-      accentPreview: '#00D9FF'
+      accentPreview: 'var(--brand-electric-cyan)'
     },
     {
       id: 'midnight-navy',
@@ -70,7 +70,7 @@ export const ThemeSwitcher: React.FC = () => {
       icon: <Palette className="w-4 h-4 text-blue-400" />,
       bgPreview: '#050711',
       borderPreview: '#1E294B',
-      accentPreview: '#397BFF'
+      accentPreview: 'var(--brand-cosmic-violet)'
     },
     {
       id: 'vivid-cyan',
@@ -78,10 +78,10 @@ export const ThemeSwitcher: React.FC = () => {
       labelEn: 'Vivid Cyan',
       subTh: 'Electric Cyan Sovereign Glow',
       subEn: 'Electric Cyan Sovereign Glow',
-      icon: <Sparkles className="w-4 h-4 text-[#00D9FF]" />,
+      icon: <Sparkles className="w-4 h-4 text-[var(--brand-electric-cyan)]" />,
       bgPreview: '#040D14',
-      borderPreview: '#00D9FF44',
-      accentPreview: '#00D9FF'
+      borderPreview: 'var(--brand-electric-cyan)44',
+      accentPreview: 'var(--brand-electric-cyan)'
     },
     {
       id: 'royal-purple',
@@ -89,10 +89,10 @@ export const ThemeSwitcher: React.FC = () => {
       labelEn: 'Royal Purple',
       subTh: 'Cyberpunk Violet Luxury',
       subEn: 'Cyberpunk Violet Luxury',
-      icon: <Sparkles className="w-4 h-4 text-[#A855F7]" />,
+      icon: <Sparkles className="w-4 h-4 text-[var(--brand-cosmic-violet)]" />,
       bgPreview: '#0B0616',
-      borderPreview: '#A855F744',
-      accentPreview: '#A855F7'
+      borderPreview: 'var(--brand-cosmic-violet)44',
+      accentPreview: 'var(--brand-cosmic-violet)'
     },
     {
       id: 'system',
@@ -103,18 +103,18 @@ export const ThemeSwitcher: React.FC = () => {
       icon: <Laptop className="w-4 h-4 text-slate-400" />,
       bgPreview: 'linear-gradient(135deg, #F5F7FF 50%, #070913 50%)',
       borderPreview: '#94A3B8',
-      accentPreview: '#397BFF'
+      accentPreview: 'var(--brand-cosmic-violet)'
     }
   ];
 
   const presetAccents = [
-    { label: 'Vivid Blue', hex: '#397BFF' },
-    { label: 'Electric Cyan', hex: '#00D9FF' },
-    { label: 'Royal Purple', hex: '#7957FF' },
-    { label: 'Neon Violet', hex: '#A855F7' },
-    { label: 'Magenta', hex: '#F044C8' },
-    { label: 'Coral Flame', hex: '#FF647C' },
-    { label: 'Bright Orange', hex: '#FF9B42' },
+    { label: 'Vivid Blue', hex: 'var(--brand-cosmic-violet)' },
+    { label: 'Electric Cyan', hex: 'var(--brand-electric-cyan)' },
+    { label: 'Royal Purple', hex: 'var(--brand-cosmic-violet)' },
+    { label: 'Neon Violet', hex: 'var(--brand-cosmic-violet)' },
+    { label: 'Magenta', hex: 'var(--brand-cosmic-violet)' },
+    { label: 'Coral Flame', hex: 'var(--brand-coral-bright)' },
+    { label: 'Bright Orange', hex: 'var(--brand-aurora-coral)' },
     { label: 'Lime Green', hex: '#A3E635' }
   ];
 
@@ -194,7 +194,7 @@ export const ThemeSwitcher: React.FC = () => {
           </label>
           <div className="flex flex-wrap items-center gap-2">
             {presetAccents.map((pa) => {
-              const isActive = (customAccent || '#397BFF').toLowerCase() === pa.hex.toLowerCase();
+              const isActive = (customAccent || 'var(--brand-cosmic-violet)').toLowerCase() === pa.hex.toLowerCase();
               return (
                 <button
                   key={pa.hex}
@@ -219,16 +219,16 @@ export const ThemeSwitcher: React.FC = () => {
             <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl border border-[var(--app-card-border)] bg-[var(--app-input-bg)]">
               <input
                 type="color"
-                value={customAccent || '#397BFF'}
+                value={customAccent || 'var(--brand-cosmic-violet)'}
                 onChange={(e) => setCustomAccent(e.target.value)}
                 className="w-5 h-5 rounded cursor-pointer border-0 p-0 bg-transparent"
                 title="Pick custom color"
               />
               <input
                 type="text"
-                value={customAccent || '#397BFF'}
+                value={customAccent || 'var(--brand-cosmic-violet)'}
                 onChange={(e) => setCustomAccent(e.target.value)}
-                placeholder="#397BFF"
+                placeholder="var(--brand-cosmic-violet)"
                 className="w-20 text-[11px] font-mono bg-transparent text-[var(--app-text-primary)] focus:outline-none"
               />
             </div>
@@ -265,7 +265,7 @@ export const ThemeSwitcher: React.FC = () => {
         <div className="p-3.5 rounded-xl bg-[var(--app-bg)] border border-[var(--app-card-border)]">
           <div className="text-[11px] font-bold text-[var(--app-text-primary)] uppercase tracking-wider mb-2 flex items-center justify-between">
             <span>{lang === 'th' ? 'การรักษามาตรฐานการเข้าถึงและสีความปลอดภัย' : 'Accessibility & Status Color Invariants'}</span>
-            <span className="text-[10px] text-emerald-600 font-mono font-bold">AAA ACCESSIBLE</span>
+            <span className="text-[10px] text-cyan-600 font-mono font-bold">AAA ACCESSIBLE</span>
           </div>
           <p className="text-[11px] text-[var(--app-text-secondary)] mb-3 leading-relaxed">
             {lang === 'th'
@@ -274,7 +274,7 @@ export const ThemeSwitcher: React.FC = () => {
           </p>
 
           <div className="flex flex-wrap items-center gap-3 text-xs">
-            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/10 text-emerald-600 border border-emerald-500/30 font-bold font-mono">
+            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-cyan-500/10 text-cyan-600 border border-cyan-500/30 font-bold font-mono">
               <ShieldCheck className="w-3.5 h-3.5" />
               <span>VERIFIED / TAMPER-FREE</span>
             </div>

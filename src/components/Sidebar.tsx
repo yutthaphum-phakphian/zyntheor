@@ -67,42 +67,42 @@ export const Sidebar: React.FC<SidebarProps> = ({
     {
       groupKey: 'group.operations',
       items: [
-        { id: 'command_center', labelKey: 'nav.command_center', icon: LayoutDashboard, accentColor: '#10B981' },
-        { id: 'conversational_intelligence', labelKey: 'nav.conversational_intelligence', icon: Sparkles, accentColor: '#F59E0B' },
-        { id: 'intelligence_core', labelKey: 'nav.intelligence_core', icon: Cpu, accentColor: '#34D399' },
-        { id: 'model_laboratory', labelKey: 'nav.model_laboratory', icon: Binary, accentColor: '#10B981', minRole: 'Developer' }
+        { id: 'command_center', labelKey: 'nav.command_center', icon: LayoutDashboard, accentColor: 'var(--brand-electric-cyan)' },
+        { id: 'conversational_intelligence', labelKey: 'nav.conversational_intelligence', icon: Sparkles, accentColor: 'var(--brand-aurora-coral)' },
+        { id: 'intelligence_core', labelKey: 'nav.intelligence_core', icon: Cpu, accentColor: 'var(--brand-cosmic-violet)' },
+        { id: 'model_laboratory', labelKey: 'nav.model_laboratory', icon: Binary, accentColor: 'var(--brand-electric-cyan)', minRole: 'Developer' }
       ]
     },
     {
       groupKey: 'group.engineering',
       items: [
-        { id: 'dev_studio', labelKey: 'nav.dev_studio', icon: Code2, accentColor: '#10B981', minRole: 'Developer' },
-        { id: 'automation_center', labelKey: 'nav.automation_center', icon: Zap, accentColor: '#FFB454' },
-        { id: 'api_platform', labelKey: 'nav.api_platform', icon: Terminal, accentColor: '#34D399', minRole: 'Developer' }
+        { id: 'dev_studio', labelKey: 'nav.dev_studio', icon: Code2, accentColor: 'var(--brand-electric-cyan)', minRole: 'Developer' },
+        { id: 'automation_center', labelKey: 'nav.automation_center', icon: Zap, accentColor: 'var(--brand-aurora-coral)' },
+        { id: 'api_platform', labelKey: 'nav.api_platform', icon: Terminal, accentColor: 'var(--brand-cosmic-violet)', minRole: 'Developer' }
       ]
     },
     {
       groupKey: 'group.reasoning',
       items: [
-        { id: 'research_lab', labelKey: 'nav.research_lab', icon: FlaskConical, accentColor: '#F59E0B' },
-        { id: 'knowledge_hub', labelKey: 'nav.knowledge_hub', icon: BookOpen, accentColor: '#10B981' },
-        { id: 'experiment_center', labelKey: 'nav.experiment_center', icon: Microscope, accentColor: '#FFB454', minRole: 'Developer' }
+        { id: 'research_lab', labelKey: 'nav.research_lab', icon: FlaskConical, accentColor: 'var(--brand-aurora-coral)' },
+        { id: 'knowledge_hub', labelKey: 'nav.knowledge_hub', icon: BookOpen, accentColor: 'var(--brand-electric-cyan)' },
+        { id: 'experiment_center', labelKey: 'nav.experiment_center', icon: Microscope, accentColor: 'var(--brand-aurora-coral)', minRole: 'Developer' }
       ]
     },
     {
       groupKey: 'group.business',
       items: [
-        { id: 'marketplace', labelKey: 'nav.marketplace', icon: ShoppingBag, accentColor: '#10B981' },
-        { id: 'subscription_billing', labelKey: 'nav.subscription_billing', icon: CreditCard, accentColor: '#F59E0B' },
-        { id: 'analytics_bi', labelKey: 'nav.analytics_bi', icon: BarChart3, accentColor: '#34D399' }
+        { id: 'marketplace', labelKey: 'nav.marketplace', icon: ShoppingBag, accentColor: 'var(--brand-electric-cyan)' },
+        { id: 'subscription_billing', labelKey: 'nav.subscription_billing', icon: CreditCard, accentColor: 'var(--brand-aurora-coral)' },
+        { id: 'analytics_bi', labelKey: 'nav.analytics_bi', icon: BarChart3, accentColor: 'var(--brand-cosmic-violet)' }
       ]
     },
     {
       groupKey: 'group.trust',
       items: [
-        { id: 'governance_security', labelKey: 'nav.governance_security', icon: ShieldCheck, accentColor: '#10B981', minRole: 'Developer' },
-        { id: 'admin_console', labelKey: 'nav.admin_console', icon: Sliders, accentColor: '#F59E0B', minRole: 'Administrator' },
-        { id: 'user_settings', labelKey: 'nav.user_settings', icon: Settings, accentColor: '#A7BDB2' }
+        { id: 'governance_security', labelKey: 'nav.governance_security', icon: ShieldCheck, accentColor: 'var(--brand-electric-cyan)', minRole: 'Developer' },
+        { id: 'admin_console', labelKey: 'nav.admin_console', icon: Sliders, accentColor: 'var(--brand-aurora-coral)', minRole: 'Administrator' },
+        { id: 'user_settings', labelKey: 'nav.user_settings', icon: Settings, accentColor: 'var(--brand-muted-silver)' }
       ]
     }
   ];
@@ -143,6 +143,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
           borderRight: '1px solid var(--app-card-border)'
         }}
       >
+        <div className="sidebar-brand">
+          <div className="sidebar-brand-mark"><img src="/assets/zyntheor-icon.svg" alt="ZYNTHEOR" /></div>
+          <div><strong>ZYNTHEOR</strong><small>INTELLIGENCE FIRST</small></div>
+        </div>
         <div className="flex-1 overflow-y-auto py-4 px-3 space-y-5">
           {groups.map((group) => (
             <div key={group.groupKey}>
@@ -159,10 +163,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   <button
                     key={item.id}
                     onClick={() => handleItemClick(item.id)}
-                    className="w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-all duration-150 text-left cursor-pointer"
+                    type="button"
+                    className="w-full min-h-[44px] flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium transition-all duration-150 text-left cursor-pointer"
+                    aria-current={isActive ? 'page' : undefined}
                     style={{
                       backgroundColor: isActive ? 'var(--app-accent)' : 'transparent',
-                      color: isActive ? '#FFFFFF' : 'var(--app-text-primary)',
+                      color: isActive ? 'var(--app-on-accent)' : 'var(--app-text-primary)',
                       opacity: isActive ? 1 : 0.85
                     }}
                   >
@@ -170,7 +176,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       <Icon
                         className="w-4 h-4 shrink-0 transition-colors"
                         style={{
-                          color: isActive ? '#FFFFFF' : item.accentColor
+                          color: isActive ? 'var(--app-on-accent)' : item.accentColor
                         }}
                       />
                       <span className="truncate">{t(item.labelKey)}</span>

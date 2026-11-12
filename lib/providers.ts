@@ -11,6 +11,7 @@ import readline from 'readline';
 
 export interface InferenceResponse {
   text: string;
+  inference_mode?: 'LEARNED_WEIGHTS_TRAINED' | 'DETERMINISTIC_SYNTHESIS_FALLBACK';
   input_tokens_count: number;
   output_tokens_count: number;
   latency_ms: number;
@@ -79,7 +80,7 @@ export class NativeNeuralLMProvider {
   private reqCounter = 0;
   private pendingRequests = new Map<number, { resolve: (val: any) => void; reject: (err: any) => void }>();
   private activeStreamCallback: ((chunk: string) => void) | null = null;
-  private activeStreamDone: (() => void) | null = null;
+  private activeStreamDone: ((meta?: { inference_mode?: string }) => void) | null = null;
 
   private constructor() {
     this.startBridge();
@@ -119,7 +120,7 @@ export class NativeNeuralLMProvider {
           return;
         }
         if (msg.type === 'done' && this.activeStreamDone) {
-          this.activeStreamDone();
+          this.activeStreamDone({ inference_mode: msg.inference_mode });
           this.activeStreamDone = null;
           this.activeStreamCallback = null;
           return;
@@ -155,7 +156,7 @@ export class NativeNeuralLMProvider {
     });
   }
 
-  private async sendCommand<T>(cmd: string, params: Record<string, any> = {}): Promise<T> {
+  private async sendCommand<T>(cmd: string, params: Record<string, any> = {}, timeoutMs = 10000): Promise<T> {
     if (!this.bridgeProcess || this.bridgeProcess.killed) {
       this.startBridge();
     }
@@ -169,7 +170,7 @@ export class NativeNeuralLMProvider {
           this.pendingRequests.delete(reqId);
           reject(new Error(`Native Model command '${cmd}' timed out after 10000ms`));
         }
-      }, 10000);
+      }, timeoutMs);
 
       this.pendingRequests.set(reqId, {
         resolve: (val) => {
@@ -216,7 +217,7 @@ export class NativeNeuralLMProvider {
     role: string = 'coder',
     onChunk: (chunk: string) => void,
     options: { correlation_id?: string } = {}
-  ): Promise<void> {
+  ): Promise<{ inference_mode?: 'LEARNED_WEIGHTS_TRAINED' | 'DETERMINISTIC_SYNTHESIS_FALLBACK' }> {
     if (!this.bridgeProcess || this.bridgeProcess.killed) {
       this.startBridge();
     }
@@ -224,19 +225,17 @@ export class NativeNeuralLMProvider {
     const reqId = ++this.reqCounter;
     this.activeStreamCallback = onChunk;
 
-    return new Promise<void>((resolve, reject) => {
-      this.activeStreamDone = resolve;
-
+    return new Promise<{ inference_mode?: 'LEARNED_WEIGHTS_TRAINED' | 'DETERMINISTIC_SYNTHESIS_FALLBACK' }>((resolve, reject) => {
       const timeout = setTimeout(() => {
         this.activeStreamDone = null;
         this.activeStreamCallback = null;
         reject(new Error(`Stream timed out for prompt`));
       }, 15000);
 
-      const origDone = this.activeStreamDone;
-      this.activeStreamDone = () => {
+      this.activeStreamDone = (meta) => {
         clearTimeout(timeout);
-        if (origDone) origDone();
+        const mode = (meta?.inference_mode as any) || 'DETERMINISTIC_SYNTHESIS_FALLBACK';
+        resolve({ inference_mode: mode });
       };
 
       const payload = JSON.stringify({
@@ -270,7 +269,8 @@ export class NativeNeuralLMProvider {
   }
 
   public async trainStep(text: string, epochs: number = 2): Promise<any> {
-    return this.sendCommand<any>('train_step', { text, epochs });
+    // CPU-native training is intentionally allowed more time than inference/health calls.
+    return this.sendCommand<any>('train_step', { text, epochs }, 60000);
   }
 
   public async exportCheckpoint(step?: number, loss?: number): Promise<any> {

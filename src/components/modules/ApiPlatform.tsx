@@ -82,7 +82,7 @@ print(f"Inference Latency: {data.get('latency_ms')}ms")`
       >
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 rounded-xl bg-slate-50 border border-slate-200/80">
           <div className="flex items-center gap-3 w-full sm:w-auto">
-            <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#397BFF] flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-blue-50 text-[var(--brand-cosmic-violet)] flex items-center justify-center shrink-0">
               <Key className="w-5 h-5" />
             </div>
             <div className="truncate">
@@ -94,7 +94,7 @@ print(f"Inference Latency: {data.get('latency_ms')}ms")`
             onClick={copyKey}
             className="w-full sm:w-auto px-4 py-2 text-xs font-semibold bg-white border border-slate-200 rounded-xl hover:bg-slate-100 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
           >
-            {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 text-slate-500" />}
+            {copied ? <Check className="w-3.5 h-3.5 text-cyan-600" /> : <Copy className="w-3.5 h-3.5 text-slate-500" />}
             <span>{copied ? 'Copied' : 'Copy Key'}</span>
           </button>
         </div>
@@ -119,7 +119,7 @@ print(f"Inference Latency: {data.get('latency_ms')}ms")`
                 </button>
               ))}
             </div>
-            <div className="p-4 bg-[#17172B] rounded-xl text-slate-200 font-mono text-xs overflow-x-auto min-h-[220px]">
+            <div className="p-4 bg-[var(--app-surface)] rounded-xl text-slate-200 font-mono text-xs overflow-x-auto min-h-[220px]">
               <pre>{codeSnippets[activeTab]}</pre>
             </div>
           </div>
@@ -140,9 +140,9 @@ print(f"Inference Latency: {data.get('latency_ms')}ms")`
             </button>
           }
         >
-          <div className="p-4 bg-[#17172B] rounded-xl text-slate-200 font-mono text-xs overflow-x-auto min-h-[260px] max-h-[300px]">
+          <div className="p-4 bg-[var(--app-surface)] rounded-xl text-slate-200 font-mono text-xs overflow-x-auto min-h-[260px] max-h-[300px]">
             {testOutput ? (
-              <pre className="text-emerald-300">{JSON.stringify(testOutput, null, 2)}</pre>
+              <pre className="text-cyan-300">{JSON.stringify(testOutput, null, 2)}</pre>
             ) : (
               <span className="text-slate-500 italic">
                 Click "Send Request" to test endpoint response.

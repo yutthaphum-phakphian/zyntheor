@@ -334,18 +334,21 @@ def main():
                 prompt = params.get("prompt", "")
                 role = params.get("role", "coder")
                 corr_id = params.get("correlation_id")
+                inf_mode = "LEARNED_WEIGHTS_TRAINED" if getattr(model, "learned_weights_loaded", False) else "DETERMINISTIC_SYNTHESIS_FALLBACK"
                 for chunk in model.stream_generate(prompt, role=role, correlation_id=corr_id):
                     sys.stdout.write(json.dumps({
                         "id": req_id,
                         "type": "chunk",
                         "text": chunk,
-                        "correlation_id": corr_id
+                        "correlation_id": corr_id,
+                        "inference_mode": inf_mode
                     }) + "\n")
                     sys.stdout.flush()
                 sys.stdout.write(json.dumps({
                     "id": req_id,
                     "type": "done",
-                    "correlation_id": corr_id
+                    "correlation_id": corr_id,
+                    "inference_mode": inf_mode
                 }) + "\n")
                 sys.stdout.flush()
 
