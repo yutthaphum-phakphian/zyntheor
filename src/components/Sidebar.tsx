@@ -19,7 +19,8 @@ import {
   Settings,
   Sliders,
   ChevronRight,
-  Sparkles
+  Sparkles,
+  X
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -143,9 +144,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
           borderRight: '1px solid var(--app-card-border)'
         }}
       >
-        <div className="sidebar-brand">
-          <div className="sidebar-brand-mark"><img src="/assets/zyntheor-icon.svg" alt="ZYNTHEOR" /></div>
-          <div><strong>ZYNTHEOR</strong><small>INTELLIGENCE FIRST</small></div>
+        <div className="sidebar-brand justify-between">
+          <div className="flex items-center gap-2.5">
+            <div className="sidebar-brand-mark"><img src="/assets/zyntheor-icon.svg" alt="ZYNTHEOR" /></div>
+            <div><strong>ZYNTHEOR</strong><small>INTELLIGENCE FIRST</small></div>
+          </div>
+          <button
+            onClick={onCloseMobile}
+            type="button"
+            className="lg:hidden p-1.5 rounded-xl text-[var(--app-text-secondary)] hover:text-[var(--app-text-primary)] hover:bg-[var(--app-surface-elevated)] transition-colors cursor-pointer"
+            aria-label="Close menu"
+          >
+            <X className="w-5 h-5" />
+          </button>
         </div>
         <div className="flex-1 overflow-y-auto py-4 px-3 space-y-5">
           {groups.map((group) => (
@@ -194,21 +205,29 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
 
         <div
-          className="p-4"
+          className="p-4 shrink-0"
           style={{
             borderTop: '1px solid var(--app-card-border)',
             backgroundColor: 'var(--app-card)'
           }}
         >
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold" style={{ color: 'var(--app-text-primary)' }}>
-              Role: {role}
+          <div className="flex items-center justify-between gap-2 text-xs">
+            <span className="font-semibold flex items-center gap-1.5" style={{ color: 'var(--app-text-primary)' }}>
+              <span className="opacity-75">Role:</span>
+              <span className="font-bold">{role}</span>
             </span>
-            <span className="text-[11px] font-mono font-bold" style={{ color: 'var(--status-verified)' }}>
+            <span
+              className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md border"
+              style={{
+                color: 'var(--status-verified)',
+                borderColor: 'color-mix(in srgb, var(--status-verified) 30%, transparent)',
+                backgroundColor: 'color-mix(in srgb, var(--status-verified) 12%, transparent)'
+              }}
+            >
               SOVEREIGN
             </span>
           </div>
-          <div className="text-[10px] mt-0.5 truncate" style={{ color: 'var(--app-text-secondary)' }}>
+          <div className="text-[10px] mt-1.5 line-clamp-2 leading-relaxed" style={{ color: 'var(--app-text-secondary)' }}>
             {t('footer.sovereign_desc')}
           </div>
         </div>

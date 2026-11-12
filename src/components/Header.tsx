@@ -62,29 +62,29 @@ export const Header: React.FC<HeaderProps> = ({
       : t('badge.private_beta');
 
   return (
-    <header className="h-16 px-4 md:px-8 bg-[var(--app-surface)]/85 backdrop-blur-md border-b border-[var(--app-card-border)] sticky top-0 z-30 flex items-center justify-between gap-4 transition-colors duration-200">
+    <header className="h-16 shrink-0 px-3 sm:px-4 md:px-8 bg-[var(--app-surface)]/85 backdrop-blur-md border-b border-[var(--app-card-border)] sticky top-0 z-30 flex items-center justify-between gap-2 sm:gap-4 transition-colors duration-200">
       {/* Left: Mobile Toggle & Breadcrumbs */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2 sm:gap-3 min-w-0">
         <button
           onClick={onToggleMobile}
           type="button"
-          className="lg:hidden p-2 rounded-xl text-[var(--app-text-secondary)] hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+          className="lg:hidden p-2 rounded-xl text-[var(--app-text-secondary)] hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0"
           aria-label="Toggle menu"
         >
           <Menu className="w-5 h-5" />
         </button>
 
-        <div className="flex items-center gap-2 text-sm">
+        <div className="flex items-center gap-2 text-sm min-w-0">
           <span className="font-semibold text-[var(--app-text-secondary)] hidden sm:inline">{t('nav.ecosystem')}</span>
           <span className="text-slate-300 dark:text-slate-700 hidden sm:inline">/</span>
-          <h1 className="font-bold text-[var(--app-text-primary)] text-base md:text-lg tracking-tight whitespace-nowrap">
+          <h1 className="font-bold text-[var(--app-text-primary)] text-sm sm:text-base md:text-lg tracking-tight truncate max-w-[150px] sm:max-w-xs md:max-w-none">
             {getModuleTitle(activeModule)}
           </h1>
         </div>
       </div>
 
       {/* Right: Actions, Language Toggle, Sovereign Indicator & Quick Task CTA */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2 sm:gap-3 shrink-0">
         {/* Session Health Indicator */}
         <div
           className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-mono border border-[var(--brand-border)] bg-[var(--app-surface)] text-[var(--brand-muted-silver)]"
@@ -99,7 +99,7 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Verification Status Badge */}
         <div 
-          className="hidden md:flex items-center gap-2 px-3 py-1 rounded-xl text-xs font-semibold"
+          className="hidden xl:flex items-center gap-2 px-3 py-1 rounded-xl text-xs font-semibold"
           style={{
             backgroundColor: 'color-mix(in srgb, var(--brand-electric-cyan) 12%, transparent)',
             color: 'var(--status-verified)',
@@ -114,7 +114,7 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Phase Indicator */}
         <div 
-          className="hidden sm:flex items-center px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap"
+          className="hidden lg:flex items-center px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap"
           style={{
             backgroundColor: 'var(--app-card)',
             color: 'var(--app-text-primary)',
@@ -166,9 +166,9 @@ export const Header: React.FC<HeaderProps> = ({
           type="button"
           aria-label={lang === 'th' ? 'สั่งการประมวลผลด่วน' : 'Run quick task'}
           title={lang === 'th' ? 'สั่งการประมวลผลด่วน (Ctrl+K)' : 'Quick Dispatch Native Intelligence (Ctrl+K)'}
-          className="flex items-center gap-2 px-3.5 sm:px-4 py-2 text-xs font-bold text-white vivid-gradient-brand rounded-xl shadow-md shadow-cyan-950/40 hover:opacity-95 transition-all whitespace-nowrap cursor-pointer border border-cyan-400/20"
+          className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2 text-xs font-bold text-white vivid-gradient-brand rounded-xl shadow-md shadow-cyan-950/40 hover:opacity-95 transition-all whitespace-nowrap cursor-pointer border border-cyan-400/20"
         >
-          <Terminal className="w-4 h-4 text-[var(--brand-aurora-coral)]" />
+          <Terminal className="w-4 h-4 text-[var(--brand-aurora-coral)] shrink-0" />
           <span className="hidden sm:inline">{t('btn.run_agent')}</span>
           <span className="sm:hidden">{t('btn.run')}</span>
           <kbd className="hidden md:inline-flex items-center px-1.5 py-0.5 text-[9px] font-mono font-normal bg-black/30 border border-cyan-400/30 rounded text-cyan-200">

@@ -24,7 +24,8 @@ import {
   ChevronDown,
   ChevronRight,
   Hash,
-  ShieldAlert
+  ShieldAlert,
+  History
 } from 'lucide-react';
 
 export const ConversationalIntelligence: React.FC = () => {
@@ -252,7 +253,16 @@ export const ConversationalIntelligence: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
+            {/* Quick New Chat Button for Mobile */}
+            <button
+              onClick={handleCreateNewChat}
+              className="lg:hidden flex items-center gap-1.5 px-3 py-1.5 rounded-xl vivid-gradient-brand text-xs font-bold text-white shadow-sm cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>{lang === 'th' ? 'แชทใหม่' : 'New'}</span>
+            </button>
+
             {/* Quick Language Toggle */}
             <button
               onClick={() => setLang(lang === 'th' ? 'en' : 'th')}
@@ -271,13 +281,13 @@ export const ConversationalIntelligence: React.FC = () => {
         </div>
       </VividCard>
 
-      {/* Main Chat Cockpit (2 Columns) */}
+      {/* Main Chat Cockpit (2 Columns) - Order chat viewport first on mobile */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left: Chat Session List (3 cols) */}
-        <div className="lg:col-span-3 space-y-3">
+        {/* Right on mobile / Left on desktop: Chat Session List (3 cols) */}
+        <div className="order-2 lg:order-1 lg:col-span-3 space-y-3">
           <button
             onClick={handleCreateNewChat}
-            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold text-white vivid-gradient-brand rounded-xl shadow-md hover:opacity-95 transition-all cursor-pointer"
+            className="w-full hidden lg:flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold text-white vivid-gradient-brand rounded-xl shadow-md hover:opacity-95 transition-all cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             <span>{lang === 'th' ? '+ บทสนทนาใหม่' : '+ Start New Chat'}</span>
@@ -288,11 +298,14 @@ export const ConversationalIntelligence: React.FC = () => {
             subtitle={lang === 'th' ? 'จัดเก็บถาวรในเครื่อง' : 'Persisted on sovereign disk'}
             className="!p-3"
           >
-            <div className="space-y-1 max-h-[500px] overflow-y-auto">
+            <div className="space-y-1 max-h-[300px] lg:max-h-[500px] overflow-y-auto">
               {sessions.map((sess) => (
                 <button
                   key={sess.id}
-                  onClick={() => setActiveSessionId(sess.id)}
+                  onClick={() => {
+                    setActiveSessionId(sess.id);
+                    composerRef.current?.scrollIntoView({ behavior: 'smooth' });
+                  }}
                   className={`w-full flex items-center justify-between p-2.5 rounded-xl text-left text-xs transition-colors ${
                     activeSession.id === sess.id
                       ? 'bg-[var(--brand-cyan-surface)] text-[var(--brand-electric-cyan)] font-bold border border-[var(--brand-electric-cyan)]/40'
@@ -312,10 +325,10 @@ export const ConversationalIntelligence: React.FC = () => {
           </VividCard>
         </div>
 
-        {/* Right: Active Chat Viewport (9 cols) */}
-        <div className="lg:col-span-9 bg-[var(--app-surface)] rounded-3xl border border-[var(--app-card-border)] shadow-sm overflow-hidden flex flex-col h-[680px]">
+        {/* First on mobile / Right on desktop: Active Chat Viewport (9 cols) */}
+        <div className="order-1 lg:order-2 lg:col-span-9 bg-[var(--app-surface)] rounded-2xl sm:rounded-3xl border border-[var(--app-card-border)] shadow-sm overflow-hidden flex flex-col h-[520px] sm:h-[600px] lg:h-[680px]">
           {/* Chat Messages Area */}
-          <div className="flex-1 p-6 overflow-y-auto space-y-6">
+          <div className="flex-1 p-3.5 sm:p-6 overflow-y-auto space-y-4 sm:space-y-6">
             {activeSession.messages.map((msg) => (
               <div
                 key={msg.id}

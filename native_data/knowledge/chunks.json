@@ -198,5 +198,35 @@
     "text": "Synthetic machine generated data for testing quarantine protocol.",
     "language": "en",
     "hash": "0b4108ada959d6d29bb00f639ea294fa8e934d1cbadc93bac0768aabaf05c5c6"
+  },
+  {
+    "id": "chk_doc_1794474177868_bc9su_0",
+    "documentId": "doc_1794474177868_bc9su",
+    "documentTitle": "Synthetic Test Benchmark Generation",
+    "collection": "Synthetic_Test",
+    "chunkIndex": 0,
+    "text": "Synthetic machine generated data for testing quarantine protocol.",
+    "language": "en",
+    "hash": "0b4108ada959d6d29bb00f639ea294fa8e934d1cbadc93bac0768aabaf05c5c6"
+  },
+  {
+    "id": "chk_doc_1794474187592_d3y91_0",
+    "documentId": "doc_1794474187592_d3y91",
+    "documentTitle": "TenantA Secret 1794474187585",
+    "collection": "RBAC",
+    "chunkIndex": 0,
+    "text": "cross-tenant isolation probe content unique 2ecbd595",
+    "language": "en",
+    "hash": "582787c861a2f2897fe4868e11d160f86ac9a0134dc7d9f851d894400f3328a9"
+  },
+  {
+    "id": "chk_doc_1794474544443_u00b5_0",
+    "documentId": "doc_1794474544443_u00b5",
+    "documentTitle": "Synthetic Test Benchmark Generation",
+    "collection": "Synthetic_Test",
+    "chunkIndex": 0,
+    "text": "Synthetic machine generated data for testing quarantine protocol.",
+    "language": "en",
+    "hash": "0b4108ada959d6d29bb00f639ea294fa8e934d1cbadc93bac0768aabaf05c5c6"
   }
 ]

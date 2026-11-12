@@ -1,6 +1,6 @@
 {
   "benchmark_suite": "ZYNTHEOR Q+ Native Multi-Corpus Evaluation",
-  "timestamp": "2026-11-12T07:55:48.075Z",
+  "timestamp": "2026-11-12T09:03:26.153Z",
   "checkpoint_sha256": "70058acbacb87fa32778ac7cc4e147065614d0c769de8da842daef7a20c0e5af",
   "total_parameters": 33958400,
   "honest_capability_matrix": {
@@ -92,7 +92,7 @@
     "algorithmic_reasoning_evaluation": {
       "status": "IMPLEMENTED",
       "mode": "LEARNED_WEIGHTS_TRAINED",
-      "latency_ms": 444.4,
+      "latency_ms": 385.48,
       "structured_steps_present": true,
       "classification": "IMPLEMENTED — Deterministic rule-based synthesis graph (learned weight reasoning pending full scale corpus convergence)"
     }

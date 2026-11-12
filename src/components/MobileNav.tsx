@@ -1,6 +1,6 @@
 import React from 'react';
 import { ModuleId } from '../types';
-import { LayoutDashboard, Code2, Cpu, BarChart3, MoreHorizontal } from 'lucide-react';
+import { LayoutDashboard, MessageSquare, Cpu, Code2, MoreHorizontal } from 'lucide-react';
 
 interface MobileNavProps {
   activeModule: ModuleId;
@@ -15,9 +15,9 @@ export const MobileNav: React.FC<MobileNavProps> = ({
 }) => {
   const quickItems: Array<{ id: ModuleId; label: string; icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }> }> = [
     { id: 'command_center', label: 'Command', icon: LayoutDashboard },
-    { id: 'dev_studio', label: 'Studio', icon: Code2 },
+    { id: 'conversational_intelligence', label: 'Chat', icon: MessageSquare },
     { id: 'intelligence_core', label: 'Brain', icon: Cpu },
-    { id: 'analytics_bi', label: 'Analytics', icon: BarChart3 }
+    { id: 'dev_studio', label: 'Studio', icon: Code2 }
   ];
 
   return (
