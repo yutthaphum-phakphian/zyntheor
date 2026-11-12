@@ -108,13 +108,13 @@ export const ThemeSwitcher: React.FC = () => {
   ];
 
   const presetAccents = [
-    { label: 'Vivid Blue', hex: 'var(--brand-cosmic-violet)' },
     { label: 'Electric Cyan', hex: 'var(--brand-electric-cyan)' },
-    { label: 'Royal Purple', hex: 'var(--brand-cosmic-violet)' },
-    { label: 'Neon Violet', hex: 'var(--brand-cosmic-violet)' },
-    { label: 'Magenta', hex: 'var(--brand-cosmic-violet)' },
-    { label: 'Coral Flame', hex: 'var(--brand-coral-bright)' },
-    { label: 'Bright Orange', hex: 'var(--brand-aurora-coral)' },
+    { label: 'Vivid Blue', hex: '#3B82F6' },
+    { label: 'Cosmic Violet', hex: 'var(--brand-cosmic-violet)' },
+    { label: 'Royal Purple', hex: '#8B5CF6' },
+    { label: 'Magenta Neon', hex: '#EC4899' },
+    { label: 'Coral Flame', hex: 'var(--brand-aurora-coral)' },
+    { label: 'Bright Orange', hex: '#F97316' },
     { label: 'Lime Green', hex: '#A3E635' }
   ];
 
@@ -197,7 +197,7 @@ export const ThemeSwitcher: React.FC = () => {
               const isActive = (customAccent || 'var(--brand-cosmic-violet)').toLowerCase() === pa.hex.toLowerCase();
               return (
                 <button
-                  key={pa.hex}
+                  key={pa.label}
                   onClick={() => setCustomAccent(pa.hex)}
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
                     isActive

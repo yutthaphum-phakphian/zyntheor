@@ -1,6 +1,6 @@
 import React from 'react';
 import { ModuleId, SystemStatusData } from '../types';
-import { Menu, ShieldCheck, Terminal, RefreshCw, Languages, Clock, Keyboard } from 'lucide-react';
+import { Menu, ShieldCheck, Terminal, RefreshCw, Languages, Clock, Keyboard, Workflow } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import { LanguageSwitcher } from './LanguageSwitcher';
@@ -13,6 +13,9 @@ interface HeaderProps {
   onRefreshStatus: () => void;
   isRefreshing: boolean;
   onOpenShortcuts?: () => void;
+  onOpenMacros?: () => void;
+  isRecordingMacro?: boolean;
+  activeMacroCount?: number;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -22,7 +25,10 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenQuickTask,
   onRefreshStatus,
   isRefreshing,
-  onOpenShortcuts
+  onOpenShortcuts,
+  onOpenMacros,
+  isRecordingMacro,
+  activeMacroCount
 }) => {
   const { t, lang } = useLanguage();
   const { session, role } = useAuth();
@@ -140,6 +146,31 @@ export const Header: React.FC<HeaderProps> = ({
           >
             <Keyboard className="w-4 h-4 text-[var(--brand-electric-cyan)]" />
             <kbd className="hidden lg:inline-block px-1 py-0.2 text-[9px] bg-black/20 rounded border border-[var(--brand-border)]">?</kbd>
+          </button>
+        )}
+
+        {/* Navigation Workflow Macros Trigger Button */}
+        {onOpenMacros && (
+          <button
+            onClick={onOpenMacros}
+            type="button"
+            aria-label={lang === 'th' ? 'แมโครนำทางอัตโนมัติ' : 'Navigation Macros'}
+            title={lang === 'th' ? 'แมโครนำทางอัตโนมัติ (บันทึก / รัน)' : 'Navigation Macros (Record / Execute)'}
+            className={`flex items-center gap-1.5 px-2.5 py-2 rounded-xl transition-all cursor-pointer text-[11px] font-mono border ${
+              isRecordingMacro
+                ? 'bg-rose-500/20 text-rose-300 border-rose-500/50 shadow-sm animate-pulse'
+                : 'text-[var(--app-text-secondary)] bg-[var(--app-card)] border-[var(--app-card-border)] hover:border-[var(--brand-electric-cyan)] hover:text-white'
+            }`}
+          >
+            <Workflow className={`w-4 h-4 ${isRecordingMacro ? 'text-rose-400' : 'text-[var(--brand-electric-cyan)]'}`} />
+            <span className="hidden sm:inline font-sans font-semibold">
+              {lang === 'th' ? 'แมโคร' : 'Macros'}
+            </span>
+            {activeMacroCount !== undefined && activeMacroCount > 0 && !isRecordingMacro && (
+              <span className="hidden md:inline-block px-1.5 py-0.2 text-[9px] bg-[var(--brand-cyan-surface)] text-[var(--brand-electric-cyan)] rounded font-mono font-bold">
+                {activeMacroCount}
+              </span>
+            )}
           </button>
         )}
 

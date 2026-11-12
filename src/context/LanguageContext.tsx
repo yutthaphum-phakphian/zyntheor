@@ -95,7 +95,27 @@ export const DICTIONARY: Translations = {
   'mem.category': { th: 'หมวดหมู่', en: 'Category' },
   'mem.save_btn': { th: 'บันทึกลงความจำ Sovereign', en: 'Store In Sovereign Memory' },
   'mem.total_items': { th: 'ความจำที่บันทึกไว้', en: 'Total Memory Items' },
-  'mem.last_persisted': { th: 'บันทึกล่าสุด', en: 'Last Persisted' }
+  'mem.last_persisted': { th: 'บันทึกล่าสุด', en: 'Last Persisted' },
+
+  // Navigation Macros
+  'macro.title': { th: 'ระบบแมโครนำทางอัตโนมัติ (Navigation Macros)', en: 'Navigation Workflow Macros' },
+  'macro.record_btn': { th: 'บันทึกแมโคร', en: 'Record Macro' },
+  'macro.recording': { th: 'กำลังบันทึกแมโครนำทาง...', en: 'Recording Navigation Macro...' },
+  'macro.recording_hint': { th: 'กด Alt+1..9 หรือคลิกเลือกโมดูลเพื่อบันทึกลำดับขั้นตอน', en: 'Press Alt+1..9 or click modules to capture sequence' },
+  'macro.stop_record': { th: 'เสร็จสิ้น & บันทึก', en: 'Finish & Save' },
+  'macro.cancel_record': { th: 'ยกเลิก', en: 'Cancel' },
+  'macro.running': { th: 'กำลังรันแมโครนำทาง', en: 'Running Navigation Macro' },
+  'macro.step': { th: 'ขั้นตอน', en: 'Step' },
+  'macro.save_title': { th: 'ตั้งชื่อและบันทึกแมโคร', en: 'Name and Save Macro' },
+  'macro.name_label': { th: 'ชื่อเวิร์กโฟลว์แมโคร', en: 'Macro Workflow Name' },
+  'macro.shortcut_label': { th: 'คีย์ลัดสั่งรันด่วน', en: 'Trigger Shortcut Key' },
+  'macro.dwell_label': { th: 'หน่วงเวลาในแต่ละหน้า (วินาที)', en: 'Step Dwell Time (seconds)' },
+  'macro.steps_count': { th: 'ขั้นตอนที่บันทึกได้', en: 'Recorded Steps' },
+  'macro.manage': { th: 'จัดการแมโครทั้งหมด', en: 'Manage Macros' },
+  'macro.no_macros': { th: 'ยังไม่มีแมโครที่สร้างไว้ เริ่มบันทึกเพื่อทำให้งานประจำเป็นเรื่องอัตโนมัติ', en: 'No macros saved yet. Start recording to automate routine flows.' },
+  'macro.run': { th: 'รันแมโคร', en: 'Run Macro' },
+  'macro.delete': { th: 'ลบ', en: 'Delete' },
+  'macro.preset': { th: 'แมโครแนะนำจากระบบ', en: 'Built-in Preset' }
 };
 
 interface LanguageContextType {

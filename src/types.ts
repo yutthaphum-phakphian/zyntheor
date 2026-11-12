@@ -173,3 +173,22 @@ export interface OrchestrationEvent {
   data?: any;
   timestamp: string;
 }
+
+export interface NavigationMacroStep {
+  moduleId: ModuleId;
+  altKeyNum?: string; // '1' - '9' if corresponds to quick nav
+  dwellMs: number; // Duration to remain on this module
+  label?: string;
+}
+
+export interface NavigationMacro {
+  id: string;
+  name: string;
+  description?: string;
+  shortcutKey: string; // e.g., 'Alt+0', 'Alt+M', 'Alt+R', 'Alt+K'
+  steps: NavigationMacroStep[];
+  createdAt: string;
+  lastRunAt?: string;
+  isPreset?: boolean;
+}
+

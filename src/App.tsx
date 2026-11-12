@@ -30,8 +30,17 @@ import { GovernanceSecurity } from './components/modules/GovernanceSecurity';
 import { UserSettings } from './components/modules/UserSettings';
 import { AdminConsole } from './components/modules/AdminConsole';
 import { ExecutionTimelineScrubber } from './components/ExecutionTimelineScrubber';
+import { NavigationMacro, NavigationMacroStep } from './types';
+import {
+  NavigationMacroManager,
+  MacroRecordingBar,
+  MacroPlaybackBar,
+  MacroSaveModal,
+  DEFAULT_PRESET_MACROS,
+  MODULE_NAV_INFO
+} from './components/NavigationMacroManager';
 
-import { Terminal, X, Play, ShieldCheck, ShieldAlert, CheckCircle2, Copy, Check, Download, Search, Volume2, VolumeX, RotateCcw, Trash2, WrapText, FileJson, FileSpreadsheet, Tag, Printer, Camera, History, CheckSquare, Keyboard, PanelRightClose, PanelRightOpen, Activity, Database, LockKeyhole, Network, Sparkles } from 'lucide-react';
+import { Terminal, X, Play, ShieldCheck, ShieldAlert, CheckCircle2, Copy, Check, Download, Search, Volume2, VolumeX, RotateCcw, Trash2, WrapText, FileJson, FileSpreadsheet, Tag, Printer, Camera, History, CheckSquare, Keyboard, PanelRightClose, PanelRightOpen, Activity, Database, LockKeyhole, Network, Sparkles, Workflow } from 'lucide-react';
 
 /**
  * Dynamically highlights matching substrings for the currently active search query.
@@ -193,6 +202,134 @@ export default function App() {
   const [isQuickTaskOpen, setIsQuickTaskOpen] = useState(false);
   const [isShortcutsModalOpen, setIsShortcutsModalOpen] = useState(false);
   const quickGoalInputRef = useRef<HTMLInputElement | null>(null);
+
+  // Navigation Workflow Macros State
+  const [macros, setMacros] = useState<NavigationMacro[]>(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const saved = localStorage.getItem('zyntheor_navigation_macros');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch {
+        // ignore
+      }
+    }
+    return DEFAULT_PRESET_MACROS;
+  });
+  const [isRecordingMacro, setIsRecordingMacro] = useState(false);
+  const [recordedSteps, setRecordedSteps] = useState<NavigationMacroStep[]>([]);
+  const [isMacroManagerOpen, setIsMacroManagerOpen] = useState(false);
+  const [isMacroSaveModalOpen, setIsMacroSaveModalOpen] = useState(false);
+  const [runningMacro, setRunningMacro] = useState<NavigationMacro | null>(null);
+  const [runningStepIndex, setRunningStepIndex] = useState(0);
+  const macroTimeoutRef = useRef<any>(null);
+
+  // Persist macros
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem('zyntheor_navigation_macros', JSON.stringify(macros));
+      } catch {
+        // ignore
+      }
+    }
+  }, [macros]);
+
+  // Capture activeModule switches when recording macro
+  useEffect(() => {
+    if (isRecordingMacro) {
+      setRecordedSteps((prev) => {
+        if (prev.length > 0 && prev[prev.length - 1].moduleId === activeModule) {
+          return prev;
+        }
+        const info = MODULE_NAV_INFO[activeModule];
+        return [...prev, { moduleId: activeModule, altKeyNum: info?.altKey, dwellMs: 1200 }];
+      });
+    }
+  }, [activeModule, isRecordingMacro]);
+
+  const handleStartMacroRecording = () => {
+    const info = MODULE_NAV_INFO[activeModule];
+    setRecordedSteps([{ moduleId: activeModule, altKeyNum: info?.altKey, dwellMs: 1200 }]);
+    setIsRecordingMacro(true);
+  };
+
+  const handleFinishMacroRecording = () => {
+    setIsRecordingMacro(false);
+    if (recordedSteps.length > 0) {
+      setIsMacroSaveModalOpen(true);
+    }
+  };
+
+  const handleCancelMacroRecording = () => {
+    setIsRecordingMacro(false);
+    setRecordedSteps([]);
+  };
+
+  const handleSaveMacro = (newMacro: NavigationMacro) => {
+    setMacros((prev) => {
+      const idx = prev.findIndex((m) => m.id === newMacro.id);
+      if (idx >= 0) {
+        const updated = [...prev];
+        updated[idx] = newMacro;
+        return updated;
+      }
+      return [...prev, newMacro];
+    });
+  };
+
+  const handleDeleteMacro = (macroId: string) => {
+    setMacros((prev) => prev.filter((m) => m.id !== macroId));
+  };
+
+  const stopRunningMacro = () => {
+    if (macroTimeoutRef.current) {
+      clearTimeout(macroTimeoutRef.current);
+      macroTimeoutRef.current = null;
+    }
+    setRunningMacro(null);
+    setRunningStepIndex(0);
+  };
+
+  const executeMacro = (macro: NavigationMacro) => {
+    if (!macro || macro.steps.length === 0) return;
+    stopRunningMacro();
+
+    setRunningMacro(macro);
+    setRunningStepIndex(0);
+    setActiveModule(macro.steps[0].moduleId);
+
+    setMacros((prev) =>
+      prev.map((m) => (m.id === macro.id ? { ...m, lastRunAt: new Date().toISOString() } : m))
+    );
+
+    const runStep = (stepIdx: number) => {
+      if (stepIdx >= macro.steps.length) {
+        stopRunningMacro();
+        return;
+      }
+      setRunningStepIndex(stepIdx);
+      setActiveModule(macro.steps[stepIdx].moduleId);
+
+      const delay = macro.steps[stepIdx].dwellMs || 1200;
+      macroTimeoutRef.current = setTimeout(() => {
+        runStep(stepIdx + 1);
+      }, delay);
+    };
+
+    if (macro.steps.length > 1) {
+      const firstDelay = macro.steps[0].dwellMs || 1200;
+      macroTimeoutRef.current = setTimeout(() => {
+        runStep(1);
+      }, firstDelay);
+    } else {
+      macroTimeoutRef.current = setTimeout(() => {
+        stopRunningMacro();
+      }, macro.steps[0].dwellMs || 1200);
+    }
+  };
 
   // Quick Modal Execution State
   const [quickGoal, setQuickGoal] = useState('Build In-Memory LRU Cache with TTL');
@@ -712,6 +849,26 @@ export default function App() {
           setIsShortcutsModalOpen(false);
           return;
         }
+        if (runningMacro) {
+          e.preventDefault();
+          stopRunningMacro();
+          return;
+        }
+        if (isRecordingMacro) {
+          e.preventDefault();
+          handleCancelMacroRecording();
+          return;
+        }
+        if (isMacroSaveModalOpen) {
+          e.preventDefault();
+          setIsMacroSaveModalOpen(false);
+          return;
+        }
+        if (isMacroManagerOpen) {
+          e.preventDefault();
+          setIsMacroManagerOpen(false);
+          return;
+        }
         if (isSnapshotDrawerOpen) {
           e.preventDefault();
           setIsSnapshotDrawerOpen(false);
@@ -734,6 +891,38 @@ export default function App() {
         e.preventDefault();
         setIsShortcutsModalOpen((prev) => !prev);
         return;
+      }
+
+      // 4b. Navigation Macros Shortcuts
+      // Alt+Shift+R: Toggle Macro Recording
+      if (e.altKey && e.shiftKey && (e.key === 'r' || e.key === 'R')) {
+        e.preventDefault();
+        if (isRecordingMacro) {
+          handleFinishMacroRecording();
+        } else {
+          handleStartMacroRecording();
+        }
+        return;
+      }
+
+      // Alt+Shift+M: Open Navigation Macro Manager
+      if (e.altKey && e.shiftKey && (e.key === 'm' || e.key === 'M')) {
+        e.preventDefault();
+        setIsMacroManagerOpen((prev) => !prev);
+        return;
+      }
+
+      // Trigger user-configured Navigation Macro (e.g. Alt+0, Alt+M, Alt+R, Alt+K, etc.)
+      if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+        const matched = macros.find((m) => {
+          const keyClean = m.shortcutKey.replace(/^Alt\+/i, '').trim().toUpperCase();
+          return e.key.toUpperCase() === keyClean;
+        });
+        if (matched) {
+          e.preventDefault();
+          executeMacro(matched);
+          return;
+        }
       }
 
       // 5. Alt+1 through Alt+9: Quick Module Navigation
@@ -948,8 +1137,26 @@ export default function App() {
           onToggleMobile={() => setIsMobileOpen(true)}
           onOpenQuickTask={() => setIsQuickTaskOpen(true)}
           onOpenShortcuts={() => setIsShortcutsModalOpen(true)}
+          onOpenMacros={() => setIsMacroManagerOpen(true)}
+          isRecordingMacro={isRecordingMacro}
+          activeMacroCount={macros.length}
           onRefreshStatus={fetchStatus}
           isRefreshing={isRefreshing}
+        />
+
+        {/* Floating Navigation Macro Controls */}
+        <MacroRecordingBar
+          isRecording={isRecordingMacro}
+          recordedSteps={recordedSteps}
+          onFinishRecording={handleFinishMacroRecording}
+          onCancelRecording={handleCancelMacroRecording}
+        />
+
+        <MacroPlaybackBar
+          runningMacro={runningMacro}
+          currentStepIndex={runningStepIndex}
+          totalSteps={runningMacro?.steps.length || 0}
+          onStop={stopRunningMacro}
         />
 
         <div className="app-workspace">
@@ -968,6 +1175,27 @@ export default function App() {
           onOpenMore={() => setIsMobileOpen(true)}
         />
       </div>
+
+      {/* Navigation Macro Modals */}
+      <NavigationMacroManager
+        isOpen={isMacroManagerOpen}
+        onClose={() => setIsMacroManagerOpen(false)}
+        macros={macros}
+        onSaveMacro={handleSaveMacro}
+        onDeleteMacro={handleDeleteMacro}
+        onRunMacro={executeMacro}
+        onStartRecording={handleStartMacroRecording}
+        isRecording={isRecordingMacro}
+        runningMacroId={runningMacro?.id || null}
+      />
+
+      <MacroSaveModal
+        isOpen={isMacroSaveModalOpen}
+        onClose={() => setIsMacroSaveModalOpen(false)}
+        recordedSteps={recordedSteps}
+        onSave={handleSaveMacro}
+        existingShortcuts={macros.map((m) => m.shortcutKey)}
+      />
 
       {/* Quick Agent Launch Modal */}
       {isQuickTaskOpen && (
@@ -2071,6 +2299,47 @@ export default function App() {
                     <span className="text-[var(--brand-muted-silver)] truncate">9. Governance</span>
                     <kbd className="text-[var(--brand-aurora-coral)]">Alt+9</kbd>
                   </div>
+                </div>
+              </div>
+
+              {/* Category 4: Navigation Workflow Macros */}
+              <div>
+                <div className="flex items-center justify-between mb-2.5">
+                  <h4 className="text-[11px] font-bold uppercase tracking-wider text-[var(--brand-electric-cyan)] flex items-center gap-1.5">
+                    <Workflow className="w-3.5 h-3.5" />
+                    <span>{lang === 'th' ? 'แมโครนำทางอัตโนมัติ (Navigation Macros)' : 'Navigation Workflow Macros'}</span>
+                  </h4>
+                  <button
+                    onClick={() => {
+                      setIsShortcutsModalOpen(false);
+                      setIsMacroManagerOpen(true);
+                    }}
+                    className="text-[10px] text-[var(--brand-electric-cyan)] hover:underline cursor-pointer"
+                  >
+                    {lang === 'th' ? 'จัดการทั้งหมด →' : 'manage all →'}
+                  </button>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] font-mono">
+                  <div className="p-2.5 rounded-xl bg-[var(--app-surface)] border border-[var(--brand-border)] flex items-center justify-between">
+                    <span className="text-[var(--brand-muted-silver)]">{lang === 'th' ? 'เริ่ม/หยุด บันทึกแมโคร' : 'Toggle Record Macro'}</span>
+                    <kbd className="px-2 py-0.5 rounded bg-black/40 text-rose-300 font-bold border border-[var(--brand-border)]">
+                      Alt + Shift + R
+                    </kbd>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-[var(--app-surface)] border border-[var(--brand-border)] flex items-center justify-between">
+                    <span className="text-[var(--brand-muted-silver)]">{lang === 'th' ? 'เปิดศูนย์จัดการแมโคร' : 'Open Macro Manager'}</span>
+                    <kbd className="px-2 py-0.5 rounded bg-black/40 text-[var(--brand-electric-cyan)] font-bold border border-[var(--brand-border)]">
+                      Alt + Shift + M
+                    </kbd>
+                  </div>
+                  {macros.map((m) => (
+                    <div key={m.id} className="p-2.5 rounded-xl bg-[var(--app-surface)] border border-[var(--brand-border)] flex items-center justify-between">
+                      <span className="text-[var(--brand-soft-white)] truncate pr-2 font-sans font-medium text-xs">{m.name}</span>
+                      <kbd className="px-2 py-0.5 rounded bg-black/40 text-[var(--brand-aurora-coral)] font-bold border border-[var(--brand-border)] shrink-0">
+                        {m.shortcutKey}
+                      </kbd>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>
