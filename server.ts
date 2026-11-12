@@ -1538,10 +1538,26 @@ async function startServer() {
   const isProd = process.env.NODE_ENV === 'production';
   const apiOnly = process.env.ZYNTHEOR_API_ONLY === '1';
 
+  // Global uncaught exception and unhandled rejection guards
+  process.on('uncaughtException', (err: any) => {
+    if (err?.code === 'EADDRINUSE' || err?.message?.includes('WebSocket') || err?.message?.includes('ECONNRESET') || err?.code === 'EPIPE') {
+      console.warn('[Server Handled Uncaught Exception]', err.message);
+      return;
+    }
+    console.error('[Server Uncaught Exception]', err);
+  });
+
+  process.on('unhandledRejection', (reason: any) => {
+    console.warn('[Server Handled Unhandled Rejection]', reason?.message || reason);
+  });
+
   if (!apiOnly && !isProd) {
     try {
       const vite = await createViteServer({
-        server: { middlewareMode: true },
+        server: {
+          middlewareMode: true,
+          hmr: false
+        },
         appType: 'spa'
       });
       app.use(vite.middlewares);
@@ -1558,8 +1574,16 @@ async function startServer() {
     }
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
+  const server = app.listen(PORT, '0.0.0.0', () => {
     console.log(`[ZYNTHEOR SOVEREIGN SERVER] Running on http://0.0.0.0:${PORT} apiOnly=${apiOnly}`);
+  });
+
+  server.on('error', (err: any) => {
+    if (err?.code === 'EADDRINUSE') {
+      console.warn(`[Server] Port ${PORT} currently bound by active dev process.`);
+    } else {
+      console.error('[Server Error]', err);
+    }
   });
 }
 

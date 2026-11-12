@@ -148,6 +148,11 @@ export class NativeNeuralLMProvider {
       }
     });
 
+    this.bridgeProcess.on('error', (err) => {
+      console.warn('[Native Bridge Process Error]', err?.message || err);
+      this.bridgeProcess = null;
+    });
+
     this.bridgeProcess.on('exit', (code) => {
       if (code !== 0) {
         console.error(`[Native Bridge Exited] with code ${code}. Failing closed.`);
