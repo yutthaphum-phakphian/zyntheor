@@ -347,6 +347,84 @@ app.post('/api/agent/execute', requireAuth('guest'), async (req: AuthenticatedRe
   }
 });
 
+// 2b. Multi-Run Agent Execution Stream (Runs same goal across multiple randomness seeds)
+app.post('/api/agent/multi-run', requireAuth('guest'), async (req: AuthenticatedRequest, res: Response) => {
+  const { goal, seeds = [42, 137, 2026] } = req.body;
+  if (!goal || typeof goal !== 'string') {
+    return res.status(400).json({ error: 'Goal string is required' });
+  }
+
+  const validSeeds = Array.isArray(seeds) && seeds.length > 0 ? seeds.map((s) => Number(s) || 42) : [42, 137, 2026];
+
+  // Set up chunked streaming
+  res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8');
+  res.setHeader('Transfer-Encoding', 'chunked');
+  res.setHeader('Cache-Control', 'no-cache');
+  res.setHeader('Connection', 'keep-alive');
+
+  const orchestrator = TaskOrchestrator.getInstance();
+
+  try {
+    const report = await orchestrator.executeMultiRun(goal, validSeeds, (event) => {
+      res.write(JSON.stringify(event) + '\n');
+    });
+
+    CommercialManager.getInstance().recordTask(report.successfulRuns > 0, 350 * validSeeds.length);
+
+    res.write(JSON.stringify({
+      type: 'final_report',
+      data: report,
+      timestamp: new Date().toISOString()
+    }) + '\n');
+
+    res.end();
+  } catch (err: any) {
+    res.write(JSON.stringify({
+      type: 'error',
+      message: err.message,
+      timestamp: new Date().toISOString()
+    }) + '\n');
+    res.end();
+  }
+});
+
+// 2c. Cloud-Native Python Inference REST Proxies
+app.get(['/api/v1/health', '/health'], async (_req: Request, res: Response) => {
+  try {
+    const provider = NativeNeuralLMProvider.getInstance();
+    const httpData = await provider.callHttpInference('/api/v1/health', 'GET');
+    if (httpData) {
+      return res.json(httpData);
+    }
+    const pingData = await provider.ping();
+    return res.json({
+      status: 'online',
+      service: 'zyntheor-inference-engine (bridge-mode)',
+      model: {
+        name: pingData.model_name,
+        architecture: pingData.architecture,
+        total_params: pingData.total_params,
+        checkpoint_hash: pingData.checkpoint_hash,
+        weights_loaded: pingData.weights_loaded
+      },
+      cloud_ready: true
+    });
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+app.post('/api/v1/generate', async (req: Request, res: Response) => {
+  try {
+    const provider = NativeNeuralLMProvider.getInstance();
+    const { prompt, role = 'chat', max_tokens = 256, temperature = 0.7, seed } = req.body;
+    const result = await provider.chat(prompt, role, { max_tokens, temperature, seed });
+    return res.json(result);
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
 // 3. Real-World Execution Verification Suite (8 proofs)
 app.post('/api/verify/suite', requireAuth('developer'), async (_req: AuthenticatedRequest, res: Response) => {
   try {

@@ -7,6 +7,7 @@
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
+import { DatabaseClient } from './DatabaseClient';
 
 export interface AuditRecord {
   index: number;
@@ -92,6 +93,18 @@ export class AuditLedger {
     };
 
     fs.appendFileSync(this.filePath, JSON.stringify(record) + '\n', 'utf8');
+
+    // Async Cloud PostgreSQL mirror if database connection is active
+    const db = DatabaseClient.getInstance();
+    if (db.isCloudDbActive()) {
+      db.query(
+        `INSERT INTO audit_ledger (block_index, timestamp, prev_hash, role, action, payload_digest, payload, entry_hash)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+         ON CONFLICT (block_index) DO NOTHING`,
+        [record.index, record.timestamp, record.prev_hash, record.role, record.action, record.payload_digest, JSON.stringify(record.payload), record.entry_hash]
+      ).catch((err) => console.warn('[AuditLedger Cloud Mirror] Non-blocking write warning:', err.message));
+    }
+
     return record;
   }
 

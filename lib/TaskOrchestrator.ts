@@ -30,6 +30,44 @@ export interface TaskExecutionResult {
   retryCount: number;
   testResult: CommandResult | null;
   durationMs: number;
+  seed?: number;
+}
+
+export interface SingleRunSummary {
+  runIndex: number;
+  seed: number;
+  taskId: string;
+  success: boolean;
+  reviewStatus: 'APPROVED' | 'REJECTED';
+  retryCount: number;
+  durationMs: number;
+  exitCode: number;
+  stdoutSnippet: string;
+  planSnippet: string;
+  codeBytes: number;
+  logs: string[];
+}
+
+export interface MultiRunComparisonReport {
+  goal: string;
+  totalRuns: number;
+  seeds: number[];
+  successfulRuns: number;
+  consistencyScorePct: number;
+  averageDurationMs: number;
+  divergenceAnalysis: string;
+  stabilityVerdict: 'DETERMINISTIC' | 'HIGH_STABILITY' | 'MODERATE_VARIANCE' | 'HIGH_VARIANCE';
+  runs: SingleRunSummary[];
+  comparisonSummary: Array<{
+    run: number;
+    seed: number;
+    status: 'PASS' | 'FAIL';
+    exitCode: number;
+    durationMs: number;
+    retries: number;
+    reviewStatus: string;
+    codeBytes: number;
+  }>;
 }
 
 export class TaskOrchestrator {
@@ -45,10 +83,12 @@ export class TaskOrchestrator {
 
   public async executeTask(
     goal: string,
-    onEvent: (event: OrchestrationEvent) => void
+    onEvent: (event: OrchestrationEvent) => void,
+    options: { seed?: number; runIndex?: number } = {}
   ): Promise<TaskExecutionResult> {
-    const taskId = `TASK-${Date.now()}`;
+    const taskId = `TASK-${Date.now()}${options.seed ? `-S${options.seed}` : ''}`;
     const startTime = Date.now();
+    const seed = options.seed;
 
     const emit = (event: Omit<OrchestrationEvent, 'timestamp'>) => {
       onEvent({
@@ -269,7 +309,8 @@ export class TaskOrchestrator {
         reviewFeedback,
         retryCount,
         testResult,
-        durationMs: totalDuration
+        durationMs: totalDuration,
+        seed
       };
 
     } catch (err: any) {
@@ -286,5 +327,146 @@ export class TaskOrchestrator {
 
       throw err;
     }
+  }
+
+  public async executeMultiRun(
+    goal: string,
+    seeds: number[] = [42, 137, 2026],
+    onEvent?: (event: OrchestrationEvent) => void
+  ): Promise<MultiRunComparisonReport> {
+    const multiRunId = `MULTI-RUN-${Date.now()}`;
+    const runs: SingleRunSummary[] = [];
+
+    AuditLedger.append('SYSTEM', 'MULTI_RUN_INITIATED', {
+      multiRunId,
+      goal,
+      seedsCount: seeds.length,
+      seeds
+    });
+
+    onEvent?.({
+      type: 'init',
+      message: `Initiating Multi-Run comparison across ${seeds.length} randomness seeds for: "${goal}"`,
+      data: { multiRunId, goal, seeds },
+      timestamp: new Date().toISOString()
+    });
+
+    for (let i = 0; i < seeds.length; i++) {
+      const seed = seeds[i];
+      const runIndex = i + 1;
+      const runLogs: string[] = [];
+
+      onEvent?.({
+        type: 'step',
+        role: 'PLANNER',
+        message: `--- Starting Multi-Run [${runIndex}/${seeds.length}] (Seed: ${seed}) ---`,
+        data: { runIndex, seed },
+        timestamp: new Date().toISOString()
+      });
+
+      const runEventCollector = (evt: OrchestrationEvent) => {
+        const logLine = `[Run ${runIndex}][Seed ${seed}][${evt.role || evt.type.toUpperCase()}] ${evt.message}`;
+        runLogs.push(logLine);
+        onEvent?.(evt);
+      };
+
+      try {
+        const result = await this.executeTask(goal, runEventCollector, { seed, runIndex });
+        runs.push({
+          runIndex,
+          seed,
+          taskId: result.taskId,
+          success: result.success,
+          reviewStatus: result.reviewStatus,
+          retryCount: result.retryCount,
+          durationMs: result.durationMs,
+          exitCode: result.testResult?.exitCode ?? 0,
+          stdoutSnippet: (result.testResult?.stdout || '').slice(0, 300),
+          planSnippet: result.plan.slice(0, 200),
+          codeBytes: Buffer.byteLength(result.finalCode, 'utf8'),
+          logs: runLogs
+        });
+      } catch (err: any) {
+        console.error('[executeMultiRun caught error]:', err);
+        runs.push({
+          runIndex,
+          seed,
+          taskId: `ERR-RUN-${runIndex}`,
+          success: false,
+          reviewStatus: 'REJECTED',
+          retryCount: 3,
+          durationMs: 100,
+          exitCode: 1,
+          stdoutSnippet: err.message,
+          planSnippet: '',
+          codeBytes: 0,
+          logs: runLogs
+        });
+      }
+    }
+
+    const successfulRuns = runs.filter((r) => r.success).length;
+    const consistencyScorePct = Math.round((successfulRuns / runs.length) * 100);
+    const averageDurationMs = Math.round(runs.reduce((acc, r) => acc + r.durationMs, 0) / runs.length);
+
+    let stabilityVerdict: MultiRunComparisonReport['stabilityVerdict'] = 'HIGH_STABILITY';
+    if (consistencyScorePct === 100 && runs.every((r) => r.retryCount === 0)) {
+      stabilityVerdict = 'DETERMINISTIC';
+    } else if (consistencyScorePct === 100) {
+      stabilityVerdict = 'HIGH_STABILITY';
+    } else if (consistencyScorePct >= 66) {
+      stabilityVerdict = 'MODERATE_VARIANCE';
+    } else {
+      stabilityVerdict = 'HIGH_VARIANCE';
+    }
+
+    const codeSizes = runs.map((r) => r.codeBytes);
+    const minCode = Math.min(...codeSizes);
+    const maxCode = Math.max(...codeSizes);
+    const codeDelta = maxCode - minCode;
+    const divergenceAnalysis = `Evaluated ${runs.length} runs across seeds [${seeds.join(', ')}]. ` +
+      `Consistency: ${consistencyScorePct}% (${successfulRuns}/${runs.length} passed). ` +
+      `Code length variation: ${codeDelta} bytes across seeds. ` +
+      `Execution verdict: ${stabilityVerdict}.`;
+
+    const comparisonSummary = runs.map((r) => ({
+      run: r.runIndex,
+      seed: r.seed,
+      status: (r.success ? 'PASS' : 'FAIL') as 'PASS' | 'FAIL',
+      exitCode: r.exitCode,
+      durationMs: r.durationMs,
+      retries: r.retryCount,
+      reviewStatus: r.reviewStatus,
+      codeBytes: r.codeBytes
+    }));
+
+    const report: MultiRunComparisonReport = {
+      goal,
+      totalRuns: runs.length,
+      seeds,
+      successfulRuns,
+      consistencyScorePct,
+      averageDurationMs,
+      divergenceAnalysis,
+      stabilityVerdict,
+      runs,
+      comparisonSummary
+    };
+
+    AuditLedger.append('SYSTEM', 'MULTI_RUN_COMPLETED', {
+      multiRunId,
+      consistencyScorePct,
+      stabilityVerdict,
+      averageDurationMs
+    });
+
+    onEvent?.({
+      type: 'done',
+      message: `Multi-Run Completed: ${successfulRuns}/${runs.length} succeeded (${consistencyScorePct}% consistency) - Verdict: ${stabilityVerdict}`,
+      data: report,
+      timestamp: new Date().toISOString()
+    });
+
+    return report;
   }
 }
