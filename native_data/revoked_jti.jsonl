@@ -4,3 +4,4 @@
 {"jti":"e3935e32-19d8-4a5c-97df-6055fc8c377d","revokedAt":"2026-11-12T08:00:55.208Z","sub":"user_rbac","reason":"logout"}
 {"jti":"105f0ac4-56b4-4a09-b74e-eafb7229f3ac","revokedAt":"2026-11-12T08:12:05.335Z","sub":"user_rbac","reason":"logout"}
 {"jti":"8d8e5cb3-8bdf-482c-b9cd-d0900904f9d7","revokedAt":"2026-11-12T09:03:07.669Z","sub":"user_rbac","reason":"logout"}
+{"jti":"531cfa1d-2235-4d76-96ac-bfe6d2357884","revokedAt":"2026-11-12T09:42:13.258Z","sub":"user_rbac","reason":"logout"}
