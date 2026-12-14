@@ -2,6 +2,10 @@
   <img src="./assets/banner-top.gif" alt="ZYNTHEOR — Vivid Intelligence. Animated banner: a Thai water buffalo walks across a dusk paddy while emerald neural-network pulses travel through its silhouette and amber particles drift upward." width="100%" />
 </p>
 
+<p align="center">
+  <img src="./public/assets/zyntheor-icon.svg" alt="ZYNTHEOR logo" width="96" />
+</p>
+
 # ZYNTHEOR — VIVID INTELLIGENCE
 
 <p align="center">
