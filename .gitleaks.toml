@@ -1,0 +1,12 @@
+title = "ZYNTHEOR Gitleaks configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Known synthetic memory-store proof values"
+regexTarget = "match"
+regexes = [
+  '''proof_key_[0-9]+''',
+  '''verified_sovereign_state'''
+]

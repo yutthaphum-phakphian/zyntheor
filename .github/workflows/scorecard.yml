@@ -30,6 +30,7 @@ jobs:
           persist-credentials: false
 
       - name: Run Scorecard
+        if: github.event.repository.visibility != 'private'
         uses: ossf/scorecard-action@v2.4.2
         with:
           results_file: results.sarif
@@ -37,6 +38,7 @@ jobs:
           publish_results: false
 
       - name: Upload SARIF
+        if: github.event.repository.visibility != 'private'
         uses: github/codeql-action/upload-sarif@v3
         with:
           sarif_file: results.sarif
