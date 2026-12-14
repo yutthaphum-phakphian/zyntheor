@@ -13,6 +13,7 @@ import time
 import json
 import math
 import uuid
+import argparse
 from typing import Dict, List, Any, Optional, Tuple
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -112,6 +113,27 @@ def _record_loss(
     return entry
 
 
+def _resolve_device(device_str: str, torch_module: Any):
+    requested = device_str.strip().lower()
+    if requested == "auto":
+        requested = "cuda" if torch_module.cuda.is_available() else "cpu"
+    if requested == "cpu":
+        return torch_module.device("cpu")
+    if requested == "cuda" or requested.startswith("cuda:"):
+        if not torch_module.cuda.is_available():
+            raise RuntimeError("CUDA was requested but no CUDA-enabled PyTorch device is available")
+        try:
+            device = torch_module.device(requested)
+            device_index = device.index if device.index is not None else torch_module.cuda.current_device()
+            device_count = torch_module.cuda.device_count()
+        except (ValueError, RuntimeError) as err:
+            raise ValueError(f"Invalid CUDA device: {device_str}") from err
+        if device_index < 0 or device_index >= device_count:
+            raise ValueError(f"CUDA device index {device_index} is unavailable (found {device_count} device(s))")
+        return device
+    raise ValueError("device must be 'cpu', 'cuda', 'cuda:N', or 'auto'")
+
+
 # ==============================================================================
 # PyTorch Training Loop
 # ==============================================================================
@@ -122,7 +144,8 @@ def train(
     lr: float = 1e-3,
     weight_decay: float = 0.01,
     num_samples: int = 64,
-    device_str: str = "cpu"
+    device_str: str = "auto",
+    seed: int = 42
 ) -> Dict[str, Any]:
     """
     Executes PyTorch training loop using AdamW, CrossEntropyLoss, and Autograd.
@@ -134,7 +157,10 @@ def train(
     import torch
     import torch.optim as optim
 
-    device = torch.device(device_str if (device_str == "cpu" or torch.cuda.is_available()) else "cpu")
+    device = _resolve_device(device_str, torch)
+    torch.manual_seed(seed)
+    if device.type == "cuda":
+        torch.cuda.manual_seed_all(seed)
     print("\n" + "=" * 65)
     print("  ZYNTHEOR Q+ NATIVE PYTORCH TRAINING RUN")
     print("  Zero-Fake Standard: Real Autograd & AdamW Execution")
@@ -145,6 +171,7 @@ def train(
     print(f"  Sequence Length   : {seq_len}")
     print(f"  Learning Rate     : {lr}")
     print(f"  AdamW Weight Decay: {weight_decay}")
+    print(f"  Random Seed       : {seed}")
 
     config = ModelConfig(
         vocab_size=16384,
@@ -165,7 +192,8 @@ def train(
         vocab_size=config.vocab_size,
         seq_len=seq_len,
         batch_size=batch_size,
-        num_samples=num_samples
+        num_samples=num_samples,
+        seed=seed
     )
 
     optimizer = optim.AdamW(model.parameters(), lr=lr, weight_decay=weight_decay)
@@ -183,8 +211,8 @@ def train(
         batch_count = 0
 
         for batch_idx, (inputs, targets) in enumerate(loader):
-            inputs = inputs.to(device)
-            targets = targets.to(device)
+            inputs = inputs.to(device, non_blocking=device.type == "cuda")
+            targets = targets.to(device, non_blocking=device.type == "cuda")
 
             optimizer.zero_grad()
             logits, loss = model(inputs, targets=targets)
@@ -249,6 +277,8 @@ def train(
         "initial_loss": epoch_losses[0],
         "loss_reduction_pct": loss_reduction_pct,
         "timestamp": int(time.time()),
+        "device": str(device),
+        "seed": seed,
     }, checkpoint_path)
     print(f"  [✓] Model checkpoint saved to: {checkpoint_path}")
 
@@ -259,7 +289,9 @@ def train(
         "loss_reduction_pct": loss_reduction_pct,
         "epoch_losses": epoch_losses,
         "loss_history": history_entries,
-        "checkpoint_path": checkpoint_path
+        "checkpoint_path": checkpoint_path,
+        "device": str(device),
+        "seed": seed
     }
 
 
@@ -450,9 +482,22 @@ class NativeTrainer:
 
 
 if __name__ == "__main__":
-    if HAS_TORCH:
-        train(epochs=5, batch_size=4, seq_len=32, lr=1e-3, num_samples=64, device_str="cpu")
-    else:
-        tr = NativeTrainer()
-        res = tr.train_on_text("ZYNTHEOR Sovereign Intelligence 33.7M Native", epochs=2)
-        print("Native Trainer output:", json.dumps(res, indent=2))
+    parser = argparse.ArgumentParser(description="Train the ZYNTHEOR PyTorch model on CPU or CUDA.")
+    parser.add_argument("--device", default="auto", help="cpu, cuda, cuda:N, or auto (default: auto)")
+    parser.add_argument("--epochs", type=int, default=5)
+    parser.add_argument("--batch-size", type=int, default=4)
+    parser.add_argument("--seq-len", type=int, default=32)
+    parser.add_argument("--learning-rate", type=float, default=1e-3)
+    parser.add_argument("--num-samples", type=int, default=64)
+    parser.add_argument("--seed", type=int, default=42)
+    args = parser.parse_args()
+    result = train(
+        epochs=args.epochs,
+        batch_size=args.batch_size,
+        seq_len=args.seq_len,
+        lr=args.learning_rate,
+        num_samples=args.num_samples,
+        device_str=args.device,
+        seed=args.seed
+    )
+    print(json.dumps(result, indent=2))

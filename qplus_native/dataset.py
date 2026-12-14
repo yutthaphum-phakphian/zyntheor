@@ -7,6 +7,7 @@ Zero external downloads required.
 
 import os
 import sys
+import zlib
 from typing import List, Tuple
 
 try:
@@ -49,7 +50,7 @@ class SovereignSampleDataset(Dataset):
         tokens = []
         words = text.split()
         for idx, w in enumerate(words):
-            h = (hash(w) & 0x7FFFFFFF) % (self.vocab_size - 4) + 4
+            h = zlib.crc32(w.encode("utf-8")) % (self.vocab_size - 4) + 4
             tokens.append(h)
             for ch in w[:2]:
                 tokens.append((ord(ch) * 31 + idx) % (self.vocab_size - 4) + 4)
@@ -87,12 +88,20 @@ class SovereignSampleDataset(Dataset):
             )
         return inp, tgt
 
-def get_dataloader(vocab_size: int = 16384, seq_len: int = 32, batch_size: int = 4, num_samples: int = 64):
+def get_dataloader(
+    vocab_size: int = 16384,
+    seq_len: int = 32,
+    batch_size: int = 4,
+    num_samples: int = 64,
+    seed: int = 42
+):
     """Returns a PyTorch DataLoader ready for instant training."""
     if not HAS_TORCH:
         raise RuntimeError("PyTorch is required for DataLoader. Run: pip install torch")
     ds = SovereignSampleDataset(vocab_size=vocab_size, seq_len=seq_len, num_samples=num_samples)
-    return DataLoader(ds, batch_size=batch_size, shuffle=True)
+    generator = torch.Generator()
+    generator.manual_seed(seed)
+    return DataLoader(ds, batch_size=batch_size, shuffle=True, generator=generator)
 
 if __name__ == "__main__":
     ds = SovereignSampleDataset(vocab_size=16384, seq_len=16, num_samples=10)
