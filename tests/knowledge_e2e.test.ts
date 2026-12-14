@@ -11,6 +11,7 @@ import { parseMultipartBuffer } from '../lib/multipartMemory.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
+const dataDir = process.env.ZYNTHEOR_DATA_DIR ? path.resolve(process.env.ZYNTHEOR_DATA_DIR) : path.join(root, 'native_data');
 const BASE = process.env.SERVER_URL || 'http://127.0.0.1:3000';
 
 let passed = 0;
@@ -173,7 +174,7 @@ async function main() {
   await offline();
   await live();
   fs.writeFileSync(
-    path.join(root, 'native_data', 'knowledge_e2e_report.json'),
+    path.join(dataDir, 'knowledge_e2e_report.json'),
     JSON.stringify({ suite: 'knowledge_e2e', timestamp: new Date().toISOString(), passed, failed, evidence }, null, 2)
   );
   console.log(`\nPassed=${passed} Failed=${failed}`);

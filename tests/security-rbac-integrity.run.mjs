@@ -10,6 +10,7 @@ import crypto from 'crypto';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
+const dataDir = process.env.ZYNTHEOR_DATA_DIR ? path.resolve(process.env.ZYNTHEOR_DATA_DIR) : path.join(root, 'native_data');
 const BASE = process.env.SERVER_URL || 'http://127.0.0.1:3000';
 const serverSrc = fs.readFileSync(path.join(root, 'server.ts'), 'utf8');
 
@@ -239,6 +240,6 @@ offlineRouteAudit();
 await live();
 
 const report = { suite: 'security-rbac-integrity', timestamp: new Date().toISOString(), passed, failed, blocked, evidence };
-fs.writeFileSync(path.join(root, 'native_data', 'security_rbac_integrity_report.json'), JSON.stringify(report, null, 2));
+fs.writeFileSync(path.join(dataDir, 'security_rbac_integrity_report.json'), JSON.stringify(report, null, 2));
 console.log(`\nPassed=${passed} Failed=${failed} Blocked=${blocked}\n`);
 process.exit(failed > 0 ? 1 : 0);

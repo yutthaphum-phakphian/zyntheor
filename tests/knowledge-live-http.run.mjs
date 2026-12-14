@@ -194,8 +194,9 @@ startxref
     failed,
     evidence
   };
+  const dataDir = process.env.ZYNTHEOR_DATA_DIR ? path.resolve(process.env.ZYNTHEOR_DATA_DIR) : path.join(root, 'native_data');
   fs.writeFileSync(
-    path.join(root, 'native_data', 'knowledge_live_http_report.json'),
+    path.join(dataDir, 'knowledge_live_http_report.json'),
     JSON.stringify(report, null, 2)
   );
 
