@@ -391,6 +391,13 @@ python -m qplus_native.trainer --device auto
 
 `auto` selects CUDA when available and otherwise uses CPU. An explicit `cuda` or `cuda:N` request fails with an error if that device is unavailable instead of silently training on CPU. Use `--epochs`, `--batch-size`, `--seq-len`, `--num-samples`, and `--seed` to adjust the run. The bundled sample dataset and shuffled batch order are seeded for reproducibility; each run saves its selected device and seed in the checkpoint.
 
+To continue a saved run, pass its checkpoint with `--resume-from`. The requested epoch count is additional to the checkpoint's completed epochs; model and optimizer states are restored and mapped to the selected device, so a CPU checkpoint can continue on CUDA:
+
+```bash
+python -m qplus_native.trainer --device cpu --epochs 2 --resume-from native_data/model_checkpoint.pt
+python -m qplus_native.trainer --device cuda --epochs 2 --resume-from native_data/model_checkpoint.pt
+```
+
 ---
 
 ## 16. License

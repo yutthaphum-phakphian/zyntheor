@@ -7,7 +7,7 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from qplus_native.dataset import SovereignSampleDataset
-from qplus_native.trainer import _resolve_device
+from qplus_native.trainer import _resolve_device, _restore_training_checkpoint
 
 
 class FakeDevice:
@@ -51,6 +51,16 @@ class TrainingDeviceTests(unittest.TestCase):
         first = SovereignSampleDataset(seq_len=16, num_samples=5)
         second = SovereignSampleDataset(seq_len=16, num_samples=5)
         self.assertEqual(first.samples, second.samples)
+
+    def test_restore_checkpoint_rejects_missing_file(self):
+        with self.assertRaisesRegex(FileNotFoundError, "Checkpoint not found"):
+            _restore_training_checkpoint(
+                "/missing/checkpoint.pt",
+                None,
+                None,
+                "cpu",
+                SimpleNamespace(load=mock.Mock())
+            )
 
 
 if __name__ == "__main__":

@@ -134,6 +134,35 @@ def _resolve_device(device_str: str, torch_module: Any):
     raise ValueError("device must be 'cpu', 'cuda', 'cuda:N', or 'auto'")
 
 
+def _restore_training_checkpoint(
+    checkpoint_path: str,
+    model: Any,
+    optimizer: Any,
+    device: Any,
+    torch_module: Any
+) -> Dict[str, Any]:
+    if not os.path.isfile(checkpoint_path):
+        raise FileNotFoundError(f"Checkpoint not found at: {checkpoint_path}")
+
+    checkpoint = torch_module.load(
+        checkpoint_path,
+        map_location=device,
+        weights_only=False
+    )
+    if not isinstance(checkpoint, dict) or not isinstance(checkpoint.get("model_state_dict"), dict):
+        raise ValueError(f"Invalid training checkpoint at: {checkpoint_path}")
+
+    model.load_state_dict(checkpoint["model_state_dict"])
+    optimizer_state = checkpoint.get("optimizer_state_dict")
+    if optimizer_state is not None:
+        optimizer.load_state_dict(optimizer_state)
+
+    completed_epochs = checkpoint.get("epochs", 0)
+    if isinstance(completed_epochs, bool) or not isinstance(completed_epochs, int) or completed_epochs < 0:
+        raise ValueError(f"Invalid completed epoch count in checkpoint: {checkpoint_path}")
+    return checkpoint
+
+
 # ==============================================================================
 # PyTorch Training Loop
 # ==============================================================================
@@ -145,7 +174,8 @@ def train(
     weight_decay: float = 0.01,
     num_samples: int = 64,
     device_str: str = "auto",
-    seed: int = 42
+    seed: int = 42,
+    resume_from: Optional[str] = None
 ) -> Dict[str, Any]:
     """
     Executes PyTorch training loop using AdamW, CrossEntropyLoss, and Autograd.
@@ -198,14 +228,41 @@ def train(
 
     optimizer = optim.AdamW(model.parameters(), lr=lr, weight_decay=weight_decay)
 
+    checkpoint: Optional[Dict[str, Any]] = None
+    if resume_from:
+        checkpoint = _restore_training_checkpoint(
+            resume_from,
+            model,
+            optimizer,
+            device,
+            torch
+        )
+        print(f"  Resuming from     : {resume_from}")
+
     epoch_losses: List[float] = []
     history_entries: List[Dict[str, Any]] = []
     run_id = uuid.uuid4().hex
     total_start = time.time()
-    total_steps = 0
+    completed_epochs = checkpoint.get("epochs", 0) if checkpoint else 0
+    total_steps = checkpoint.get(
+        "training_steps",
+        completed_epochs * len(loader)
+    ) if checkpoint else 0
+    if isinstance(total_steps, bool) or not isinstance(total_steps, int) or total_steps < 0:
+        raise ValueError(f"Invalid training step count in checkpoint: {resume_from}")
+    baseline_loss = checkpoint.get("initial_loss") if checkpoint else None
+    if baseline_loss is None and checkpoint:
+        baseline_loss = checkpoint.get("final_loss")
+    if baseline_loss is not None and (
+        isinstance(baseline_loss, bool)
+        or not isinstance(baseline_loss, (int, float))
+        or not math.isfinite(baseline_loss)
+    ):
+        raise ValueError(f"Invalid baseline loss in checkpoint: {resume_from}")
 
     model.train()
     for epoch in range(1, epochs + 1):
+        completed_epoch = completed_epochs + epoch
         epoch_start = time.time()
         running_loss = 0.0
         batch_count = 0
@@ -226,26 +283,27 @@ def train(
         avg_loss = running_loss / max(1, batch_count)
         epoch_losses.append(avg_loss)
         total_steps += batch_count
-        baseline_loss = epoch_losses[0]
+        if baseline_loss is None:
+            baseline_loss = avg_loss
         reduction_pct = ((baseline_loss - avg_loss) / max(baseline_loss, 1e-6)) * 100
         history_entries.append(_record_loss(
             avg_loss,
             run_id=run_id,
-            epoch=epoch,
+            epoch=completed_epoch,
             training_step=total_steps,
             loss_reduction_pct=reduction_pct,
             source="pytorch"
         ))
         epoch_duration = time.time() - epoch_start
 
-        if epoch == 1:
+        if completed_epoch == 1:
             reduction_str = "Baseline"
         else:
-            diff = ((epoch_losses[0] - avg_loss) / epoch_losses[0]) * 100
+            diff = ((baseline_loss - avg_loss) / max(baseline_loss, 1e-6)) * 100
             reduction_str = f"Loss Reduced: {diff:+.2f}%"
 
         print(
-            f"  Epoch [{epoch:02d}/{epochs:02d}] | "
+            f"  Epoch [{completed_epoch:02d}/{completed_epochs + epochs:02d}] | "
             f"Loss: {avg_loss:.4f} | "
             f"Grad Norm: {grad_norm:.4f} | "
             f"{reduction_str:22s} | "
@@ -253,13 +311,13 @@ def train(
         )
 
     total_duration = time.time() - total_start
-    loss_reduction_pct = ((epoch_losses[0] - epoch_losses[-1]) / epoch_losses[0]) * 100
+    loss_reduction_pct = ((baseline_loss - epoch_losses[-1]) / max(baseline_loss, 1e-6)) * 100
 
     print("\n" + "=" * 65)
     print("  TRAINING COMPLETE: VERIFIED RESULTS")
     print("=" * 65)
-    print(f"  Initial Loss (Epoch 1) : {epoch_losses[0]:.4f}")
-    print(f"  Final Loss (Epoch {epochs})   : {epoch_losses[-1]:.4f}")
+    print(f"  Initial Loss (Epoch 1) : {baseline_loss:.4f}")
+    print(f"  Final Loss (Epoch {completed_epochs + epochs})   : {epoch_losses[-1]:.4f}")
     print(f"  Total Loss Reduction   : {loss_reduction_pct:.2f}%")
     print(f"  Total Wall Clock Time  : {total_duration:.2f}s")
     print("=" * 65 + "\n")
@@ -272,9 +330,10 @@ def train(
         "model_state_dict": model.state_dict(),
         "optimizer_state_dict": optimizer.state_dict(),
         "config": config,
-        "epochs": epochs,
+        "epochs": completed_epochs + epochs,
+        "training_steps": total_steps,
         "final_loss": epoch_losses[-1],
-        "initial_loss": epoch_losses[0],
+        "initial_loss": baseline_loss,
         "loss_reduction_pct": loss_reduction_pct,
         "timestamp": int(time.time()),
         "device": str(device),
@@ -284,7 +343,7 @@ def train(
 
     return {
         "success": True,
-        "initial_loss": epoch_losses[0],
+        "initial_loss": baseline_loss,
         "final_loss": epoch_losses[-1],
         "loss_reduction_pct": loss_reduction_pct,
         "epoch_losses": epoch_losses,
@@ -490,6 +549,11 @@ if __name__ == "__main__":
     parser.add_argument("--learning-rate", type=float, default=1e-3)
     parser.add_argument("--num-samples", type=int, default=64)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument(
+        "--resume-from",
+        metavar="CHECKPOINT",
+        help="Resume model and optimizer state from a saved training checkpoint"
+    )
     args = parser.parse_args()
     result = train(
         epochs=args.epochs,
@@ -498,6 +562,7 @@ if __name__ == "__main__":
         lr=args.learning_rate,
         num_samples=args.num_samples,
         device_str=args.device,
-        seed=args.seed
+        seed=args.seed,
+        resume_from=args.resume_from
     )
     print(json.dumps(result, indent=2))
