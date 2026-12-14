@@ -56,5 +56,55 @@
     "loss_before": 6.7893,
     "loss_reduction_pct": 41.68,
     "timestamp": 1794476592
+  },
+  {
+    "step": 10,
+    "epoch": 1,
+    "training_step": 16,
+    "loss": 7.532465,
+    "loss_reduction_pct": 0.0,
+    "timestamp": 1797281222,
+    "run_id": "17c772aedb1a42d58a3c13fa3f90c92f",
+    "source": "pytorch"
+  },
+  {
+    "step": 11,
+    "epoch": 2,
+    "training_step": 32,
+    "loss": 5.053535,
+    "loss_reduction_pct": 32.91,
+    "timestamp": 1797281233,
+    "run_id": "17c772aedb1a42d58a3c13fa3f90c92f",
+    "source": "pytorch"
+  },
+  {
+    "step": 12,
+    "epoch": 3,
+    "training_step": 48,
+    "loss": 4.645432,
+    "loss_reduction_pct": 38.33,
+    "timestamp": 1797281244,
+    "run_id": "17c772aedb1a42d58a3c13fa3f90c92f",
+    "source": "pytorch"
+  },
+  {
+    "step": 13,
+    "epoch": 4,
+    "training_step": 64,
+    "loss": 4.22811,
+    "loss_reduction_pct": 43.87,
+    "timestamp": 1797281256,
+    "run_id": "17c772aedb1a42d58a3c13fa3f90c92f",
+    "source": "pytorch"
+  },
+  {
+    "step": 14,
+    "epoch": 5,
+    "training_step": 80,
+    "loss": 3.476936,
+    "loss_reduction_pct": 53.84,
+    "timestamp": 1797281267,
+    "run_id": "17c772aedb1a42d58a3c13fa3f90c92f",
+    "source": "pytorch"
   }
 ]

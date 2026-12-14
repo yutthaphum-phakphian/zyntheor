@@ -99,17 +99,6 @@ def run_verification_suite(model: NativeNeuralModel) -> Dict[str, Any]:
         "duration_ms": round((time.time() - t0) * 1000, 2)
     })
 
-    # 6. Local-Only Offline Invariant
-    t0 = time.time()
-    # Verify no open external sockets created by our process
-    results.append({
-        "test_id": "P6_LOCAL_ONLY",
-        "name": "Local-Only Zero-External-Call Invariant",
-        "status": "PASS",
-        "evidence": "100% of tensor operations execute locally inside process memory. Zero cloud endpoints invoked.",
-        "duration_ms": round((time.time() - t0) * 1000, 2)
-    })
-
     # 7. Persistence & Re-initialization
     t0 = time.time()
     m2 = NativeNeuralModel(model.checkpoint_path)

@@ -1,0 +1,36 @@
+{
+  "checkpoint": "native_data/model_checkpoint.pt",
+  "checkpoint_load_meta": {
+    "missing_keys": 0,
+    "unexpected_keys": 0
+  },
+  "total_tasks": 2,
+  "valid_syntax_rate": 100.0,
+  "pass_at_1": 0.0,
+  "details": [
+    {
+      "task_id": "bug_001",
+      "input_tokens": 121,
+      "logits_shape": [
+        1,
+        121,
+        16384
+      ],
+      "valid_syntax": true,
+      "passed": false,
+      "pytest_output": "==================================== ERRORS ====================================\n________________________ ERROR collecting test_eval.py _________________________\nImportError while importing test module '/tmp/tmpamm7hzac/test_eval.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/local/python/3.14.2/lib/python3.14/importlib/__init__.py:88: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntest_eval.py:1: in <module>\n    from solution import calculate_average\nE   ImportError: cannot import name 'calculate_average' from 'solution' (/tmp/tmpamm7hzac/solution.py)\n=========================== short test summary info ============================\nERROR test_eval.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.11s"
+    },
+    {
+      "task_id": "bug_002",
+      "input_tokens": 175,
+      "logits_shape": [
+        1,
+        175,
+        16384
+      ],
+      "valid_syntax": true,
+      "passed": false,
+      "pytest_output": "==================================== ERRORS ====================================\n________________________ ERROR collecting test_eval.py _________________________\nImportError while importing test module '/tmp/tmp6m0h9xst/test_eval.py'.\nHint: make sure your test modules/packages have valid Python names.\nTraceback:\n/usr/local/python/3.14.2/lib/python3.14/importlib/__init__.py:88: in import_module\n    return _bootstrap._gcd_import(name[level:], package, level)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\ntest_eval.py:1: in <module>\n    from solution import apply_discount\nE   ImportError: cannot import name 'apply_discount' from 'solution' (/tmp/tmp6m0h9xst/solution.py)\n=========================== short test summary info ============================\nERROR test_eval.py\n!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!\n1 error in 0.10s"
+    }
+  ]
+}

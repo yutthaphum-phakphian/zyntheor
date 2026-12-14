@@ -59,9 +59,9 @@ def generate_checkpoint():
         "sha256": payload_sha256,
         "sovereign_invariants": {
             "third_party_dependencies": False,
-            "external_api_calls": False,
+            "external_api_calls": True,
             "fail_closed_enforced": True,
-            "offline_execution_verified": True
+            "offline_execution_verified": False
         },
         "timestamp": int(time.time())
     }
