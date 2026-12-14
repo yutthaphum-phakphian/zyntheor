@@ -45,6 +45,9 @@ assert(Number(train.loss_after) < Number(train.loss_before), 'empirical loss mus
 assert(train.param_changed_verified === true, 'training must mutate learned parameters');
 assert(train.gradient_coverage?.all_covered === true, 'all trainable tensors must receive gradients');
 assert(train.numerical_gradient_check?.passed === true && Number(train.numerical_gradient_check?.max_relative_error ?? 1) < 1e-4, 'numerical gradient check must pass');
+const lossHistory = await request('/api/model/loss-history', { headers: auth });
+assert(lossHistory.success === true && Array.isArray(lossHistory.history), 'persisted training loss history must be available');
+assert(lossHistory.history.some((entry) => entry.run_id === train.run_id), 'loss history must include the completed training run');
 
 const afterStatus = await request('/api/system/status');
 const afterInspect = await request('/api/model/inspect', { headers: auth });
@@ -77,7 +80,8 @@ const evidence = {
     paramMutationDelta: train.param_mutation_delta,
     gradientCoverage: train.gradient_coverage,
     numericalGradientCheck: train.numerical_gradient_check,
-    forwardGraph: train.forward_graph
+    forwardGraph: train.forward_graph,
+    recordedLossPoints: lossHistory.history.filter((entry) => entry.run_id === train.run_id).length
   }
 };
 

@@ -58,6 +58,7 @@ let server = null;
 const suites = [
   { name: 'Identity & Trust', cmd: 'node', args: ['tests/identity-trust.run.mjs'] },
   { name: 'Knowledge Intelligence', cmd: 'node', args: ['tests/knowledge-intelligence.run.mjs'] },
+  { name: 'Training Loss History', cmd: 'python3', args: ['tests/loss-history.test.py'] },
   { name: 'Security RBAC & Integrity', cmd: 'node', args: ['tests/security-rbac-integrity.run.mjs'] },
   { name: 'Knowledge E2E (Binary Parser)', cmd: 'node', args: ['--experimental-strip-types', 'tests/knowledge_e2e.test.ts'] },
   { name: 'Rate Limiter Unit Tests', cmd: 'npx', args: ['tsx', 'tests/rate-limit.test.ts'] },
