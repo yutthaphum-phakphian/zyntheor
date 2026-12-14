@@ -9,6 +9,7 @@ import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
+const dataDir = process.env.ZYNTHEOR_DATA_DIR ? path.resolve(process.env.ZYNTHEOR_DATA_DIR) : path.join(root, 'native_data');
 
 let passed = 0, failed = 0;
 const evidence = [];
@@ -137,7 +138,7 @@ const h3 = crypto.createHash('sha256').update('diff').digest('hex');
 assert(h1 === h2 && h1 !== h3, 'K10 Content hash dedup identity');
 
 // Persistence files exist for knowledge
-const docsFile = path.join(root, 'native_data/knowledge/documents.json');
+const docsFile = path.join(dataDir, 'knowledge/documents.json');
 assert(fs.existsSync(docsFile), 'K11 Documents persist on disk');
 const docs = JSON.parse(fs.readFileSync(docsFile, 'utf8'));
 assert(Array.isArray(docs) && docs.length > 0, 'K12 Existing documents preserved', 'count=' + docs.length);
@@ -161,7 +162,7 @@ console.log(`  Passed: ${passed}  Failed: ${failed}`);
 console.log('------------------------------------------------------\n');
 
 fs.writeFileSync(
-  path.join(root, 'native_data', 'knowledge_intelligence_test_report.json'),
+  path.join(dataDir, 'knowledge_intelligence_test_report.json'),
   JSON.stringify({ suite: 'knowledge-intelligence', timestamp: new Date().toISOString(), passed, failed, evidence }, null, 2)
 );
 process.exit(failed > 0 ? 1 : 0);

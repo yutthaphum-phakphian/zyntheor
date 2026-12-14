@@ -7,7 +7,7 @@
 import fs from 'fs';
 import path from 'path';
 import os from 'os';
-import { spawnSync } from 'child_process';
+import { spawn, spawnSync } from 'child_process';
 import crypto from 'crypto';
 
 const root = process.cwd();
@@ -47,8 +47,13 @@ fs.cpSync(prodDataDir, tempDir, { recursive: true });
 
 const env = {
   ...process.env,
-  ZYNTHEOR_DATA_DIR: tempDir
+  ZYNTHEOR_DATA_DIR: tempDir,
+  APP_PORT: '3100',
+  SERVER_URL: 'http://127.0.0.1:3100'
 };
+
+let allPassed = true;
+let server = null;
 
 const suites = [
   { name: 'Identity & Trust', cmd: 'node', args: ['tests/identity-trust.run.mjs'] },
@@ -62,13 +67,42 @@ const suites = [
   { name: 'Responsive & Accessibility', cmd: 'node', args: ['tests/responsive-a11y.test.mjs'] }
 ];
 
-let allPassed = true;
 let totalSuites = 0;
 let passedSuites = 0;
 
 for (const suite of suites) {
   totalSuites++;
   console.log(`\n▶ Running [${suite.name}]...`);
+
+  if (suite.name === 'Rate Limiter HTTP Live Tests' && !server) {
+    let serverOutput = '';
+    server = spawn(path.join(root, 'node_modules', '.bin', 'tsx'), ['server.ts'], {
+      cwd: root,
+      env,
+      stdio: ['ignore', 'pipe', 'pipe']
+    });
+    server.stdout.on('data', chunk => { serverOutput += chunk.toString(); });
+    server.stderr.on('data', chunk => { serverOutput += chunk.toString(); });
+
+    let serverReady = false;
+    for (let attempt = 0; attempt < 60; attempt++) {
+      await new Promise(resolve => setTimeout(resolve, 250));
+      try {
+        const health = await fetch('http://127.0.0.1:3100/api/health');
+        if (health.ok) {
+          serverReady = true;
+          break;
+        }
+      } catch {}
+    }
+
+    if (!serverReady) {
+      allPassed = false;
+      console.error('✖ [Test Server] FAILED to start');
+      if (serverOutput.trim()) console.error(serverOutput.trim());
+    }
+  }
+
   const res = spawnSync(suite.cmd, suite.args, {
     cwd: root,
     env,
@@ -83,7 +117,10 @@ for (const suite of suites) {
     allPassed = false;
     console.error(`✖ [${suite.name}] FAILED (exitCode: ${res.status})`);
   }
+
 }
+
+if (server) server.kill('SIGTERM');
 
 // 3. Cleanup scratch environment
 try {

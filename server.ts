@@ -1061,27 +1061,7 @@ function saveChatSessions(sessions: ChatSession[]) {
   fs.writeFileSync(CHAT_SESSIONS_FILE, JSON.stringify(sessions, null, 2), 'utf8');
 }
 
-function allowGuestOrAuth(minRole: SovereignRole = 'guest') {
-  return (req: Request, res: Response, next: NextFunction) => {
-    const auth = req.headers['authorization'];
-    let token: string | null = null;
-    if (typeof auth === 'string' && auth.toLowerCase().startsWith('bearer ')) {
-      token = auth.slice(7).trim();
-    } else if (typeof req.headers['x-zyntheor-token'] === 'string') {
-      token = (req.headers['x-zyntheor-token'] as string).trim();
-    }
-
-    if (!token) {
-      (req as AuthenticatedRequest).sovereignRole = 'guest';
-      (req as AuthenticatedRequest).sovereignUserId = 'local_operator';
-      (req as AuthenticatedRequest).sovereignTenantId = 'tenant_sovereign_prime';
-      return next();
-    }
-    return requireAuth(minRole)(req as AuthenticatedRequest, res, next);
-  };
-}
-
-app.get('/api/chat/sessions', allowGuestOrAuth('guest'), (_req: AuthenticatedRequest, res: Response) => {
+app.get('/api/chat/sessions', requireAuth('guest'), (_req: AuthenticatedRequest, res: Response) => {
   try {
     const sessions = loadChatSessions();
     res.json({ success: true, sessions });
@@ -1105,7 +1085,7 @@ function sanitizeModelOutput(text: string): string {
   return s;
 }
 
-app.post(['/api/chat', '/api/chat/message'], allowGuestOrAuth('guest'), async (req: AuthenticatedRequest, res: Response) => {
+app.post(['/api/chat', '/api/chat/message'], requireAuth('guest'), async (req: AuthenticatedRequest, res: Response) => {
   const { sessionId = 'session-default', message, prompt, text, stream, history } = req.body || {};
   const queryText = (typeof message === 'string' && message.trim()) ||
     (typeof prompt === 'string' && prompt.trim()) ||

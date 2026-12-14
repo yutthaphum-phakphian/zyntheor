@@ -9,7 +9,8 @@ import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
-const auditPath = path.join(root, 'native_data', 'audit_log.jsonl');
+const dataDir = process.env.ZYNTHEOR_DATA_DIR ? path.resolve(process.env.ZYNTHEOR_DATA_DIR) : path.join(root, 'native_data');
+const auditPath = path.join(dataDir, 'audit_log.jsonl');
 
 let passed = 0, failed = 0;
 const evidence = [];
@@ -202,7 +203,7 @@ const report = {
   note: 'Standalone crypto evidence runner mirroring SovereignIdentity + AuthMiddleware invariants'
 };
 fs.writeFileSync(
-  path.join(root, 'native_data', 'identity_trust_test_report.json'),
+  path.join(dataDir, 'identity_trust_test_report.json'),
   JSON.stringify(report, null, 2)
 );
 
