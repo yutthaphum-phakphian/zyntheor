@@ -1,0 +1,16 @@
+{
+  "suite": "knowledge_e2e",
+  "timestamp": "2026-11-12T10:33:12.194Z",
+  "passed": 8,
+  "failed": 0,
+  "evidence": [
+    "PASS: PDF capability | {\"pdf\":\"native-stream-regex\",\"docx\":\"stdlib_zipfile_xml\",\"ocr\":\"not-implemented\"}",
+    "PASS: DOCX capability",
+    "PASS: OCR not falsely claimed",
+    "PASS: PDF extract offline | Hello ZYNTHEOR",
+    "PASS: DOCX extract offline | Hello ZYNTHEOR DOCX",
+    "PASS: multipart parser extracts file+fields | t.pdf",
+    "PASS: login",
+    "PASS: live parse-binary multipart | len=14"
+  ]
+}

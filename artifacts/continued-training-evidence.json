@@ -1,0 +1,82 @@
+{
+  "status": "VERIFIED",
+  "startedAt": "2026-11-12T08:45:21.206Z",
+  "base": "http://127.0.0.1:3000",
+  "policy": "Continued native optimizer training; checkpoint export intentionally not performed.",
+  "corpus": "ZYNTHEOR ภาษาไทย English",
+  "rounds": 3,
+  "checkpointHashBefore": "70058acbacb87fa32778ac7cc4e147065614d0c769de8da842daef7a20c0e5af",
+  "checkpointHashAfter": "70058acbacb87fa32778ac7cc4e147065614d0c769de8da842daef7a20c0e5af",
+  "weightsLoadedAfter": true,
+  "steps": [
+    {
+      "round": 1,
+      "trainingStep": 26,
+      "epochs": 2,
+      "tokensProcessed": 26,
+      "lossBefore": 6.1284,
+      "lossAfter": 3.425,
+      "lossReductionPct": 44.11,
+      "paramMutationDelta": 1.499812,
+      "gradientCoverage": {
+        "total_tensors": 18,
+        "active_grad_tensors": 18,
+        "coverage_pct": 100,
+        "all_covered": true
+      },
+      "numericalGradientCheck": {
+        "layer_name": "transformer.lm_head",
+        "max_relative_error": 0.000066,
+        "passed": true,
+        "checked_samples": 20
+      },
+      "forwardGraph": "Embedding -> MultiHeadAttention -> RMSNorm1 -> SwiGLU -> RMSNorm2 -> LMHead"
+    },
+    {
+      "round": 2,
+      "trainingStep": 52,
+      "epochs": 2,
+      "tokensProcessed": 26,
+      "lossBefore": 2.0578,
+      "lossAfter": 2.0263,
+      "lossReductionPct": 1.53,
+      "paramMutationDelta": 0.539714,
+      "gradientCoverage": {
+        "total_tensors": 18,
+        "active_grad_tensors": 18,
+        "coverage_pct": 100,
+        "all_covered": true
+      },
+      "numericalGradientCheck": {
+        "layer_name": "transformer.lm_head",
+        "max_relative_error": 0.000066,
+        "passed": true,
+        "checked_samples": 20
+      },
+      "forwardGraph": "Embedding -> MultiHeadAttention -> RMSNorm1 -> SwiGLU -> RMSNorm2 -> LMHead"
+    },
+    {
+      "round": 3,
+      "trainingStep": 78,
+      "epochs": 2,
+      "tokensProcessed": 26,
+      "lossBefore": 1.625,
+      "lossAfter": 1.6963,
+      "lossReductionPct": -4.39,
+      "paramMutationDelta": 0.284305,
+      "gradientCoverage": {
+        "total_tensors": 18,
+        "active_grad_tensors": 18,
+        "coverage_pct": 100,
+        "all_covered": true
+      },
+      "numericalGradientCheck": {
+        "layer_name": "transformer.lm_head",
+        "max_relative_error": 0.000066,
+        "passed": true,
+        "checked_samples": 20
+      },
+      "forwardGraph": "Embedding -> MultiHeadAttention -> RMSNorm1 -> SwiGLU -> RMSNorm2 -> LMHead"
+    }
+  ]
+}

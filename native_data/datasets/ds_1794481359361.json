@@ -1,0 +1,188 @@
+{
+  "manifest": {
+    "datasetId": "ds_1794481359361",
+    "name": "Verified Human Technical Corpus",
+    "version": "1.0.0",
+    "createdAt": "2026-11-12T11:02:39.362Z",
+    "sourceDocIds": [
+      "doc_1794479591532_u4a0y",
+      "doc_1794479519728_dscoj",
+      "doc_1794476533209_d4dtg",
+      "doc_1794474187592_d3y91",
+      "doc_1794471125278_tgoyj",
+      "doc_1794470455136_n6oa0",
+      "doc_1794470387274_nywtu",
+      "doc_1794470257803_vr5yv",
+      "doc_1794417361977_n0jiv",
+      "doc_1794417142794_rdczp",
+      "doc_1794398039736_umc9j",
+      "doc_1794398039735_aph6y",
+      "doc_1794398039734_igy57",
+      "doc_1794398039733_p78a9"
+    ],
+    "totalSamples": 15,
+    "trainSamples": 9,
+    "valSamples": 1,
+    "evalSamples": 5,
+    "totalTokensEstimate": 683,
+    "thaiScriptRatio": 0.258,
+    "englishScriptRatio": 0.742,
+    "datasetHash": "13137519abe59b34b16f3dd9383a8de3f60cec63f506dbd34a97c44a1a44a38b",
+    "syntheticCount": 0,
+    "originalCount": 15,
+    "qualityScoreAvg": 80,
+    "status": "VERIFIED_READY"
+  },
+  "items": [
+    {
+      "id": "item_ds_1794481359361_0",
+      "sourceDocId": "doc_1794479591532_u4a0y",
+      "text": "cross-tenant isolation probe content unique 83fba8d1",
+      "tokenCount": 13,
+      "split": "train",
+      "qualityScore": 80,
+      "isSynthetic": false,
+      "status": "VERIFIED_READY"
+    },
+    {
+      "id": "item_ds_1794481359361_1",
+      "sourceDocId": "doc_1794479519728_dscoj",
+      "text": "cross-tenant isolation probe content unique 3302f459",
+      "tokenCount": 13,
+      "split": "eval",
+      "qualityScore": 80,
+      "isSynthetic": false,
+      "status": "VERIFIED_READY"
+    },
+    {
+      "id": "item_ds_1794481359361_2",
+      "sourceDocId": "doc_1794476533209_d4dtg",
+      "text": "cross-tenant isolation probe content unique e38a06c5",
+      "tokenCount": 13,
+      "split": "train",
+      "qualityScore": 80,
+      "isSynthetic": false,
+      "status": "VERIFIED_READY"
+    },
+    {
+      "id": "item_ds_1794481359361_3",
+      "sourceDocId": "doc_1794474187592_d3y91",
+      "text": "cross-tenant isolation probe content unique 2ecbd595",
+      "tokenCount": 13,
+      "split": "train",
+      "qualityScore": 80,
+      "isSynthetic": false,
+      "status": "VERIFIED_READY"
+    },
+    {
+      "id": "item_ds_1794481359361_4",
+      "sourceDocId": "doc_1794471125278_tgoyj",
+      "text": "cross-tenant isolation probe content unique f16a6a89",
+      "tokenCount": 13,
+      "split": "eval",
+      "qualityScore": 80,
+      "isSynthetic": false,
+      "status": "VERIFIED_READY"
+    },
+    {
+      "id": "item_ds_1794481359361_5",
+      "sourceDocId": "doc_1794470455136_n6oa0",
+      "text": "cross-tenant isolation probe content unique 21cc1f98",
+      "tokenCount": 13,
+      "split": "train",
+      "qualityScore": 80,
+      "isSynthetic": false,
+      "status": "VERIFIED_READY"
+    },
+    {
+      "id": "item_ds_1794481359361_6",
+      "sourceDocId": "doc_1794470387274_nywtu",
+      "text": "cross-tenant isolation probe content unique 905e3faf",
+      "tokenCount": 13,
+      "split": "train",
+      "qualityScore": 80,
+      "isSynthetic": false,
+      "status": "VERIFIED_READY"
+    },
+    {
+      "id": "item_ds_1794481359361_7",
+      "sourceDocId": "doc_1794470257803_vr5yv",
+      "text": "cross-tenant isolation probe content unique 97180067",
+      "tokenCount": 13,
+      "split": "eval",
+      "qualityScore": 80,
+      "isSynthetic": false,
+      "status": "VERIFIED_READY"
+    },
+    {
+      "id": "item_ds_1794481359361_8",
+      "sourceDocId": "doc_1794417361977_n0jiv",
+      "text": "cross-tenant isolation probe content unique 48991151",
+      "tokenCount": 13,
+      "split": "train",
+      "qualityScore": 80,
+      "isSynthetic": false,
+      "status": "VERIFIED_READY"
+    },
+    {
+      "id": "item_ds_1794481359361_9",
+      "sourceDocId": "doc_1794417142794_rdczp",
+      "text": "cross-tenant isolation probe content unique a6d082fa",
+      "tokenCount": 13,
+      "split": "train",
+      "qualityScore": 80,
+      "isSynthetic": false,
+      "status": "VERIFIED_READY"
+    },
+    {
+      "id": "item_ds_1794481359361_10",
+      "sourceDocId": "doc_1794398039736_umc9j",
+      "text": "# รัฐธรรมนูญวิศวกรรม Zero-Fake Engineering Standard\n\n## 1. กฎเหล็ก 7 ข้อ\n1. ห้ามสร้างโมเดลจำลองหรือรายงานผล benchmark เท็จ\n2. แยกแยะอย่างชัดเจนระหว่าง INITIALIZED WEIGHTS (ค่าน้ำหนักเริ่มต้น/สัญลักษณ์) และ LEARNED WEIGHTS (ค่าน้ำหนักที่ผ่านการฝึกจริง)\n3. การอัปโหลดเอกสารเข้า Knowledge Workspace ไม่ถือว่าเป็นการฝึก Model Weights\n4. จำแนกสถานะตามความเป็นจริง: VERIFIED, IMPLEMENTED, PARTIAL, BLOCKED, NOT IMPLEMENTED, MOCK\n5. ทุกการเปลี่ยนแปลงต้องตรวจสอบผ่านหลักฐานจริงใน Filesystem และ Runtime Logs",
+      "tokenCount": 125,
+      "split": "eval",
+      "qualityScore": 80,
+      "isSynthetic": false,
+      "status": "VERIFIED_READY"
+    },
+    {
+      "id": "item_ds_1794481359361_11",
+      "sourceDocId": "doc_1794398039735_aph6y",
+      "text": "# Sovereign HMAC Token Verification Standard\n\n## 1. Timing-Attack Defense\nToken verification MUST utilize constant-time comparison via crypto.timingSafeEqual() to prevent side-channel timing attacks.\nUnder no circumstances may plain string equality (===) be used on HMAC signatures.\n\n## 2. Minimum Entropy & Tenant Isolation\nSecret keys must have at least 32 bytes of cryptographic entropy loaded from environment variables.\nEach token payload enforces strict tenantId validation, role hierarchy checks, and expiration limits.",
+      "tokenCount": 132,
+      "split": "train",
+      "qualityScore": 80,
+      "isSynthetic": false,
+      "status": "VERIFIED_READY"
+    },
+    {
+      "id": "item_ds_1794481359361_12",
+      "sourceDocId": "doc_1794398039734_igy57",
+      "text": "# มาตรฐานโทเคไนเซอร์ภาษาไทย-อังกฤษ ZYNTHEOR Sovereign Tokenizer\n\n## 1. ขอบเขตพจนานุกรม (Vocabulary Scope)\nพจนานุกรมขนาด 16,384 โทเค็น ครอบคลุมชุดอักขระภาษาไทยทุกตัวตั้งแต่ U+0E01 (ก) ถึง U+0E5B (๙) รวมสระ วรรณยุกต์ และเครื่องหมายวรรคตอน\nรับประกัน 0% UNK Loss (อัตราการหลุดเป็น [UNK] เท่ากับศูนย์)\n\n## 2. การตัดคำและการสลับภาษา (Code-Switching)\nรองรับการประมวลผลประโยคที่ผสมผสานระหว่างภาษาไทยและภาษาอังกฤษ เช่น \"รัน Docker container ด้วยคำสั่ง compose up\" โดยไม่ทำลายโครงสร้างไวยากรณ์",
+      "tokenCount": 121,
+      "split": "val",
+      "qualityScore": 80,
+      "isSynthetic": false,
+      "status": "VERIFIED_READY"
+    },
+    {
+      "id": "item_ds_1794481359361_13",
+      "sourceDocId": "doc_1794398039733_p78a9",
+      "text": "# ZYNTHEOR Q+ Sovereign AI Architecture Manifest\n\n## 1. Core Model Topology\nZYNTHEOR runs a 10-layer decoder-only Transformer with 8 Multi-Head Attention heads (d_k=64, d_model=512) and SwiGLU intermediate feed-forward dimension (d_ffn=1,472).\nTotal parameter count is 33,958,400 Float32 parameters (~135.8 MB).",
+      "tokenCount": 78,
+      "split": "eval",
+      "qualityScore": 80,
+      "isSynthetic": false,
+      "status": "VERIFIED_READY"
+    },
+    {
+      "id": "item_ds_1794481359361_14",
+      "sourceDocId": "doc_1794398039733_p78a9",
+      "text": "## 2. Invariants & Fail-Closed Standard\n- Absolute Zero External AI APIs: No third-party network egress in the reasoning loop.\n- Cryptographic Integrity: Every block sealed in append-only SHA-256 chained audit ledger.\n- Fail-Closed: Missing or corrupted model checkpoints trigger immediate safe halting.\n- Memory Isolation: Episodic memory persisted separately from static model weights.",
+      "tokenCount": 97,
+      "split": "train",
+      "qualityScore": 80,
+      "isSynthetic": false,
+      "status": "VERIFIED_READY"
+    }
+  ]
+}

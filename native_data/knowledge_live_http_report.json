@@ -1,0 +1,13 @@
+{
+  "suite": "knowledge-live-http",
+  "timestamp": "2026-11-12T07:59:35.553Z",
+  "passed": 5,
+  "failed": 0,
+  "evidence": [
+    "PASS: Health check /api/health | uptime=3s apiOnly=false",
+    "PASS: Developer login token issued",
+    "PASS: PDF multipart live parse | extracted 28 chars: \"ZYNTHEOR SOVEREIGN AI SYSTEM...\"",
+    "PASS: Document ingest via HTTP | id=doc_1794470375534_3ai2i",
+    "PASS: Grounded citation verified | matched docId=doc_1794470375534_3ai2i score=15.559"
+  ]
+}
