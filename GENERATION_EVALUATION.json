@@ -1,0 +1,55 @@
+{
+  "phase": "ZYNTHEOR — AUTOREGRESSIVE GENERATION PHASE",
+  "checkpoint": "native_data/model_checkpoint.pt",
+  "checkpoint_load_meta": {
+    "missing_keys": 0,
+    "unexpected_keys": 0
+  },
+  "sandbox_engine": "bubblewrap (bwrap)",
+  "decoding": {
+    "mode": "greedy",
+    "temperature": 1.0,
+    "top_p": 1.0,
+    "max_new_tokens": 64
+  },
+  "total_tasks": 2,
+  "pass@1": 0.0,
+  "syntax_valid_rate": 0.0,
+  "target_function_presence_rate": 0.0,
+  "pytest_pass_rate": 0.0,
+  "generation_latency": 32.512647,
+  "tokens_per_second": 3.9369,
+  "generated_token_count": 128,
+  "failure_breakdown": {
+    "import_error": 0,
+    "assertion_error": 0,
+    "timeout": 0,
+    "sandbox_error": 0,
+    "syntax_error": 2,
+    "pytest_other_error": 0
+  },
+  "tasks": [
+    {
+      "task_id": "bug_001",
+      "target_function": "calculate_average",
+      "generated_token_count": 64,
+      "generation_latency_sec": 14.158661,
+      "tokens_per_second": 4.5202,
+      "syntax_valid": false,
+      "target_function_present": false,
+      "pytest_passed": false,
+      "failure_category": "syntax_error"
+    },
+    {
+      "task_id": "bug_002",
+      "target_function": "apply_discount",
+      "generated_token_count": 64,
+      "generation_latency_sec": 18.353986,
+      "tokens_per_second": 3.487,
+      "syntax_valid": false,
+      "target_function_present": false,
+      "pytest_passed": false,
+      "failure_category": "syntax_error"
+    }
+  ]
+}

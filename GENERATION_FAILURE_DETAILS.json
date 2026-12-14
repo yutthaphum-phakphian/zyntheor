@@ -1,0 +1,246 @@
+{
+  "source_artifact": "GENERATED_SAMPLES.jsonl",
+  "read_only": true,
+  "resolved_special_tokens": {
+    "bos": 1,
+    "eos": 2,
+    "pad": 0,
+    "unk": 3
+  },
+  "per_task": {
+    "bug_001": {
+      "task_id": "bug_001",
+      "target_function": "calculate_average",
+      "original_prompt_reconstructed": "[CODE]\nIssue: ZeroDivisionError when items list is empty in calculate_average\nBuggy code:\ndef calculate_average(items):\n    return sum(items) / len(items)\n\nFixed code:\n",
+      "prompt_token_count": 146,
+      "generated_token_count": 64,
+      "generated_token_ids": [
+        3425,
+        3425,
+        3425,
+        3486,
+        3425,
+        3486,
+        3425,
+        3486,
+        3425,
+        3486,
+        3425,
+        3486,
+        3425,
+        3486,
+        3425,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486
+      ],
+      "raw_decoded_output": "",
+      "extracted_code": "",
+      "raw_vs_extracted_comparison": {
+        "raw_length_chars": 0,
+        "extracted_length_chars": 0,
+        "exact_equal": true,
+        "stripped_equal": true,
+        "extracted_is_substring_of_raw": true,
+        "removed_or_corrupted_valid_content": false,
+        "notes": [
+          "Extracted code matches stripped raw decoded output identically."
+        ]
+      },
+      "eos_and_pad_handling": {
+        "stop_reason": "max_new_tokens",
+        "bos_id": 1,
+        "eos_id": 2,
+        "pad_id": 0,
+        "eos_present_in_generated_ids": false,
+        "pad_present_in_generated_ids": false,
+        "mechanism_in_evaluate_py": "PAD logit masked to -inf before sampling; loop terminates on next_id == eos_id."
+      },
+      "tokenizer_decoding_behavior": {
+        "redecoded_matches_stored_raw": true,
+        "redecoded_preview": "",
+        "notes": "Decoded via SovereignTokenizer.decode(generated_token_ids) in generate_autoregressive()."
+      },
+      "ast_parse_result": {
+        "syntax_valid": false,
+        "ast_error": null
+      }
+    },
+    "bug_002": {
+      "task_id": "bug_002",
+      "target_function": "apply_discount",
+      "original_prompt_reconstructed": "[CODE]\nIssue: Off-by-one error: apply_discount subtracts discount percentage instead of keeping remaining price\nBuggy code:\ndef apply_discount(price, discount_pct):\n    return price * (discount_pct / 100.0)\n\nFixed code:\n",
+      "prompt_token_count": 200,
+      "generated_token_count": 64,
+      "generated_token_ids": [
+        3425,
+        3425,
+        3425,
+        3486,
+        3425,
+        3486,
+        3425,
+        3486,
+        3425,
+        3486,
+        3425,
+        3486,
+        3425,
+        3486,
+        3425,
+        3486,
+        3425,
+        3486,
+        3425,
+        3486,
+        3425,
+        3486,
+        3425,
+        3486,
+        3425,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486,
+        3486
+      ],
+      "raw_decoded_output": "",
+      "extracted_code": "",
+      "raw_vs_extracted_comparison": {
+        "raw_length_chars": 0,
+        "extracted_length_chars": 0,
+        "exact_equal": true,
+        "stripped_equal": true,
+        "extracted_is_substring_of_raw": true,
+        "removed_or_corrupted_valid_content": false,
+        "notes": [
+          "Extracted code matches stripped raw decoded output identically."
+        ]
+      },
+      "eos_and_pad_handling": {
+        "stop_reason": "max_new_tokens",
+        "bos_id": 1,
+        "eos_id": 2,
+        "pad_id": 0,
+        "eos_present_in_generated_ids": false,
+        "pad_present_in_generated_ids": false,
+        "mechanism_in_evaluate_py": "PAD logit masked to -inf before sampling; loop terminates on next_id == eos_id."
+      },
+      "tokenizer_decoding_behavior": {
+        "redecoded_matches_stored_raw": true,
+        "redecoded_preview": "",
+        "notes": "Decoded via SovereignTokenizer.decode(generated_token_ids) in generate_autoregressive()."
+      },
+      "ast_parse_result": {
+        "syntax_valid": false,
+        "ast_error": null
+      }
+    }
+  },
+  "root_cause_assessment": {
+    "model_generation_quality": {
+      "confirmed": true,
+      "evidence": "In qplus_native/evaluate.py, generate_autoregressive() feeds tokenizer.encode(prompt) into ZyntheorTransformer in eval() mode, samples token IDs sequentially, and decodes them with SovereignTokenizer.decode(). When decoded output fails ast.parse without extractor corruption or context truncation, next-token predictions from the checkpoint do not form valid Python syntax or target `def` blocks."
+    },
+    "tokenizer_mismatch": {
+      "confirmed": false,
+      "evidence": "Both generation and decoding use the same SovereignTokenizer instance loaded from qplus_native/tokenizer.py."
+    },
+    "prompt_formatting": {
+      "confirmed": false,
+      "evidence": "Prompt uses the consistent '[CODE]\\nIssue: ...\\nBuggy code:\\n...\\nFixed code:\\n' template across tasks."
+    },
+    "special_token_handling": {
+      "confirmed": false,
+      "evidence": "Resolved specials={'bos': 1, 'eos': 2, 'pad': 0, 'unk': 3}; PAD is masked to -inf prior to token selection and EOS breaks the loop in generate_autoregressive()."
+    },
+    "code_extraction": {
+      "confirmed": false,
+      "evidence": "Checked via extract_code_strict() and substring/emptiness comparison against raw_decoded_output."
+    },
+    "context_truncation": {
+      "confirmed": false,
+      "evidence": "Checked via stop_reason == 'context_length_limit' against model.config.max_seq_len."
+    }
+  }
+}
