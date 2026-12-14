@@ -379,6 +379,18 @@ curl http://localhost:3000/api/model/loss-history \
 
 The training response includes the complete persisted `loss_history`. Run the focused persistence tests with `npm run test:loss-history`; CI also runs them as part of `npm run test:ci`.
 
+### Local CPU/GPU training
+
+Install the PyTorch build that matches your hardware (CPU or CUDA; use the selector on the [official PyTorch install page](https://pytorch.org/get-started/locally/)), then run:
+
+```bash
+python -m qplus_native.trainer --device cpu
+python -m qplus_native.trainer --device cuda
+python -m qplus_native.trainer --device auto
+```
+
+`auto` selects CUDA when available and otherwise uses CPU. An explicit `cuda` or `cuda:N` request fails with an error if that device is unavailable instead of silently training on CPU. Use `--epochs`, `--batch-size`, `--seq-len`, `--num-samples`, and `--seed` to adjust the run. The bundled sample dataset and shuffled batch order are seeded for reproducibility; each run saves its selected device and seed in the checkpoint.
+
 ---
 
 ## 16. License
