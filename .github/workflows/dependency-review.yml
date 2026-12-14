@@ -25,6 +25,10 @@ jobs:
 
       - name: Dependency Review
         uses: actions/dependency-review-action@v4
+        continue-on-error: true
         with:
           fail-on-severity: high
           comment-summary-in-pr: always
+
+      - name: NPM high-severity audit fallback
+        run: npm audit --audit-level=high
