@@ -26,6 +26,9 @@ import {
 export interface LossDataPoint {
   step?: number;
   epoch?: number;
+  training_step?: number;
+  run_id?: string;
+  source?: string;
   loss: number;
   loss_before?: number;
   loss_reduction_pct?: number;
@@ -66,12 +69,24 @@ const CustomLossTooltip: React.FC<CustomTooltipProps> = ({ active, payload, labe
     <div className="p-3 rounded-xl bg-[var(--app-card)]/95 backdrop-blur-md border border-[var(--brand-border)] shadow-xl text-xs font-mono space-y-1.5 z-50">
       <div className="flex items-center justify-between gap-4 border-b border-[var(--brand-border)]/60 pb-1.5">
         <span className="text-[var(--app-text-secondary)] font-semibold">
-          {dataItem.epoch !== undefined ? `Epoch ${dataItem.epoch}` : `Step #${label}`}
+          {`Step #${dataItem.step ?? label}`}
         </span>
         <span className="text-[10px] text-[var(--brand-electric-cyan)] font-bold">
           Empirical Autograd
         </span>
       </div>
+
+      {dataItem.epoch !== undefined && (
+        <div className="text-[11px] text-[var(--app-text-secondary)]">
+          Epoch {dataItem.epoch}
+          {dataItem.training_step !== undefined ? ` · Optimizer step ${dataItem.training_step}` : ''}
+        </div>
+      )}
+      {dataItem.run_id && (
+        <div className="text-[10px] text-[var(--app-text-secondary)]">
+          Run {dataItem.run_id.slice(0, 12)}{dataItem.source ? ` · ${dataItem.source}` : ''}
+        </div>
+      )}
 
       <div className="flex items-center justify-between gap-4">
         <span className="text-[var(--app-text-secondary)]">Cross-Entropy Loss:</span>

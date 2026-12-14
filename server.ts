@@ -1702,10 +1702,17 @@ app.post('/api/model/train', requireRole(['Developer', 'Administrator']), async 
       lossBefore: trainResult.loss_before,
       lossAfter: trainResult.loss_after,
       lossReductionPct: trainResult.loss_reduction_pct,
-      paramMutationDelta: trainResult.param_mutation_delta
+      paramMutationDelta: trainResult.param_mutation_delta,
+      runId: trainResult.run_id,
+      historyEntries: trainResult.loss_history?.length || 0
     });
 
-    res.json({ success: true, ...trainResult });
+    const historyResult = await provider.getLossHistory();
+    if (!historyResult?.success || !Array.isArray(historyResult.history)) {
+      throw new Error('FAIL_CLOSED: Training completed but persisted loss history could not be loaded');
+    }
+
+    res.json({ success: true, ...trainResult, loss_history: historyResult.history });
   } catch (err: any) {
     res.status(500).json({ success: false, error: err.message });
   }

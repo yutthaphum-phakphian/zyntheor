@@ -389,7 +389,8 @@ def main():
 
             elif cmd == "export_checkpoint":
                 step = params.get("step", shared_trainer.optimizer.step_count)
-                loss = params.get("loss", shared_trainer.training_history[-1]["loss_after"] if shared_trainer.training_history else 0.42)
+                latest_history = shared_trainer.training_history[-1] if shared_trainer.training_history else {}
+                loss = params.get("loss", latest_history.get("loss_after", latest_history.get("loss", 0.42)))
                 exp_res = CheckpointManager.export_full_tensor_checkpoint(training_step=step, loss=loss)
                 # Reload model checkpoint
                 model.load_checkpoint()

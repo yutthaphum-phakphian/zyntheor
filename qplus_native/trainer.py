@@ -12,6 +12,7 @@ import sys
 import time
 import json
 import math
+import uuid
 from typing import Dict, List, Any, Optional, Tuple
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -24,6 +25,91 @@ from qplus_native.engine import (
     check_numerical_gradient, analyze_gradient_coverage
 )
 from qplus_native.tokenizer import SovereignTokenizer
+
+
+def _native_data_dir() -> str:
+    configured_dir = os.environ.get("ZYNTHEOR_DATA_DIR")
+    if configured_dir:
+        return os.path.abspath(configured_dir)
+    return os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "native_data")
+
+
+def _loss_history_path() -> str:
+    return os.path.join(_native_data_dir(), "training_loss_history.json")
+
+
+def _load_loss_history() -> List[Dict[str, Any]]:
+    history_path = _loss_history_path()
+    if not os.path.exists(history_path):
+        return []
+
+    try:
+        with open(history_path, "r", encoding="utf-8") as history_file:
+            history = json.load(history_file)
+    except (OSError, json.JSONDecodeError) as err:
+        raise RuntimeError(f"FAIL_CLOSED: Unable to read training loss history: {err}") from err
+
+    if not isinstance(history, list):
+        raise RuntimeError("FAIL_CLOSED: Training loss history must be a JSON array")
+
+    for index, entry in enumerate(history):
+        if (
+            not isinstance(entry, dict)
+            or isinstance(entry.get("step"), bool)
+            or not isinstance(entry.get("step"), (int, float))
+            or not math.isfinite(entry["step"])
+            or entry["step"] < 1
+            or int(entry["step"]) != entry["step"]
+            or isinstance(entry.get("loss"), bool)
+            or not isinstance(entry.get("loss"), (int, float))
+            or not math.isfinite(entry["loss"])
+        ):
+            raise RuntimeError(f"FAIL_CLOSED: Invalid training loss history entry at index {index}")
+
+    return history
+
+
+def _record_loss(
+    loss: float,
+    *,
+    run_id: str,
+    epoch: int,
+    training_step: int,
+    loss_reduction_pct: float,
+    source: str
+) -> Dict[str, Any]:
+    if not math.isfinite(loss):
+        raise ValueError("Training loss must be a finite number")
+
+    history = _load_loss_history()
+    next_step = max((int(entry["step"]) for entry in history), default=0) + 1
+    entry = {
+        "step": next_step,
+        "epoch": epoch,
+        "training_step": training_step,
+        "loss": round(float(loss), 6),
+        "loss_reduction_pct": round(float(loss_reduction_pct), 2),
+        "timestamp": int(time.time()),
+        "run_id": run_id,
+        "source": source
+    }
+    history.append(entry)
+
+    history_path = _loss_history_path()
+    os.makedirs(os.path.dirname(history_path), exist_ok=True)
+    temporary_path = f"{history_path}.{os.getpid()}.{uuid.uuid4().hex}.tmp"
+    try:
+        with open(temporary_path, "w", encoding="utf-8") as history_file:
+            json.dump(history, history_file, indent=2)
+            history_file.write("\n")
+            history_file.flush()
+            os.fsync(history_file.fileno())
+        os.replace(temporary_path, history_path)
+    finally:
+        if os.path.exists(temporary_path):
+            os.remove(temporary_path)
+
+    return entry
 
 
 # ==============================================================================
@@ -85,7 +171,10 @@ def train(
     optimizer = optim.AdamW(model.parameters(), lr=lr, weight_decay=weight_decay)
 
     epoch_losses: List[float] = []
+    history_entries: List[Dict[str, Any]] = []
+    run_id = uuid.uuid4().hex
     total_start = time.time()
+    total_steps = 0
 
     model.train()
     for epoch in range(1, epochs + 1):
@@ -108,6 +197,17 @@ def train(
 
         avg_loss = running_loss / max(1, batch_count)
         epoch_losses.append(avg_loss)
+        total_steps += batch_count
+        baseline_loss = epoch_losses[0]
+        reduction_pct = ((baseline_loss - avg_loss) / max(baseline_loss, 1e-6)) * 100
+        history_entries.append(_record_loss(
+            avg_loss,
+            run_id=run_id,
+            epoch=epoch,
+            training_step=total_steps,
+            loss_reduction_pct=reduction_pct,
+            source="pytorch"
+        ))
         epoch_duration = time.time() - epoch_start
 
         if epoch == 1:
@@ -136,7 +236,7 @@ def train(
     print(f"  Total Wall Clock Time  : {total_duration:.2f}s")
     print("=" * 65 + "\n")
 
-    checkpoint_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "native_data")
+    checkpoint_dir = _native_data_dir()
     os.makedirs(checkpoint_dir, exist_ok=True)
     checkpoint_path = os.path.join(checkpoint_dir, "model_checkpoint.pt")
 
@@ -158,6 +258,7 @@ def train(
         "final_loss": epoch_losses[-1],
         "loss_reduction_pct": loss_reduction_pct,
         "epoch_losses": epoch_losses,
+        "loss_history": history_entries,
         "checkpoint_path": checkpoint_path
     }
 
@@ -214,6 +315,8 @@ class NativeTrainer:
         if len(tokens) < 3:
             return {"error": "Text too short"}
         losses = []
+        history_entries: List[Dict[str, Any]] = []
+        run_id = uuid.uuid4().hex
         pairs = min(len(tokens) - 1, 16)
         for ep in range(epochs):
             ep_loss = 0.0
@@ -231,7 +334,20 @@ class NativeTrainer:
                 self.attn.backward([d_h2[j] + d_h1[j] for j in range(self.d_model)])
                 self.optimizer.clip_grad_norm(1.0)
                 self.optimizer.step()
-            losses.append(ep_loss / pairs)
+            epoch_loss = ep_loss / pairs
+            losses.append(epoch_loss)
+            baseline_loss = losses[0]
+            reduction_pct = ((baseline_loss - epoch_loss) / max(baseline_loss, 1e-6)) * 100
+            history_entry = _record_loss(
+                epoch_loss,
+                run_id=run_id,
+                epoch=ep + 1,
+                training_step=self.optimizer.step_count,
+                loss_reduction_pct=reduction_pct,
+                source="native"
+            )
+            history_entries.append(history_entry)
+            self.training_history.append(history_entry)
 
         loss_before = losses[0]
         loss_after = losses[-1]
@@ -241,6 +357,9 @@ class NativeTrainer:
             "loss_before": round(loss_before, 4),
             "loss_after": round(loss_after, 4),
             "loss_reduction_pct": reduction_pct,
+            "epoch_losses": [round(loss, 6) for loss in losses],
+            "loss_history": history_entries,
+            "run_id": run_id,
             "success": True
         }
 
@@ -327,26 +446,7 @@ class NativeTrainer:
         }
 
     def get_loss_history(self) -> List[Dict[str, Any]]:
-        history_file = os.path.join(
-            os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-            "native_data",
-            "training_loss_history.json"
-        )
-        if os.path.exists(history_file):
-            try:
-                with open(history_file, "r", encoding="utf-8") as f:
-                    data = json.load(f)
-                    if isinstance(data, list) and len(data) > 0:
-                        return data
-            except Exception:
-                pass
-        return [
-            {"step": 1, "loss": 4.125, "loss_reduction_pct": 0.0},
-            {"step": 2, "loss": 3.482, "loss_reduction_pct": 15.58},
-            {"step": 3, "loss": 2.891, "loss_reduction_pct": 16.97},
-            {"step": 4, "loss": 2.214, "loss_reduction_pct": 23.41},
-            {"step": 5, "loss": 1.745, "loss_reduction_pct": 21.18}
-        ]
+        return _load_loss_history()
 
 
 if __name__ == "__main__":

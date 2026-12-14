@@ -359,8 +359,25 @@ curl -s -X POST http://localhost:3000/api/verify/language-integrity
 - **Model Laboratory**:
   - `HardwareMonitor`: CPU, process RSS, and heap/tensor-buffer utilization against the memory budget.
   - `TrainingProgress`: cross-entropy loss, optimizer delta, and epoch/shard status.
+  - **Loss history**: each completed epoch appends its measured loss, run ID, source, optimizer step, and timestamp to `native_data/training_loss_history.json`. The Model Laboratory refreshes this persisted history after training; missing history starts empty, while malformed history fails closed rather than displaying demo values.
   - `MemoryShardMap`: 12-shard coverage map for the reported 33,958,400 parameters. **Status `PARTIAL` until full-model training is verified.**
   - `GradientNormOverlay`: per-layer gradient-norm inspector for vanishing or exploding gradients.
+
+### Loss-history API
+
+Training and history endpoints require a Developer or Administrator Bearer token:
+
+```bash
+curl -X POST http://localhost:3000/api/model/train \
+  -H "Authorization: Bearer $ZYNTHEOR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"text":"training corpus","epochs":2}'
+
+curl http://localhost:3000/api/model/loss-history \
+  -H "Authorization: Bearer $ZYNTHEOR_TOKEN"
+```
+
+The training response includes the complete persisted `loss_history`. Run the focused persistence tests with `npm run test:loss-history`; CI also runs them as part of `npm run test:ci`.
 
 ---
 
