@@ -31,7 +31,7 @@ jobs:
 
       - name: Run Scorecard
         if: github.event.repository.visibility != 'private'
-        uses: ossf/scorecard-action@v2.4.2
+        uses: ossf/scorecard-action@v2.6.0
         with:
           results_file: results.sarif
           results_format: sarif
